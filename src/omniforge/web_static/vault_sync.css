@@ -1,0 +1,170 @@
+/* 볼트 동기화 탭: 단계 카드(.of-step-card)·상태 상자(.of-step-state)는 ui_product.css 것을 그대로 쓰고 배치만 더한다. */
+/* 아래 여백은 스크롤 영역이 아니라 안쪽 묶음이 갖는다: 하단 고정 줄(.of-vault-dock, sticky bottom:0)은 스크롤 영역의 안쪽 여백 위에 붙으므로,
+   여백이 스크롤 영역에 있으면 그 틈(12px)으로 목록 글자가 비친다(2026-11-11 사용자 보고, Chromium·WebKit 같은 결과). */
+#of-draft #of-vault-panel:not([hidden]){flex:1;min-height:0;overflow:auto;padding:12px 14px 0;overscroll-behavior:contain}
+#of-draft #of-vault-steps{padding-bottom:12px}
+#of-draft .of-vault-wrap{max-width:980px;margin:0 auto}
+#of-draft .of-vault-head h2{margin:0 0 4px;font-size:var(--of-fs-h2)}
+#of-draft .of-vault-folder{display:flex;gap:var(--of-gap);align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--of-line);border-radius:var(--of-r);background:var(--of-input)}
+#of-draft .of-vault-folder>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+#of-draft .of-vault-folder small{color:var(--of-sub)}
+#of-draft .of-vault-path{font:var(--of-fs-sm)/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:var(--of-ink)}
+#of-draft .of-vault-rows,#of-draft .of-vault-list{display:flex;flex-direction:column;gap:6px;min-width:0}
+#of-draft .of-vault-row,#of-draft .of-vault-item{display:flex;gap:var(--of-gap);align-items:flex-start;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--of-line);border-radius:var(--of-r);background:var(--of-panel);min-width:0}
+#of-draft .of-vault-row-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px;overflow-wrap:anywhere}
+#of-draft .of-vault-row-text small{color:var(--of-sub)}
+#of-draft .of-vault-row-pick{display:flex;gap:6px;align-items:center;flex:1 1 320px;min-width:0;flex-wrap:wrap}
+#of-draft .of-vault-row-pick select,#of-draft .of-vault-row-pick input{flex:1 1 220px;min-width:0;min-height:34px}
+#of-draft .of-vault-row-auto{gap:6px var(--of-gap);font-size:var(--of-fs-sm)}
+#of-draft .of-vault-tag{font-size:var(--of-fs-xs);color:var(--of-sub)}
+#of-draft .of-vault-tag.warn,#of-draft .of-vault-warn{color:var(--of-warn)}
+#of-draft .of-vault-stale{color:var(--of-warn);margin:0}
+#of-draft .of-vault-exts{display:flex;flex-wrap:wrap;gap:var(--of-gap-xs) var(--of-gap);border:1px solid var(--of-line);border-radius:var(--of-r);padding:8px 12px;margin:0}
+#of-draft .of-vault-exts small{flex-basis:100%;color:var(--of-sub)}
+#of-draft .of-vault-naming{display:flex;flex-wrap:wrap;gap:6px var(--of-gap);align-items:center;border:1px solid var(--of-line);border-radius:var(--of-r);padding:8px 12px;margin:0}
+#of-draft .of-vault-naming[hidden]{display:none}
+#of-draft .of-vault-naming select{min-height:34px;min-width:180px}
+#of-draft .of-vault-naming small{flex-basis:100%;color:var(--of-sub);overflow-wrap:anywhere}
+/* 노트 파일 이름 칸(2026-11-04): 공통 규칙(#of-draft select{width:100%}, .of-tools-check>span{min-width:0})이 글자 칸을 0까지 눌러 한 글자씩 떨어뜨리므로 이 칸에서만 글자는 한 줄, select는 내용 너비로 둔다. */
+#of-draft .of-vault-naming .of-tools-check>span{flex:none;white-space:nowrap}
+#of-draft .of-vault-naming .of-tools-check>select{width:auto;flex:0 1 auto}
+/* ⑤ 첨부 둘 곳(2026-11-05, 6단위): 라디오 둘은 한 줄씩, 폴더 고르기 버튼·경로·경고는 그 아래. 좁은 폭에서도 글자가 세로로 쌓이지 않게 span은 줄바꿈만 허용한다. */
+#of-draft .of-vault-tidy-place{flex-direction:column;align-items:flex-start;gap:6px}
+#of-draft .of-vault-tidy-place legend{font-weight:600;padding:0 4px}
+#of-draft .of-vault-tidy-place .of-tools-check{margin:0}
+#of-draft .of-vault-tidy-place .of-tools-check>span{flex:1 1 auto;white-space:normal;overflow-wrap:anywhere}
+#of-draft .of-vault-tidy-place>small{flex-basis:auto;margin:0}
+#of-draft .of-vault-tidy-place>p{margin:0;overflow-wrap:anywhere}
+#of-draft .of-vault-tidy-place [hidden]{display:none}
+/* ① 경로가 아직 없을 때는 경로용 고정폭이 아니라 일반 글꼴·보조색으로 */
+#of-draft .of-vault-path.is-empty{font:inherit;font-size:var(--of-fs-md);color:var(--of-sub)}
+/* 빈 칸(2026-12-04): 점선 칸 + 끌어다 놓기 안내. 경로가 들어오면 안내를 숨기고 테두리를 없앤다. */
+#of-draft .of-vault-slot{display:grid;gap:2px;margin-top:4px}
+#of-draft .of-vault-slot[data-empty=true]{padding:8px 10px;border:1.5px dashed var(--of-line);border-radius:var(--of-r);background:var(--of-input)}
+#of-draft .of-vault-slot[data-empty=false]>.of-vault-slot-hint{display:none}
+#of-draft .of-vault-slot-hint{color:var(--of-sub)}
+#of-draft .of-vault-practice{display:flex;gap:var(--of-gap);align-items:center;flex-wrap:wrap}
+#of-draft .of-vault-practice[hidden]{display:none}
+#of-draft .of-vault-practice>small{flex:1 1 260px;margin:0}
+/* 방금 끝난 카드의 ✓가 한 번 톡(2026-12-04) */
+@keyframes of-step-pop{0%{transform:scale(.4);opacity:.2}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+#of-draft .of-step-num[data-just-done=true]{animation:of-step-pop .38s ease-out 1}
+@media (prefers-reduced-motion:reduce){#of-draft .of-step-num[data-just-done=true]{animation:none}}
+/* ① 자주 쓰는 짝·최근 짝 줄(2026-11-04): 세트는 이름 단추 + 이름 바꾸기·빼기, 최근 짝은 단추 하나 */
+#of-draft .of-vault-pairs{display:flex;flex-direction:column;gap:6px;min-width:0}
+#of-draft .of-vault-pairs-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+#of-draft .of-vault-pairs-row>strong{font-size:var(--of-fs-md);margin-right:4px}
+#of-draft .of-vault-pairs-row>small{flex-basis:100%}
+#of-draft .of-vault-pair{padding:2px 4px;max-width:100%}
+#of-draft .of-vault-pair .of-vault-pair-use{font-size:var(--of-fs-md);font-weight:600;padding:3px 10px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#of-draft .of-vault-pair.is-missing .of-vault-pair-use{color:var(--of-sub);text-decoration:line-through}
+#of-draft button.of-vault-pair-recent{font-size:var(--of-fs-sm);padding:3px 10px;min-height:0;height:auto;border-radius:var(--of-r-pill);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#of-draft .of-vault-actions{display:flex;gap:var(--of-gap-sm);flex-wrap:wrap;align-items:center}
+#of-draft .of-vault-actions>button{flex:0 1 auto}
+#of-draft .of-vault-counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--of-gap-sm)}
+#of-draft .of-vault-count{display:flex;flex-direction:column;align-items:flex-start;gap:2px;height:auto;min-height:64px;padding:10px;border:1px solid var(--of-line);border-radius:var(--of-r);background:var(--of-panel);color:var(--of-ink);text-align:left;cursor:pointer}
+#of-draft .of-vault-count>strong{font-size:var(--of-fs-title)}
+#of-draft .of-vault-count>span{font-size:var(--of-fs-sm);color:var(--of-sub)}
+#of-draft .of-vault-count[aria-pressed=true]{border-color:var(--of-blue);box-shadow:var(--of-ring-soft);background:var(--of-active)}
+#of-draft .of-vault-warnings p{margin:0 0 4px}
+#of-draft .of-vault-choices{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+#of-draft .of-vault-excluded table{border-collapse:collapse;width:100%;font-size:var(--of-fs-sm)}
+#of-draft .of-vault-excluded th,#of-draft .of-vault-excluded td{border-bottom:1px solid var(--of-line);padding:4px 6px;text-align:left}
+#of-draft .of-vault-more>summary{cursor:pointer;color:var(--of-sub);font-size:var(--of-fs-sm)}
+#of-draft .of-vault-more p{margin:2px 0;font-size:var(--of-fs-sm);overflow-wrap:anywhere}
+#of-draft .of-vault-more p{display:flex;gap:var(--of-gap-sm);align-items:center}
+#of-draft .of-vault-more p>span{min-width:0;overflow-wrap:anywhere}
+#of-draft .of-vault-more p>button.of-vault-note-open{flex:none;height:28px;min-height:28px;padding:0 10px;font-size:var(--of-fs-sm)}
+/* ‘지난 저장’ 한 줄: 앱을 다시 켰을 때 ① 카드 맨 위 */
+#of-draft .of-vault-done{display:flex;flex-wrap:wrap;gap:var(--of-gap-sm) var(--of-gap);align-items:center;padding:10px 12px;border:1px solid var(--of-line);border-radius:var(--of-r);background:var(--of-panel)}
+#of-draft .of-vault-done[hidden]{display:none}
+#of-draft .of-vault-done>span{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+#of-draft .of-vault-done>small{flex:1 1 100%;margin:0}
+#of-draft .of-vault-done>details{flex:1 1 100%;min-width:0}
+#of-draft .of-vault-last+.of-vault-done{margin-top:var(--of-gap-sm)}
+#of-draft .of-vault-done-close{border-color:transparent;background:transparent;color:var(--of-sub)}
+#of-draft .of-vault-failed small{display:block;overflow-wrap:anywhere}
+#of-draft .of-vault-progress{display:flex;flex-direction:column;gap:var(--of-gap-xs)}
+#of-draft .of-vault-progress progress,#of-draft .of-vault-job progress{width:100%;height:8px}
+@media(max-width:760px){#of-draft .of-vault-counts{grid-template-columns:repeat(2,minmax(0,1fr))}#of-draft .of-vault-folder{flex-direction:column;align-items:stretch}}
+#of-draft .of-vault-listzone{display:flex;flex-direction:column;gap:var(--of-gap);min-width:0}
+#of-draft .of-vault-listzone.of-list-expanded{padding:14px 16px;gap:var(--of-gap)}
+#of-draft .of-vault-listbar{display:flex;gap:var(--of-gap-sm);align-items:center;justify-content:flex-end;flex-wrap:wrap}
+#of-draft .of-vault-listbar[hidden],#of-draft .of-vault-listbar>[hidden]{display:none}
+#of-draft .of-vault-listbar a{font-size:var(--of-fs-sm);color:var(--of-blue)}
+#of-draft .of-vault-retry{display:flex;gap:var(--of-gap);align-items:center;flex-wrap:wrap;margin-top:4px}
+#of-draft .of-vault-retry button{font-size:var(--of-fs-sm);padding:4px 10px;min-height:0;height:auto}
+#of-draft .of-vault-note-name{overflow-wrap:anywhere}
+#of-draft .of-vault-mask{display:flex;flex-direction:column;gap:var(--of-gap-sm);border:1px solid var(--of-line);border-radius:var(--of-r);padding:8px 12px;margin:0;min-width:0}
+#of-draft .of-vault-mask[hidden],#of-draft .of-vault-suggest[hidden]{display:none}
+#of-draft .of-vault-mask p{margin:0}
+#of-draft .of-vault-suggest{display:flex;flex-direction:column;gap:6px}
+#of-draft .of-vault-suggest>button{align-self:flex-start}
+#of-draft .of-vault-chips{display:flex;flex-wrap:wrap;gap:6px}
+#of-draft .of-vault-chip{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 10px;border:1px solid var(--of-line);border-radius:var(--of-r-pill);background:var(--of-input);font-size:var(--of-fs-sm)}
+#of-draft label.of-vault-chip{padding:2px 10px}
+#of-draft .of-vault-chip button{font-size:var(--of-fs-xs);padding:2px 8px;min-height:0;height:auto;border-radius:var(--of-r-pill)}
+#of-draft .of-vault-mask-entry{display:flex;gap:6px;flex-wrap:wrap}
+#of-draft .of-vault-mask-entry input{flex:1 1 220px;min-width:0;min-height:34px}
+/* 제외 표(2026-11-05): 공통 workspace.css의 #of-draft td:first-child{width:27px}(체크박스 열 가정)가 모든 표에 걸려 첫 열 글자가 한 글자씩 세로로 떨어진다. 이 표들에서만 첫 열을 내용 너비로 되돌리고, ③ 사유 표의 첫 열은 한 줄, 개수 열은 오른쪽 정렬. */
+#of-draft .of-vault-excluded td:first-child,#of-draft .of-vault-excluded th:first-child{width:auto}
+#of-draft .of-vault-excluded-reasons td:first-child,#of-draft .of-vault-excluded-reasons th:first-child{white-space:nowrap}
+#of-draft .of-vault-excluded .of-vault-col-count{text-align:right;white-space:nowrap}
+/* ③ 지난번 실패 묶음(2026-11-05): 새 문서 목록 위에 따로, 기본 펼침 */
+#of-draft .of-vault-failed-group{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px 10px;border:1px solid color-mix(in srgb,var(--of-warn) 45%,var(--of-line));border-radius:var(--of-r);background:color-mix(in srgb,var(--of-warn) 6%,var(--of-panel))}
+#of-draft .of-vault-failed-group>summary{cursor:pointer;font-size:var(--of-fs-md);font-weight:600;color:var(--of-warn)}
+#of-draft .of-vault-failed-group>p{margin:0}
+#of-draft .of-vault-failed-group>.of-rule-links>button{flex:0 1 auto}
+/* ③·④ 카드 바닥 고정 줄(2026-11-05): 카드 안에서 스크롤 바닥에 붙어 선택 개수와 [볼트에 저장]을 항상 보인다 */
+#of-draft .of-vault-dock{position:sticky;bottom:0;z-index:1;display:flex;gap:var(--of-gap);align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:10px -14px -12px;padding:8px 14px;border-top:1px solid var(--of-line);border-radius:0 0 var(--of-r-lg) var(--of-r-lg);background:var(--of-panel)}
+#of-draft .of-vault-dock[hidden]{display:none}
+#of-draft .of-vault-dock-count{font-size:var(--of-fs-sm);color:var(--of-sub)}
+/* 끝난 카드의 본문 접기(2026-11-05): 공통 .of-step-body는 flex라 hidden 속성만으로는 안 접힌다(MD 탭은 .of-flow-steps [hidden] 규칙이 맡는다) */
+#of-draft #of-vault-steps .of-step-body[hidden]{display:none}
+/* 안내문 속 단계·탭 바로가기(2026-11-10): 글처럼 보이는 밑줄 버튼, 전역 36px 버튼 높이를 따르지 않는다 */
+#of-draft .of-step-link{display:inline;height:auto;min-height:0;padding:0 2px;margin:0;border:0;border-radius:3px;background:none;color:var(--of-blue);text-decoration:underline;text-underline-offset:2px;font:inherit;line-height:inherit;cursor:pointer;vertical-align:baseline}
+#of-draft .of-step-link:hover{background:var(--of-active)}
+#of-draft .of-step-link:focus-visible{outline:2px solid var(--of-blue);outline-offset:1px}
+/* [기존 노트에도 적용](2026-11-10): 문장과 버튼 한 줄(좁으면 줄바꿈), 설명은 아래 줄 */
+#of-draft .of-vault-apply-existing{display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--of-gap);margin:2px 0}
+#of-draft .of-vault-apply-existing[hidden]{display:none}
+#of-draft .of-vault-apply-existing p{margin:0}
+#of-draft .of-vault-apply-existing small{flex-basis:100%;margin:0}
+/* [이어하기] 팝업(2026-11-11) */
+#of-draft .of-vault-resume-box{display:grid;gap:10px}#of-draft .of-vault-resume-box p{margin:0}#of-draft .of-vault-resume-box progress{width:100%}
+#of-draft .of-vault-resume-count{font-size:18px;font-weight:700}
+#of-draft .of-vault-resume-retry{display:flex;gap:8px;align-items:flex-start;cursor:pointer}#of-draft .of-vault-resume-retry small{display:block}
+#of-draft .of-vault-resume-warn{display:grid;gap:6px;justify-items:start;border-left:4px solid var(--of-warn,#b45309);border-radius:var(--of-r-md,8px);padding:8px 12px;background:color-mix(in srgb,var(--of-warn,#b45309) 10%,transparent)}
+#of-draft .of-vault-resume-box .of-rule-links{justify-content:flex-end;flex-wrap:wrap}
+/* ① 카드 안내문 접기(2026-11-15): 첫 문장 + [자세히] */
+#of-draft .of-hint-more{margin-left:4px;min-height:0;padding:0;font-size:var(--of-fs-xs);font-weight:600}
+#of-draft .of-hint-rest[hidden]{display:none}
+/* 작업 중 [보기]로 펼친 끝난 카드(2026-11-17): 보기 전용 안내 */
+#of-draft .of-vault-view-only{margin:0 0 var(--of-gap-sm);color:var(--of-warn);font-size:var(--of-fs-sm)}
+#of-draft .of-vault-view-only[hidden]{display:none}
+/* 덜어낸 첫 화면(2026-12-03): ①의 두 폴더 칸을 나란히 두고, 좁으면 한 줄씩. 그 밖의 줄(자주 쓰는 연결·안내·버튼)은 두 칸을 다 쓴다. */
+#of-draft #of-vault-step-1-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--of-gap)}
+#of-draft #of-vault-step-1-content>*{grid-column:1/-1;min-width:0}
+#of-draft #of-vault-step-1-content>.of-vault-folder{grid-column:auto;flex-direction:column;align-items:stretch}
+@media(max-width:760px){#of-draft #of-vault-step-1-content{grid-template-columns:minmax(0,1fr)}}
+/* ④ 저장이 끝난 뒤 이어서 할 일 줄 */
+#of-draft .of-vault-after{display:flex;gap:var(--of-gap-sm);flex-wrap:wrap;align-items:center}
+#of-draft .of-vault-after>small{color:var(--of-sub)}
+/* ① 끌어다 놓기: 끄는 동안 두 칸을 점선으로, 포인터가 올라간 칸은 실선과 바탕색으로 알린다. */
+#of-draft .of-vault-folder[data-drop-active=true]{outline:2px dashed var(--of-blue);outline-offset:2px}
+#of-draft .of-vault-folder[data-drop-over=true]{outline-style:solid;background:var(--of-active)}
+#of-draft #of-vault-preview-progress>button{align-self:flex-start}
+#of-draft .of-step-extra:empty{display:none}
+/* ⑤ 원본 폴더 구조 따라 맞추기(2026-12-13): 표의 긴 경로는 칸 안에서 줄을 바꾸고(한글은 낱말 단위), 좁은 폭에서는 표만 가로로 민다. */
+#of-draft .of-vault-follow{margin-top:var(--of-gap);min-width:0;min-inline-size:0;max-width:100%;box-sizing:border-box}
+#of-draft .of-vault-follow>p{flex-basis:100%;word-break:keep-all}
+#of-draft .of-vault-follow>.of-vault-progress,#of-draft .of-vault-follow-zone{flex-basis:100%;width:100%;min-width:0}
+#of-draft .of-vault-follow-zone{display:flex;flex-direction:column;gap:var(--of-gap-sm)}
+#of-draft .of-vault-follow-zone>p{margin:0;word-break:keep-all;overflow-wrap:anywhere}
+#of-draft .of-vault-follow-table{width:100%;max-width:100%;min-width:0;overflow-x:auto}
+#of-draft .of-vault-follow-table>strong{display:block;margin:4px 0}
+#of-draft .of-vault-follow-table td,#of-draft .of-vault-follow-table th{word-break:keep-all;overflow-wrap:anywhere;vertical-align:top}
+/* 칸이 한 글자씩 세로로 떨어지지 않게 칸마다 최소 너비를 주고, 좁은 폭에서는 표 상자 안에서만 가로로 민다. */
+#of-draft .of-vault-follow-table td,#of-draft .of-vault-follow-table th{min-width:6em}
+#of-draft .of-vault-follow-table td:first-child,#of-draft .of-vault-follow-table th:first-child{min-width:11em}
+#of-draft #of-vault-follow-state[data-tone=bad]{color:var(--of-warn)}

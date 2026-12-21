@@ -1,0 +1,48 @@
+/* Work-flow conveniences (ux_flow.js). Layout only: colours come from the existing --of-* tokens and .of-step-state tones. */
+#of-draft .of-flow-band{flex:none;display:flex;flex-direction:column;gap:var(--of-gap);margin:12px 14px 0;min-width:0}
+#of-draft .of-flow-band:not(:has(>:not([hidden]):not(:empty))){display:none}
+#of-draft .of-flow-band [hidden],#of-draft .of-flow-result[hidden],#of-draft .of-flow-usage[hidden],#of-draft .of-flow-ruleset[hidden],#of-draft .of-flow-eta:empty{display:none!important}
+#of-draft .of-flow-notices{display:flex;flex-direction:column;gap:var(--of-gap-sm)}
+#of-draft .of-flow-notices:empty{display:none}
+#of-draft .of-flow-head{display:flex;align-items:center;justify-content:space-between;gap:var(--of-gap)}
+#of-draft .of-flow-head>strong{font-size:var(--of-fs-base)}
+#of-draft .of-flow-rows{display:flex;flex-direction:column;gap:var(--of-gap-sm);min-width:0}
+#of-draft .of-flow-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--of-gap-sm) var(--of-gap);padding:8px 0;border-top:1px solid var(--of-line);min-width:0}
+#of-draft .of-flow-rows>.of-flow-row:first-child{border-top:0;padding-top:0}
+#of-draft .of-flow-row>p{margin:0;display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 240px;overflow-wrap:anywhere}
+#of-draft .of-flow-row>button{width:auto;flex:none}
+#of-draft .of-flow-actions{display:flex;flex-wrap:wrap;gap:var(--of-gap-sm);align-items:center;min-width:0}
+#of-draft .of-flow-actions>button,#of-draft .of-flow-actions>input{width:auto;max-width:100%;white-space:normal;text-align:left}
+#of-draft .of-flow-actions>input{flex:1 1 200px}
+#of-draft .of-flow-notice{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:var(--of-gap)}
+#of-draft .of-flow-notice>p{margin:0;display:flex;flex-direction:column;gap:2px;min-width:0}
+#of-draft .of-flow-notice>button{flex:none;width:auto}
+#of-draft .of-flow-result{margin-top:12px}
+#of-draft .of-flow-result>p{margin:0;display:flex;flex-direction:column;gap:2px;min-width:0}
+#of-draft .of-flow-path{overflow-wrap:anywhere;word-break:break-all}
+#of-draft .of-flow-eta{display:block;margin:6px 0 0;color:var(--of-sub);font-size:var(--of-fs-sm)}
+#of-draft .of-flow-ruleset{display:flex;flex-wrap:wrap;gap:var(--of-gap-sm);margin-bottom:12px}
+#of-draft .of-flow-ruleset>button{width:auto}
+#of-draft #of-ruleset-undo{margin-bottom:12px}
+#of-draft .of-flow-usage{margin:12px 0}
+#of-draft .of-flow-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+#of-draft .of-flow-list>li{display:flex;flex-direction:column;gap:2px;min-width:0}
+#of-draft .of-flow-diff-open{width:auto;align-self:flex-start}
+/* Dialog bodies (rule sets, changed files, history). */
+#of-draft .of-flow-dialog{display:flex;flex-direction:column;gap:var(--of-gap);min-width:0}
+#of-draft .of-flow-dialog>p,#of-draft .of-flow-dialog>small{margin:0}
+#of-draft .of-flow-lead{font-weight:600;overflow-wrap:anywhere}
+#of-draft .of-flow-confirm{flex-basis:100%;margin-top:4px}
+#of-draft .of-flow-confirm>p{margin:0}
+#of-draft .of-flow-line{margin:0}
+#of-draft .of-flow-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--of-gap-sm) var(--of-gap);align-items:end}
+#of-draft .of-flow-filters>button{width:auto;justify-self:start}
+#of-draft .of-flow-diff{border-top:1px solid var(--of-line);padding-top:8px;min-width:0}
+#of-draft .of-flow-diff>summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:var(--of-gap-xs) var(--of-gap);align-items:baseline;overflow-wrap:anywhere}
+#of-draft .of-flow-diff>*+*{margin-top:8px}
+#of-draft .of-flow-diff>button{width:auto}
+#of-draft .of-flow-tag{font-size:var(--of-fs-sm);font-weight:600;padding:0 6px;border-radius:var(--of-r);border:1px solid var(--of-warn);color:var(--of-warn)}
+#of-draft .of-flow-pre{margin:0;max-height:320px;overflow:auto;padding:8px 10px;border:1px solid var(--of-line);border-radius:var(--of-r);background:var(--of-input);color:var(--of-ink);font:var(--of-fs-sm)/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#of-draft .of-flow-pre[hidden],#of-draft .of-flow-small[hidden]{display:none}
+#of-notify-section .of-tools-check{display:flex;gap:var(--of-gap-sm);align-items:center}
+#of-notify-section>button{align-self:flex-start;width:auto}

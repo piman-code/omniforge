@@ -1,0 +1,9 @@
+# Test and build output (see docs/DEVELOPMENT.md)
+.local-runs/
+__pycache__/
+*.py[cod]
+.DS_Store
+# Pinned build inputs (SHA-256 in build-inputs.json, about 1.5 GB) and built apps
+build-inputs/
+*.app/
+build/

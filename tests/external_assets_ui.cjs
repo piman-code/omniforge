@@ -1,0 +1,22 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const source=fs.readFileSync(__dirname+'/note_mask_ui.cjs','utf8');
+const make=new Function('require','__dirname',source.slice(0,source.indexOf('(async()=>'))+';return env;')(require,__dirname);
+(async()=>{
+ const e=make(),g=e.get,p='of-link-plan-',c=e.context.localState,option=g('of-links-skip-external-assets');e.setTab('links');
+ assert.equal(option.checked,true,'on by default');option.checked=false;option.change();
+ const calls=[],excluded=[{document:'합성.md',reference:'../outside.png',reason:'OUTSIDE_DEPENDENCY_ROOT',kind:'attachment'},{document:'합성.md',reference:'../linked.md',reason:'OUTSIDE_DEPENDENCY_ROOT',kind:'markdown'},{document:'합성.md',reference:'../no-extension',reason:'OUTSIDE_DEPENDENCY_ROOT',kind:'unknown'},{document:'이전.md',reference:'../legacy.png',reason:'OUTSIDE_DEPENDENCY_ROOT'}];
+ const assertKinds=el=>{const text=el.text();assert.match(text,/MD 문서 · 합성.md · \.\.\/linked.md/);assert.match(text,/첨부 · 합성.md · \.\.\/outside.png/);assert.match(text,/종류 미확인 · 합성.md · \.\.\/no-extension/);assert.match(text,/종류 미확인 · 이전.md · \.\.\/legacy.png/);assert.doesNotMatch(text,/OUTSIDE_DEPENDENCY_ROOT|markdown|attachment|unknown/);};
+ e.context.window.OmniForgeWorkspaceTools.api=async(action,payload)=>{calls.push({action,payload});if(action==='notes/structure-start')return{preview_id:'s1',fingerprint:'f1',candidates:[{id:'one',path:'합성.md',target:'합성.md',selectable:true}],excluded_assets:payload.skip_external_assets?excluded:[]};if(action==='notes/review')return{selection_fingerprint:'review',candidates:[],excluded_assets:excluded};if(action==='notes/structure-start-apply')return{state:'completed',output_root:'/synthetic-copy',source_preserved:true,documents:[{}],excluded_assets:excluded,excluded_assets_report:'/synthetic-copy/excluded-assets.json'};throw Error(action);};
+ await g(p+'preview').click();assert.equal(calls.at(-1).payload.skip_external_assets,false);
+ option.checked=true;option.change();assert.equal(c.state.plan,null);assert.equal(c.state.review,null);
+ await g(p+'preview').click();assert.equal(calls.at(-1).payload.skip_external_assets,true);assert.match(g(p+'candidates').text(),/outside.png/);assert.match(g(p+'candidates').text(),/선택한 첨부 기준 폴더 밖/);assert.doesNotMatch(g(p+'candidates').text(),/OUTSIDE_DEPENDENCY_ROOT/);assert.match(g('of-local-links-options').text(),/선택한 폴더 밖을 가리키는 상대경로 첨부와 MD 문서는 복사하지 않습니다/);assert.match(g(p+'candidates').text(),/사본에서 링크가 열리지/);
+ assertKinds(g(p+'candidates'));
+ await g(p+'review').click();assertKinds(g(p+'diff'));assert.match(g(p+'diff').text(),/outside.png/);
+ g(p+'output').value='/synthetic-copy';g(p+'references').checked=true;g(p+'references').change();await g(p+'apply').click();assert.match(g(p+'receipt').text(),/outside.png/);assert.match(g(p+'receipt').text(),/excluded-assets.json/);assertKinds(g(p+'receipt'));
+ e.emit('omniforge:workspace-context-changed',{cause:'new',tab:'md'});assert.equal(option.checked,true);
+ option.checked=false;e.emit('omniforge:workspace-context-changed',{cause:'new',tab:'links'});assert.equal(option.checked,true,'new work starts from the recommended default');
+ option.checked=false;e.emit('omniforge:workspace-context-changed',{cause:'reset',tab:'links'});assert.equal(option.checked,true,'reset returns to the recommended default');
+ c.state.busy=true;c.sync();assert.equal(option.disabled,true);c.state.busy=false;c.sync();assert.equal(option.disabled,false);
+ const mask=make();await mask.get('of-mask-name-plan-preview').click();assert.equal('skip_external_assets' in mask.calls.at(-1).payload,false);
+ console.log(JSON.stringify({passed:8,checks:['default off request','change invalidates preview and review','preview exclusions visible','review exclusions visible','saved exclusions and report visible','own-tab reset/new only','busy control disabled','mask payload unchanged'],scope:'actual product JS in synthetic DOM; native separate'}));
+})().catch(e=>{console.error(e);process.exit(1)});

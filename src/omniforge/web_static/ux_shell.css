@@ -1,0 +1,118 @@
+/* Screen-wide helpers (ux_shell.js): text size, first-use guide, shortcut list, fix buttons on errors, drop feedback.
+ * Colours come only from the existing --of-* tokens. */
+/* Text size: the whole app zooms (letters and spacing together). The height follows the window, not 100dvh,
+ * because a zoomed 100dvh would overflow it. */
+html[data-text-size=small] #of-draft{zoom:.9;height:100%}
+html[data-text-size=large] #of-draft{zoom:1.15;height:100%}
+/* Small text shrinks spacing too; the outer 12px gaps (header → panels, panel ↔ panel, card ↔ card) are widened
+ * to 14px so they stay at least 12px on screen (14 × .9 = 12.6). */
+html[data-text-size=small] #of-draft .of-main,html[data-text-size=small] #of-draft[data-conversion=true] #of-panel,html[data-text-size=small] #of-draft #of-links-panel{gap:var(--of-gap)}
+html[data-text-size=small] #of-draft .of-main{padding-left:14px;padding-right:14px;padding-bottom:14px}
+html[data-text-size=small] #of-draft .of-main:has(>.of-side[data-steps=true]),html[data-text-size=small] #of-draft[data-convert-steps=true] #of-panel,html[data-text-size=small] #of-draft #of-links-panel:has(#of-links-steps:not([hidden])){padding-top:14px}
+html[data-text-size=small] #of-draft .of-steps,html[data-text-size=small] #of-draft #of-links-steps{gap:var(--of-gap)}
+html[data-text-size=small] #of-draft #of-links-steps{margin-top:14px}
+html[data-text-size=small] #of-draft .of-side-scroll{padding:14px;gap:var(--of-gap)}
+/* Large text: window-height limits written with 100dvh would grow with the zoom; divide them back so dialogs,
+ * the folder picker and the 더보기 menu still end inside the window. */
+html[data-text-size=large] #of-draft #of-overlay>section,html[data-text-size=large] #of-draft #of-overlay.of-review-overlay>section{max-height:calc(100dvh / 1.15 - 32px)}
+html[data-text-size=large] #of-draft .of-favorite-picker{max-height:calc(100dvh / 1.15 - 40px)}
+html[data-text-size=large] #of-draft .of-more-menu{max-height:calc(100dvh / 1.15 - 90px)}
+#of-draft .of-text-sizes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--of-sub);font-size:var(--of-fs-sm)}
+#of-draft .of-text-sizes button{min-height:30px;padding:4px 9px;font-size:var(--of-fs-sm)}
+#of-draft .of-text-sizes button[aria-pressed=true],#of-draft .of-help-row button:active{background:var(--of-active);color:var(--of-blue);border-color:var(--of-blue)}
+#of-draft .of-text-sizes small{margin-left:0}
+#of-draft .of-help-row{display:flex;gap:var(--of-gap-sm);flex-wrap:wrap}
+/* First-use guide: one card in the middle, at least 12px from every edge. */
+#of-draft .of-guide{position:absolute;inset:0;z-index:70;display:grid;place-items:center;padding:12px;background:color-mix(in srgb,var(--of-bg) 72%,transparent)}
+#of-draft .of-guide[hidden]{display:none}
+#of-draft .of-guide-card{width:min(440px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:var(--of-gap);padding:20px;background:var(--of-panel);border:1px solid var(--of-line);border-radius:var(--of-r-lg)}
+#of-draft .of-guide-card>header{display:flex;justify-content:space-between;align-items:center;gap:var(--of-gap)}
+#of-draft .of-guide-card>header small{color:var(--of-sub)}
+#of-draft .of-guide-step{display:flex;align-items:center;gap:var(--of-gap)}
+#of-draft .of-guide-num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--of-btn);color:var(--of-btnink);font-weight:800;flex:none}
+#of-draft .of-guide-step>h3{margin:0;font-size:var(--of-fs-h3)}
+#of-draft .of-guide-card>p{margin:0;font-size:var(--of-fs-base);line-height:1.6;color:var(--of-ink)}
+#of-draft .of-guide-dots{display:flex;gap:6px}
+#of-draft .of-guide-dots>span{width:8px;height:8px;border-radius:50%;border:1px solid var(--of-sub)}
+#of-draft .of-guide-dots>span[data-on=true]{background:var(--of-blue);border-color:var(--of-blue)}
+#of-draft .of-guide-card>footer{display:flex;align-items:center;gap:var(--of-gap-sm);flex-wrap:wrap}
+#of-draft .of-guide-gap{flex:1}
+#of-draft .of-guide-card>footer>button.link{font-size:var(--of-fs-md);color:var(--of-sub)}
+/* Shortcut list in the shared dialog. */
+#of-draft .of-shortcut-list dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--of-gap) var(--of-gap-lg);margin:0}
+#of-draft .of-shortcut-list dt{margin:0}
+#of-draft .of-shortcut-list dd{margin:0;display:flex;flex-direction:column;gap:var(--of-gap-xs)}
+#of-draft .of-shortcut-list kbd{display:inline-block;padding:3px 8px;border:1px solid var(--of-line);border-bottom-width:2px;border-radius:var(--of-r);background:var(--of-input);font:600 13px ui-monospace,SFMono-Regular,monospace;color:var(--of-ink);white-space:nowrap}
+#of-draft .of-shortcut-list small{display:block}
+/* A fix button sits right after the error text it belongs to. */
+#of-draft .of-fix-action{display:inline-flex;align-items:center;margin:4px 0 0 8px;min-height:28px;padding:2px 10px;font-size:var(--of-fs-sm);font-weight:600;line-height:1.3;white-space:normal;text-align:left;vertical-align:middle;color:var(--of-blue);background:var(--of-panel);border:1px solid var(--of-blue);border-radius:var(--of-r)}
+#of-draft .of-step-state>p>.of-fix-action,#of-draft p>.of-fix-action{margin-left:8px}
+/* Short feedback line above the footer. */
+#of-draft .of-ux-toast{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);z-index:80;max-width:calc(100% - 24px);width:max-content;padding:8px 14px;border-radius:var(--of-r);background:var(--of-ink);color:var(--of-panel);font-size:var(--of-fs-md);line-height:1.5}
+#of-draft .of-ux-toast[hidden]{display:none}
+/* Drop feedback for the structure tab's folder field. */
+#of-draft #of-links-root[data-drop-active=true]{outline:2px dashed var(--of-blue);outline-offset:2px}
+#of-draft .of-drop-ask>p{margin:0}
+#of-draft .of-drop-ask{display:grid;gap:var(--of-gap-sm)}
+/* Tab bar (2026-11-03): the three steps ①②③ first, then the tools behind a thin line. The groups wrap like the
+ * buttons did, and at narrow widths they share the row the way the bare buttons shared it. */
+#of-draft .of-tabs>.of-tab-flow{display:flex;gap:inherit;flex-wrap:wrap;align-items:center;min-width:0}
+/* "지금 하는 일" line under the header (2026-11-15; was the flow line "1/3 단계 · 원본→볼트 동기화 · 다음 단계 →").
+   It replaces the separate progress line, which ui_product.js still fills but which stays hidden here. */
+#of-draft #of-global-progress[data-now="on"]{display:none!important}
+#of-draft .of-flow-step{flex:none;display:grid;gap:6px;padding:8px 14px;font-size:var(--of-fs-sm);line-height:1.5;color:var(--of-sub);background:var(--of-panel);border-bottom:1px solid var(--of-line);min-width:0}
+#of-draft .of-flow-step [hidden]{display:none!important}
+#of-draft .of-now-line{display:flex;align-items:center;gap:var(--of-gap-xs) var(--of-gap);flex-wrap:wrap;min-width:0}
+#of-draft .of-now-chip{flex:none;font-size:var(--of-fs-xs);font-weight:700;line-height:1.6;padding:0 8px;border-radius:var(--of-r-pill);background:var(--of-sub);color:var(--of-bg)}
+#of-draft .of-flow-step[data-tone="run"] .of-now-line>.of-now-chip{background:var(--of-blue)}
+#of-draft .of-flow-step[data-tone="warn"] .of-now-line>.of-now-chip{background:var(--of-warn)}
+#of-draft .of-flow-step[data-tone="good"] .of-now-line>.of-now-chip{background:var(--of-good)}
+#of-draft .of-now-where{display:inline-flex;align-items:center;gap:var(--of-gap-sm);white-space:nowrap}
+#of-draft .of-now-where>strong{color:var(--of-blue)}
+#of-draft .of-now-where>span{color:var(--of-ink);font-weight:600}
+#of-draft .of-now-dots{display:inline-flex;gap:3px}
+#of-draft .of-now-dots>button{width:20px;height:20px;min-width:0;min-height:0;padding:0;border-radius:var(--of-r-pill);font-size:var(--of-fs-xs);font-weight:700;line-height:1;border:1px solid var(--of-line);background:transparent;color:var(--of-sub);box-shadow:none}
+#of-draft .of-now-dots>button[data-done="true"]{background:color-mix(in srgb,var(--of-good) 14%,transparent);border-color:transparent;color:var(--of-good)}
+#of-draft .of-now-dots>button[aria-current="step"]{background:var(--of-blue);border-color:var(--of-blue);color:var(--of-btnink)}
+@keyframes of-dot-fill{0%{transform:scale(.6)}100%{transform:scale(1)}}
+#of-draft .of-now-dots>button[data-just-done="true"]{animation:of-dot-fill .3s ease-out 1}
+@media (prefers-reduced-motion:reduce){#of-draft .of-now-dots>button[data-just-done="true"]{animation:none}#of-draft .of-now-bar>i{transition:none}}
+#of-draft .of-now-step{font-weight:600;color:var(--of-ink);white-space:nowrap}
+#of-draft .of-now-what{flex:1 1 220px;min-width:0;color:var(--of-ink);font-variant-numeric:tabular-nums}
+#of-draft .of-now-actions{display:flex;gap:var(--of-gap-sm);margin-left:auto;flex:none}
+#of-draft .of-now-actions>button{min-height:32px}
+#of-draft .of-flow-step .of-now-line>button.link{font-size:var(--of-fs-sm);min-height:0;font-weight:600;white-space:nowrap}
+#of-draft .of-now-bar{height:4px;border-radius:var(--of-r-pill);background:var(--of-line);overflow:hidden}
+#of-draft .of-now-bar>i{display:block;height:100%;border-radius:inherit;background:var(--of-blue);transition:width .3s}
+#of-draft .of-flow-step[data-tone="warn"] .of-now-bar>i{background:var(--of-warn)}
+#of-draft .of-flow-step[data-tone="good"] .of-now-bar>i{background:var(--of-good)}
+#of-draft .of-now-detail{font-size:var(--of-fs-xs);color:var(--of-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#of-draft .of-now-also{display:flex;align-items:center;gap:var(--of-gap-sm);flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--of-line);color:var(--of-ink)}
+#of-draft .of-now-also>small{color:var(--of-warn)}
+#of-draft .of-now-also>button{min-height:0;font-size:var(--of-fs-sm)}
+@media(max-width:640px){
+ #of-draft .of-flow-step{padding:6px 12px}
+ #of-draft .of-now-where,#of-draft .of-now-detail,#of-draft .of-now-also>small{display:none!important}
+ #of-draft .of-now-what{flex-basis:100%}
+ #of-draft .of-now-actions{margin-left:0;width:100%}
+ #of-draft .of-now-actions>button{flex:1}
+}
+/* Narrow windows: the steps take one row and the tools the next, so every label and the badge stay whole. */
+@media(max-width:760px){
+ #of-draft .of-tabs>.of-tab-flow{flex:1 1 100%}
+}
+/* 2단위 (2026-11-03): 문서 변환 is the folded 고급 area inside ①. Its header row sits under the job bar on ①; opened, the
+ * conversion screen (sub-menu, panel, extension panels) follows it and the sync panel is hidden. Colours only from --of-* tokens. */
+#of-draft .of-convert-advanced{flex:none;display:flex;align-items:center;gap:var(--of-gap-xs) var(--of-gap);flex-wrap:wrap;padding:6px 14px;border-bottom:1px solid var(--of-line);background:var(--of-panel);min-width:0}
+#of-draft .of-convert-advanced>button{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 9px;font-size:var(--of-fs-sm);font-weight:600;color:var(--of-sub);background:transparent;white-space:nowrap;max-width:100%}
+#of-draft .of-convert-advanced[data-open=true]>button{color:var(--of-blue);border-color:var(--of-blue);background:var(--of-active)}
+#of-draft .of-convert-advanced-mark::before{content:'▸'}
+#of-draft .of-convert-advanced[data-open=true] .of-convert-advanced-mark::before{content:'▾'}
+#of-draft .of-convert-advanced>small{font-size:var(--of-fs-sm);line-height:1.5;color:var(--of-sub);min-width:0;overflow-wrap:anywhere}
+#of-draft #of-convert-advanced-state[data-tone=info]{color:var(--of-blue);font-weight:600}
+#of-draft #of-convert-advanced-state[data-tone=warn]{color:var(--of-warn);font-weight:600}
+#of-draft .of-convert-advanced[data-open=true]>.of-convert-advanced-note{display:none}
+@media(max-width:760px){#of-draft .of-convert-advanced>button{white-space:normal;text-align:left}}
+
+/* 앱 소개 한 줄 (2026-12-02): 탭 옆에 무엇을 하는 앱인지 적는다. 좁으면 말줄임으로 줄어든다. */
+.of-tagline{margin-left:14px;font-size:12px;color:var(--of-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}

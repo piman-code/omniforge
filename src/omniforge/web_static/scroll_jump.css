@@ -1,0 +1,7 @@
+/* 스크롤 이동 화살표 (scroll_jump.js). 층은 대화창(50)·크게 보기(45) 위, 더보기 메뉴(60)·안내(70)·알림(80) 아래. */
+#of-draft #of-scroll-jump-layer{position:fixed;inset:0;pointer-events:none;z-index:55}
+#of-draft .of-scroll-jump{position:absolute;left:0;top:0;display:flex;flex-direction:column;gap:var(--of-gap-xs);pointer-events:none}
+#of-draft .of-scroll-jump button{pointer-events:auto;width:30px;height:30px;min-height:0;padding:0;border-radius:var(--of-r-pill);border:1px solid var(--of-line);background:color-mix(in srgb,var(--of-panel) 88%,transparent);color:var(--of-ink);font-size:var(--of-fs-base);line-height:1;box-shadow:var(--of-shadow-sm);opacity:.62;cursor:pointer}
+#of-draft .of-scroll-jump button:hover,#of-draft .of-scroll-jump button:focus-visible{opacity:1;color:var(--of-blue);border-color:var(--of-blue);outline:none}
+#of-draft .of-scroll-jump button:focus-visible{box-shadow:var(--of-ring)}
+@media (max-width:760px){#of-draft .of-scroll-jump button{width:26px;height:26px;font-size:var(--of-fs-md)}}

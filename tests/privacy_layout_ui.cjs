@@ -1,0 +1,11 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const dir=path.resolve(__dirname,'../src/omniforge/web_static'),source=fs.readFileSync(path.join(dir,'ui_product.js'),'utf8');
+const elements=new Map();const make=()=>({textContent:'',dataset:{},style:{},setAttribute(){},replaceChildren(...v){this.children=v;}});const $=id=>{if(!elements.has(id))elements.set(id,make());return elements.get(id)};
+const ctx={$ ,make,Number,Math,String};vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('  const integer'),source.indexOf("  document.addEventListener('omniforge:workspace-status'")),ctx);
+ctx.paintProgress({queue:{state:'finished',total:513,worker_active:false,counts:{completed:3,skipped:510}},connected:true,canResume:false});
+assert.match($('of-global-state').textContent,/제외 문서/);assert.doesNotMatch($('of-global-state').textContent,/처리 완료/);assert.match($('of-global-count').textContent,/변환 완료 3 \/ 513/);assert.equal($('of-global-state').dataset.tone,'muted');
+ctx.paintProgress({queue:{state:'cancelled',total:513,worker_active:false,counts:{completed:3,waiting:510}},canResume:true});assert.match($('of-global-state').textContent,/중단/);assert.equal($('of-global-resume').hidden,false);assert.equal($('of-global-resume').disabled,false);assert.equal($('of-global-progress').dataset.idle,'false');
+ctx.paintProgress({queue:{state:'stopped',resume_allowed:false,total:513,counts:{completed:3}},canResume:false});assert.match($('of-global-state').textContent,/보호 중단/);assert.equal($('of-global-resume').hidden,true);assert.equal($('of-global-progress').dataset.idle,'false');
+ctx.paintProgress({queue:{state:'finished',total:3,counts:{completed:3}},canResume:false});assert.equal($('of-global-state').textContent,'처리 완료');assert.equal($('of-global-progress').dataset.idle,'true');
+ctx.paintProgress({queue:{state:'running',worker_active:true,total:3,counts:{completed:1}}});assert.equal($('of-global-progress').dataset.idle,'false');
+console.log(JSON.stringify({passed:5,scope:'actual product progress function synthetic queue states; no real queue mutation'}));

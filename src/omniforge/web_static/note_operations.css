@@ -1,0 +1,74 @@
+#of-draft .of-note-operation-state{padding:8px 0;overflow-wrap:anywhere;color:var(--of-sub)}
+#of-draft .of-note-candidate{display:flex;gap:var(--of-gap-sm);align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--of-line);min-width:0}
+#of-draft .of-note-candidate input{margin-top:3px;flex:none}
+#of-draft .of-note-candidate>span{min-width:0;overflow-wrap:anywhere}
+#of-draft .of-note-candidate small{display:block;margin-top:4px}
+#of-draft .of-note-held{color:var(--of-warn)}
+#of-draft .of-note-diff{padding:10px 0;border-bottom:1px solid var(--of-line);overflow-wrap:anywhere}
+#of-draft .of-note-diff h3{font-size:var(--of-fs-base);overflow-wrap:anywhere}
+#of-draft .of-note-diff-panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--of-gap);margin-top:7px}
+#of-draft .of-note-diff-panes>div{min-width:0;padding:9px;background:var(--of-input);border-radius:var(--of-r);max-height:340px;overflow:auto}
+#of-draft .of-note-diff-panes pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:var(--of-fs-sm);margin:8px 0}
+#of-draft .of-note-receipt{padding:10px 0;overflow-wrap:anywhere}
+#of-draft .of-note-receipt small{display:block}
+#of-draft .of-note-scope{padding:9px;border:1px solid var(--of-line);border-radius:var(--of-r);margin-bottom:8px}
+#of-draft .of-note-scope>strong,#of-draft .of-note-scope>small{display:block}
+#of-draft .of-note-scope p{font-size:var(--of-fs-sm);color:var(--of-sub)}
+#of-draft .of-note-filename-results{min-height:90px;flex:1;overflow:auto;padding:10px 16px;border-bottom:1px solid var(--of-line)}
+#of-draft .of-note-filename-results:has(+.of-list:not([hidden])){flex:0 1 auto;max-height:35%}
+#of-draft .of-note-result-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--of-gap-sm);flex-wrap:wrap}
+#of-draft .of-note-filename-results button,#of-draft #of-local-links-results button{margin:4px 4px 4px 0;min-height:36px}
+#of-draft #of-local-links-options input[type=text],#of-draft .of-note-scope input[type=text]{width:100%;min-height:36px;background:var(--of-input);border:1px solid var(--of-line);border-radius:var(--of-r);padding:7px}
+#of-draft #of-local-links-results .of-tools-check{display:flex}
+@media(max-width:760px){#of-draft .of-note-diff-panes{grid-template-columns:minmax(0,1fr)}#of-draft .of-note-filename-results{min-height:260px}}
+
+/* Keep local guidance and actions on separate readable lines. */
+#of-draft #of-local-links-options>small{display:block;margin:7px 0 11px;line-height:1.55}
+#of-draft #of-local-links-options>.of-tools-check{display:flex;margin:7px 0}
+#of-draft #of-local-links-options>button{display:block;margin:10px 0;min-height:36px}
+
+/* Same approved controls; recovery stays in an expandable local record panel. */
+#of-draft .of-note-recovery-record{padding:10px 0;border-bottom:1px solid var(--of-line);overflow-wrap:anywhere}
+#of-draft .of-note-recovery-record p{margin:5px 0;font-size:var(--of-fs-sm)}
+#of-draft .of-note-recovery-record>.of-tools-check{display:flex;gap:var(--of-gap-sm);align-items:flex-start;margin:8px 0}
+#of-draft .of-note-recovery-record button{min-height:36px;margin:4px 6px 4px 0}
+#of-draft .of-note-recovery-record input[type=checkbox]{width:16px;height:16px;flex:none}
+
+/* One visible job notice per note tab: state line, step/progress, 1-2 actions; paths stay folded. */
+#of-draft .of-note-job-notice{flex:none;margin:12px 16px 0;padding:12px 14px;border:1px solid var(--of-line);border-left:4px solid var(--of-blue);border-radius:var(--of-r);background:var(--of-panel);display:grid;gap:6px;overflow-wrap:anywhere}
+#of-draft .of-note-job-notice>strong{font-size:var(--of-fs-base)}
+#of-draft .of-note-job-notice>p{margin:0;font-size:var(--of-fs-md)}
+#of-draft .of-note-job-notice>p:empty{display:none}
+#of-draft .of-note-job-notice .of-note-job-step{color:var(--of-sub);font-size:var(--of-fs-sm)}
+#of-draft .of-note-job-notice progress{width:100%;height:8px}
+#of-draft .of-note-job-notice .of-tools-check{display:flex;gap:var(--of-gap-sm);align-items:flex-start;font-size:var(--of-fs-sm)}
+#of-draft .of-note-job-actions{display:flex;flex-wrap:wrap;gap:var(--of-gap-sm);margin-top:2px}
+#of-draft .of-note-job-actions>button{min-height:36px;margin:0}
+#of-draft .of-note-job-details>summary{font-size:var(--of-fs-sm);color:var(--of-sub);cursor:pointer}
+#of-draft .of-note-job-details .of-note-job-summary{padding:6px 0 0}
+#of-draft .of-note-job-details p{margin:3px 0;font-size:var(--of-fs-sm)}
+/* ② 개인정보 가리기 · ② 카드 맨 위의 ‘가릴 노트’ 목록 (mask_documents.js) */
+.of-mask-docs{margin-bottom:var(--of-gap-sm);padding-bottom:var(--of-gap-sm);border-bottom:1px solid var(--of-line);min-width:0}
+.of-mask-docs[hidden]{display:none}
+.of-mask-docs>summary{display:flex;flex-wrap:wrap;gap:var(--of-gap-sm);align-items:baseline;cursor:pointer;min-height:26px}
+.of-mask-docs>summary .of-mask-docs-open{margin-left:auto;color:var(--of-sub);font-size:var(--of-fs-xs);text-decoration:underline}
+.of-mask-docs[open]>summary .of-mask-docs-open{display:none}
+.of-mask-docs[open]>summary{margin-bottom:var(--of-gap-sm)}
+.of-mask-docs-head,.of-mask-docs-list{margin-bottom:var(--of-gap-sm)}
+.of-mask-docs-head{display:flex;flex-wrap:wrap;gap:var(--of-gap-sm);align-items:center;min-width:0}
+.of-mask-docs-head .of-check{flex:none}
+.of-mask-docs-count{color:var(--of-sub);font-size:var(--of-fs-xs);overflow-wrap:anywhere}
+.of-mask-docs-head input[type=search]{flex:1 1 160px;min-width:0;max-width:280px}
+.of-mask-docs-list{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;border:1px solid var(--of-line);border-radius:6px}
+.of-mask-docs-list:empty{display:none}
+.of-mask-docs-list li{display:flex;gap:var(--of-gap-sm);align-items:center;justify-content:space-between;padding:4px 10px;border-bottom:1px solid var(--of-line);min-width:0}
+.of-mask-docs-list li:last-child{border-bottom:0}
+.of-mask-docs-list .of-check{flex:1 1 auto;min-width:0}
+.of-mask-docs-name{min-width:0;overflow-wrap:anywhere}
+.of-mask-docs-name .of-subpath{color:var(--of-sub)}
+.of-mask-docs-size{flex:none;color:var(--of-sub);white-space:nowrap}
+.of-mask-docs-empty{color:var(--of-sub)}
+.of-mask-docs-foot{display:flex;flex-wrap:wrap;gap:var(--of-gap-sm);align-items:center;min-width:0}
+.of-mask-docs-foot:not(:has(>:not([hidden]):not(:empty))){display:none}
+.of-mask-docs-range{color:var(--of-sub);font-size:var(--of-fs-xs)}
+#of-mask-docs-status[data-kind=warn]{color:var(--of-warn)}

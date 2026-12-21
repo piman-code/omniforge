@@ -1,0 +1,55 @@
+# OmniForge 소스·저작권 고지
+
+OmniForge 자체 코드(`src/`, `native/`, `scripts/`, `tests/`)는 **GNU Affero General Public License v3.0 or later**(`LICENSE`)로 배포합니다. 앱에 들어 있는 PDF 처리 부품 PyMuPDF가 AGPL이기 때문입니다.
+
+앱(`OmniForge.app`)에는 아래 제삼자 구성 요소가 함께 들어 있고, 각 구성 요소에는 **원래 라이선스가 그대로 적용**됩니다. 기존 저작권·라이선스·고지는 지우거나 바꾸지 않았습니다.
+
+이 문서는 포함 파일의 출처와 준비 상태를 적은 기록입니다. 전체 법적 적합성, 특허 허가, 모든 제삼자 대응 소스의 완전성, 같은 바이너리를 다시 만들 수 있는지를 확인했다는 뜻은 아닙니다. **제삼자 전체 목록 감사(정적 의존성·폰트·코덱 등)는 아직 끝나지 않았습니다.**
+
+## 앱 안에서 찾는 곳
+
+앱 안 경로는 `OmniForge.app/Contents/Resources/` 기준입니다.
+
+| 구성 요소 | 라이선스 | 고지·소스 |
+|---|---|---|
+| OmniForge Python·웹 코드 | AGPL-3.0-or-later | `candidate/`, 이 저장소 |
+| OmniForge 네이티브 껍데기(Swift) | AGPL-3.0-or-later | `build-source/product-native/OmniForge.swift`, 이 저장소 `native/` |
+| PyMuPDF 1.27.2 | AGPL-3.0 | 원본 소스 `build-source/pymupdf-1.27.2.tar.gz` |
+| MuPDF 1.27.2 | AGPL-3.0 | 원본 소스 `build-source/mupdf-1.27.2-source.tar.gz` (17개 thirdparty 디렉터리와 그 고지 포함) |
+| Temurin(OpenJDK) 26.0.1+8 | GPL-2.0 with Classpath Exception 등 | 고지 `runtime/java/Contents/Home/legal/`, 전체 소스 `build-source/OpenJDK26U-jdk-sources_26.0.1_8.tar.gz` |
+| LibreOfficeDev 26.8.0.0 | MPL-2.0 / LGPL 등 | 고지 `runtime/libreoffice/LibreOfficeDev.app/Contents/Resources/LICENSE`, 소스는 아래 |
+| Python, Node.js, OpenDataLoader PDF, Kordoc, AnyDoc, Tesseract OCR와 보조 라이브러리 | 각 구성 요소의 라이선스 | `runtime/` 안의 원래 고지. 공식 내려받기 주소와 SHA-256은 `portable-payload.json`의 `sources` |
+
+소스 묶음의 SHA-256과 공식 주소는 `build-source/SOURCE-ARCHIVES.json`, 라이선스 원문을 받은 공식 주소는 `build-source/OFFICIAL-LICENSE-PROVENANCE.json`에 있습니다.
+
+AGPL·GPL 대응 소스(PyMuPDF, MuPDF, OpenJDK)는 앱 안에 **직접 넣어** 제공합니다. 앞으로 몇 년간 소스를 따로 보내 주겠다는 약속(서면 제공 약속)으로 대신하지 않습니다.
+
+opendataloader-pdf에 들어 있는 JJ2000 고지는 저작권·표준 적합성·특허에 관한 별도 조항입니다. 단순한 Apache-2.0 허가로 합쳐 설명하지 않습니다.
+
+## LibreOffice
+
+- 포함 빌드의 core commit: `2c87e51eeaa2b413ff4ae097b2705eea1995d8e5`
+- 소스: https://github.com/LibreOffice/core/tree/2c87e51eeaa2b413ff4ae097b2705eea1995d8e5
+- 압축 소스: https://github.com/LibreOffice/core/archive/2c87e51eeaa2b413ff4ae097b2705eea1995d8e5.tar.gz
+- 전체 external 소스 묶음과 실제 빌드 옵션은 아직 재현해 보지 않았습니다.
+
+### 배포 사본에서 바꾼 것
+
+`runtime/libreoffice/LibreOfficeDev.app/Contents/Frameworks/libcairo-lo.2.dylib` 한 파일만 바꿨습니다. 쓰지 않는 원래 빌드 LC_RPATH 두 개를 지우고 그 파일에 ad-hoc 서명을 다시 했습니다. 렌더러 소스 코드를 고치거나 새로 컴파일하지는 않았습니다. 다만 바이너리 헤더와 서명이 달라졌으므로 "LibreOffice 수정 없음"이라고 표시하지 않습니다.
+
+바꾸기 전과 후의 SHA-256은 `build-source/RENDERER-RELOCATION.json`에 있습니다(전 `060fcf9e…f0b`, 후 `930fc51a…32b`). 다른 서명 도구 환경에서 같은 SHA가 나온다는 보장은 없습니다. 같은 변경을 재현하는 방법은 다음과 같습니다. **따로 준비한 새 앱 사본의 `Resources`에서만** 실행하세요. 먼저 `otool`로 두 경로가 실제로 있고 `@rpath` 의존성이 없는지 확인합니다.
+
+```sh
+/usr/bin/otool -L ./runtime/libreoffice/LibreOfficeDev.app/Contents/Frameworks/libcairo-lo.2.dylib
+/usr/bin/otool -l ./runtime/libreoffice/LibreOfficeDev.app/Contents/Frameworks/libcairo-lo.2.dylib
+/usr/bin/install_name_tool -delete_rpath /Users/ec2-user/work/codex-native-deps/019f3b1a-3970-437c-a755-32fcbd55b719/libreoffice-headless/source/workdir/UnpackedTarball/fontconfig/src/.libs ./runtime/libreoffice/LibreOfficeDev.app/Contents/Frameworks/libcairo-lo.2.dylib
+/usr/bin/install_name_tool -delete_rpath /Users/ec2-user/work/codex-native-deps/019f3b1a-3970-437c-a755-32fcbd55b719/libreoffice-headless/source/workdir/UnpackedTarball/pixman/builddir/pixman ./runtime/libreoffice/LibreOfficeDev.app/Contents/Frameworks/libcairo-lo.2.dylib
+/usr/bin/codesign --force --sign - ./runtime/libreoffice/LibreOfficeDev.app/Contents/Frameworks/libcairo-lo.2.dylib
+/usr/bin/codesign --verify --strict ./runtime/libreoffice/LibreOfficeDev.app/Contents/Frameworks/libcairo-lo.2.dylib
+```
+
+위 두 경로는 LibreOffice를 빌드한 외부 빌드 서버의 경로이며 이 프로젝트와는 관계없습니다.
+
+## 넣지 않는 것
+
+원본 문서, 변환 결과, 사용자 설정, 인증 정보, 대화 기록은 소스 제공 묶음에 넣지 않습니다.

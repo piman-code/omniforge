@@ -1,0 +1,28 @@
+#of-draft .of-note-operation-state{padding:8px 0;overflow-wrap:anywhere;color:var(--of-sub)}
+#of-draft .of-note-candidate{display:flex;gap:9px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--of-line);min-width:0}
+#of-draft .of-note-candidate input{margin-top:3px;flex:none}
+#of-draft .of-note-candidate>span{min-width:0;overflow-wrap:anywhere}
+#of-draft .of-note-candidate small{display:block;margin-top:4px}
+#of-draft .of-note-held{color:var(--of-warn)}
+#of-draft .of-note-diff{padding:10px 0;border-bottom:1px solid var(--of-line);overflow-wrap:anywhere}
+#of-draft .of-note-diff h3{font-size:14px;overflow-wrap:anywhere}
+#of-draft .of-note-diff-panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:7px}
+#of-draft .of-note-diff-panes>div{min-width:0;padding:9px;background:var(--of-input);border-radius:7px;max-height:340px;overflow:auto}
+#of-draft .of-note-diff-panes pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:12px;margin:8px 0}
+#of-draft .of-note-receipt{padding:10px 0;overflow-wrap:anywhere}
+#of-draft .of-note-receipt small{display:block}
+#of-draft .of-note-scope{padding:9px;border:1px solid var(--of-line);border-radius:8px;margin-bottom:8px}
+#of-draft .of-note-scope>strong,#of-draft .of-note-scope>small{display:block}
+#of-draft .of-note-scope p{font-size:12px;color:var(--of-sub)}
+#of-draft .of-note-filename-results{min-height:90px;flex:1;overflow:auto;padding:10px 16px;border-bottom:1px solid var(--of-line)}
+#of-draft .of-note-filename-results:has(+.of-list:not([hidden])){flex:0 1 auto;max-height:35%}
+#of-draft .of-note-result-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#of-draft .of-note-filename-results button,#of-draft #of-local-links-results button{margin:4px 4px 4px 0;min-height:36px}
+#of-draft #of-local-links-options input[type=text],#of-draft .of-note-scope input[type=text]{width:100%;min-height:36px;background:var(--of-input);border:1px solid var(--of-line);border-radius:7px;padding:7px}
+#of-draft #of-local-links-results .of-tools-check{display:flex}
+@media(max-width:760px){#of-draft .of-note-diff-panes{grid-template-columns:minmax(0,1fr)}#of-draft .of-note-filename-results{min-height:260px}}
+
+/* Keep local guidance and actions on separate readable lines. */
+#of-draft #of-local-links-options>small{display:block;margin:7px 0 11px;line-height:1.55}
+#of-draft #of-local-links-options>.of-tools-check{display:flex;margin:7px 0}
+#of-draft #of-local-links-options>button{display:block;margin:10px 0;min-height:36px}

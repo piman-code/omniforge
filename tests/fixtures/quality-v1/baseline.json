@@ -1,0 +1,619 @@
+{
+  "schema": "omniforge.quality-baseline.v1",
+  "origin": "20261018.5 and .6 representative synthetic comparison; not full corpus acceptance",
+  "limitations": [
+    "No OCR or long PDF resume",
+    "No visual or overall semantic acceptance",
+    "No formula fixture in this four-format set",
+    "HWPX source image repair held and XLSX image placement unverified remain explicit"
+  ],
+  "fixtures": {
+    "synthetic.pdf": "388400e61c069eba5dac9601bffd0abb181760d790e2ad890623873663b18d9c",
+    "synthetic.hwpx": "452756c11dfd72489903e37c04e2e362ceed14c80aab1e905f3aaffa6dfbbc9e",
+    "corrupt.docx": "c6617dc6f9a73e56050c1741c68188a13a278e07fca9534cd91b0038a181a284",
+    "synthetic-fixtures.json": "f1a8594e8976c89f1e5c028870c3d3764a7a5423473cd8635448d7f6d8cc6574",
+    "synthetic.docx": "b1ffb0b9c086fb53dd7ff767906c3d54c3130d731a71a1c6f377972fae2abbcc",
+    "synthetic.xlsx": "002b0b30ba4d5a771a813a3857aae4a2a29ce0b75bcce33826040fa4aef9b6c0"
+  },
+  "results": [
+    {
+      "format": ".docx",
+      "saved": true,
+      "quality": {
+        "status": "needs_review",
+        "review_completed": false,
+        "review_reasons": [
+          "semantic_and_visual_review_not_performed"
+        ],
+        "assets": [
+          {
+            "path": "source_images/asset-0000.png",
+            "bytes": 73,
+            "sha256": "ca7a6dc4cdfb5f0e62f0ccbce2f21a7b62cdc4683f38783115c72670a5e999d0",
+            "decoded": true,
+            "width": 4,
+            "height": 4
+          }
+        ],
+        "assessment": {
+          "body": "checked",
+          "structure": "unverified",
+          "images": "file_checks_passed",
+          "visual": "unverified"
+        },
+        "dimensions": {
+          "execution": {
+            "status": "succeeded",
+            "converter_exit_code": 0,
+            "nonempty_markdown_and_json": true
+          },
+          "text_integrity": {
+            "status": "no_automatic_fragment_difference_detected",
+            "reference_method": "independent_source_package_xml",
+            "fragments_checked": 6,
+            "missing_fragments": 0,
+            "missing_locations": [],
+            "output_replacement_characters": 0,
+            "review_completed": false
+          },
+          "reading_order": {
+            "status": "comparison_signal_only",
+            "metrics": {
+              "source_characters": 31,
+              "output_characters": 31,
+              "source_text_sha256": "83c6253c1de672f2688355a813c804f0f84cf3dc15eb2c541235b2ce79e10a0b",
+              "ordered_similarity": 1.0,
+              "ordered_similarity_method": "exact_normalized_equality",
+              "ngram_recall": 1.0,
+              "missing_character_occurrences": 0,
+              "additional_character_occurrences": 0,
+              "source_word_occurrences": 15,
+              "source_words_found_as_substrings": 15,
+              "output_word_occurrences": 15,
+              "missing_word_occurrences": 0,
+              "additional_word_occurrences": 0,
+              "source_lines": 6,
+              "source_lines_found_as_substrings": 6,
+              "source_nonspace_unicode_characters": 31,
+              "output_nonspace_unicode_characters": 31,
+              "missing_nonspace_unicode_occurrences": 0,
+              "additional_nonspace_unicode_occurrences": 0,
+              "source_replacement_characters": 0,
+              "output_replacement_characters": 0,
+              "output_control_characters": 0
+            },
+            "reference_is_ground_truth": false,
+            "review_completed": false
+          },
+          "relationships": {
+            "status": "not_verified",
+            "source_cells_checked": 5,
+            "missing_cell_texts": 0,
+            "grid_comparison": {
+              "method": "source_xml_vs_canonical_api_cell_positions_spans_text_multiset",
+              "source_tables_checked": 0,
+              "output_tables": 1,
+              "matching_table_grids": 0,
+              "differing_or_unverified_source_tables": 0,
+              "nonempty_cell_coordinate_span_text_matching_tables": 0,
+              "nonempty_cell_relationship_difference_tables": 1,
+              "empty_structure_difference_only": false,
+              "rendered_grid_comparison": {
+                "method": "emitted_html_cell_positions_spans_text_vs_api_grid",
+                "api_tables": 1,
+                "html_tables": 1,
+                "matching_tables": 1,
+                "status": "matched"
+              },
+              "cell_text_policy": "legacy_normalized_fragment_signal",
+              "status": "not_verified",
+              "limitations": "Does not verify visual appearance, charts, source relationships outside inspected XML grids, or overall meaning."
+            },
+            "merged_grid_saved_in_source_json": true,
+            "review_completed": false
+          },
+          "images": {
+            "status": "decoded",
+            "source_package_media_count": 1,
+            "relative_references_checked": true,
+            "pixel_comparison": "not_performed",
+            "visual_review": "not_performed"
+          },
+          "screen_validation": {
+            "status": "not_performed",
+            "obsidian": "not_performed"
+          }
+        }
+      },
+      "markdown": {
+        "source.anydoc.md": "합성 변환 시험 中文測試 12345\n\n|  |  |\n| --- | --- |\n| 병합 제목 |  |\n| 항목 A | 값 17 |\n| 항목 B | 값 29 |\n",
+        "source.md": "합성 변환 시험 中文測試 12345\n\n<table>\n<tr>\n<td colspan=\"2\"><p>병합 제목</p></td>\n</tr>\n<tr>\n<td><p>항목 A</p></td>\n<td><p>값 17</p></td>\n</tr>\n<tr>\n<td><p>항목 B</p></td>\n<td><p>값 29</p></td>\n</tr>\n</table>\n\n![image](source_images/asset-0000.png)\n"
+      },
+      "assets": {
+        "source_images/asset-0000.png": "ca7a6dc4cdfb5f0e62f0ccbce2f21a7b62cdc4683f38783115c72670a5e999d0"
+      },
+      "source_sha256": "b1ffb0b9c086fb53dd7ff767906c3d54c3130d731a71a1c6f377972fae2abbcc"
+    },
+    {
+      "format": ".hwpx",
+      "saved": true,
+      "quality": {
+        "status": "needs_review",
+        "review_completed": false,
+        "review_reasons": [
+          "hwpx_table_repair_held",
+          "semantic_and_visual_review_not_performed",
+          "source_image_preservation_requires_review",
+          "source_image_reference_blocked"
+        ],
+        "assets": [
+          {
+            "path": "source_images/asset-0000.png",
+            "bytes": 73,
+            "sha256": "ca7a6dc4cdfb5f0e62f0ccbce2f21a7b62cdc4683f38783115c72670a5e999d0",
+            "decoded": true,
+            "width": 4,
+            "height": 4
+          }
+        ],
+        "assessment": {
+          "body": "checked",
+          "structure": "checked",
+          "images": "file_checks_passed",
+          "visual": "unverified"
+        },
+        "dimensions": {
+          "execution": {
+            "status": "succeeded",
+            "converter_exit_code": 0,
+            "nonempty_markdown_and_json": true
+          },
+          "text_integrity": {
+            "status": "no_automatic_fragment_difference_detected",
+            "reference_method": "independent_hwpx_manifest_owned_paragraphs",
+            "fragments_checked": 6,
+            "missing_fragments": 0,
+            "missing_locations": [],
+            "output_replacement_characters": 0,
+            "review_completed": false
+          },
+          "reading_order": {
+            "status": "comparison_signal_only",
+            "metrics": {
+              "source_characters": 31,
+              "output_characters": 31,
+              "source_text_sha256": "83c6253c1de672f2688355a813c804f0f84cf3dc15eb2c541235b2ce79e10a0b",
+              "ordered_similarity": 1.0,
+              "ordered_similarity_method": "exact_normalized_equality",
+              "ngram_recall": 1.0,
+              "missing_character_occurrences": 0,
+              "additional_character_occurrences": 0,
+              "source_word_occurrences": 15,
+              "source_words_found_as_substrings": 15,
+              "output_word_occurrences": 15,
+              "missing_word_occurrences": 0,
+              "additional_word_occurrences": 0,
+              "source_lines": 6,
+              "source_lines_found_as_substrings": 6,
+              "source_nonspace_unicode_characters": 31,
+              "output_nonspace_unicode_characters": 31,
+              "missing_nonspace_unicode_occurrences": 0,
+              "additional_nonspace_unicode_occurrences": 0,
+              "source_replacement_characters": 0,
+              "output_replacement_characters": 0,
+              "output_control_characters": 0
+            },
+            "reference_is_ground_truth": false,
+            "review_completed": false,
+            "owned_story_comparison": {
+              "method": "manifest_spine_source_owned_story_sequence_vs_native_blocks",
+              "source_sequence_items": 2,
+              "matched_items": 2,
+              "unmatched_source_locations": [],
+              "unsupported_source_stories": 0,
+              "sections_verified": true,
+              "source_is_visual_ground_truth": false,
+              "engine_reordered": false,
+              "review_completed": false,
+              "owned_value_occurrence_difference": 0,
+              "duplicate_occurrences_checked": true,
+              "native_unmapped_story_items": 0,
+              "limits": [
+                "styled_or_inline_object_stories_require_separate_review",
+                "unmapped_native_stories_are_not_automatically_approved",
+                "images_and_equations_are_separate_acceptance_dimensions"
+              ],
+              "status": "owned_story_order_matches_native_ir"
+            }
+          },
+          "relationships": {
+            "status": "source_grid_matches_output_ir",
+            "source_cells_checked": 5,
+            "missing_cell_texts": 0,
+            "grid_comparison": {
+              "method": "source_xml_vs_kordoc_html_cell_positions_spans_text_multiset",
+              "source_tables_checked": 1,
+              "output_tables": 1,
+              "matching_table_grids": 1,
+              "differing_or_unverified_source_tables": 0,
+              "nonempty_cell_coordinate_span_text_matching_tables": 1,
+              "nonempty_cell_relationship_difference_tables": 0,
+              "empty_structure_difference_only": false,
+              "rendered_grid_comparison": null,
+              "cell_text_policy": "horizontal_space_collapse_preserving_word_and_paragraph_boundaries",
+              "status": "source_grid_matches_output_ir",
+              "limitations": "Does not verify visual appearance, charts, source relationships outside inspected XML grids, or overall meaning."
+            },
+            "merged_grid_saved_in_source_json": true,
+            "review_completed": false
+          },
+          "images": {
+            "status": "decoded",
+            "source_package_media_count": 1,
+            "relative_references_checked": true,
+            "pixel_comparison": "not_performed",
+            "visual_review": "not_performed"
+          },
+          "screen_validation": {
+            "status": "not_performed",
+            "obsidian": "not_performed"
+          },
+          "source_image_preservation": {
+            "status": "blocked",
+            "images": 0,
+            "blocked": 2,
+            "quality_approved": false,
+            "editable_restoration_complete": false
+          }
+        }
+      },
+      "markdown": {
+        "source.kordoc.md": "합성 변환 시험 中文測試 12345\n\n<table>\n<tr><th colspan=\"2\">병합 제목</th></tr>\n<tr><td>항목 A</td><td>값 17</td></tr>\n<tr><td>항목 B</td><td>값 29</td></tr>\n</table>\n\n\n![image](image_001.png)",
+        "source.md": "합성 변환 시험 中文測試 12345\n\n<table>\n<tr><th colspan=\"2\">병합 제목</th></tr>\n<tr><td>항목 A</td><td>값 17</td></tr>\n<tr><td>항목 B</td><td>값 29</td></tr>\n</table>\n\n\n![image](source_images/asset-0000.png)\n\n## 원문 이미지 보완\n> 원문 이미지 보완을 완료하지 못했습니다. 정상 본문은 유지했으며, 확인되지 않은 쪽·영역이나 이미지를 근거로 만들지 않았습니다.\n\n### 보완할 수 없는 근거\n- 원문 표 개체를 발견했지만 정확한 원문 쪽·영역과 이미지가 검증되지 않았습니다. 변환된 표의 수나 모양으로 원문 위치를 추정하지 않습니다. (`SOURCE_HANCOM_TABLE_ORIGINAL_REGION_UNVERIFIED`)\n- 현재 HWP/HWPX 렌더는 원문 충실도 검증이 완료되지 않았습니다. (`SOURCE_RENDER_HWP_HWPX_UNVERIFIED_FILTER`)\n\n[원문 이미지 위치·지문·렌더 근거](source-image-evidence.json)\n"
+      },
+      "assets": {
+        "source_images/asset-0000.png": "ca7a6dc4cdfb5f0e62f0ccbce2f21a7b62cdc4683f38783115c72670a5e999d0"
+      },
+      "source_sha256": "452756c11dfd72489903e37c04e2e362ceed14c80aab1e905f3aaffa6dfbbc9e"
+    },
+    {
+      "format": ".xlsx",
+      "saved": true,
+      "quality": {
+        "status": "needs_review",
+        "review_completed": false,
+        "review_reasons": [
+          "semantic_and_visual_review_not_performed",
+          "spreadsheet_display_not_original_screen_verified",
+          "source_media_supplement_uses_appendix_placement"
+        ],
+        "assets": [
+          {
+            "path": "source_images/source-media-0000.png",
+            "bytes": 73,
+            "sha256": "ca7a6dc4cdfb5f0e62f0ccbce2f21a7b62cdc4683f38783115c72670a5e999d0",
+            "decoded": true,
+            "width": 4,
+            "height": 4
+          }
+        ],
+        "assessment": {
+          "body": "checked",
+          "structure": "checked",
+          "images": "file_checks_passed",
+          "visual": "unverified"
+        },
+        "dimensions": {
+          "execution": {
+            "status": "succeeded",
+            "converter_exit_code": 0,
+            "nonempty_markdown_and_json": true
+          },
+          "text_integrity": {
+            "status": "no_automatic_fragment_difference_detected",
+            "reference_method": "independent_source_package_xml_sparse_blank_styles",
+            "fragments_checked": 6,
+            "missing_fragments": 0,
+            "missing_locations": [],
+            "output_replacement_characters": 0,
+            "review_completed": false
+          },
+          "reading_order": {
+            "status": "comparison_signal_only",
+            "metrics": {
+              "source_characters": 31,
+              "output_characters": 228,
+              "source_text_sha256": "83c6253c1de672f2688355a813c804f0f84cf3dc15eb2c541235b2ce79e10a0b",
+              "ordered_similarity": 0.239382,
+              "ordered_similarity_method": "whole_text_sequence_matcher",
+              "ngram_recall": 1.0,
+              "missing_character_occurrences": 0,
+              "additional_character_occurrences": 197,
+              "source_word_occurrences": 15,
+              "source_words_found_as_substrings": 15,
+              "output_word_occurrences": 58,
+              "missing_word_occurrences": 0,
+              "additional_word_occurrences": 43,
+              "source_lines": 6,
+              "source_lines_found_as_substrings": 6,
+              "source_nonspace_unicode_characters": 31,
+              "output_nonspace_unicode_characters": 261,
+              "missing_nonspace_unicode_occurrences": 0,
+              "additional_nonspace_unicode_occurrences": 230,
+              "source_replacement_characters": 0,
+              "output_replacement_characters": 0,
+              "output_control_characters": 0
+            },
+            "reference_is_ground_truth": false,
+            "review_completed": false
+          },
+          "relationships": {
+            "status": "source_grid_matches_output_ir",
+            "source_cells_checked": 6,
+            "missing_cell_texts": 0,
+            "grid_comparison": {
+              "method": "source_xml_vs_canonical_api_cell_positions_spans_text_multiset",
+              "source_tables_checked": 1,
+              "output_tables": 1,
+              "matching_table_grids": 1,
+              "differing_or_unverified_source_tables": 0,
+              "nonempty_cell_coordinate_span_text_matching_tables": 1,
+              "nonempty_cell_relationship_difference_tables": 0,
+              "empty_structure_difference_only": false,
+              "rendered_grid_comparison": {
+                "method": "emitted_html_cell_positions_spans_text_vs_api_grid",
+                "api_tables": 1,
+                "html_tables": 1,
+                "matching_tables": 1,
+                "status": "matched"
+              },
+              "cell_text_policy": "legacy_normalized_fragment_signal",
+              "status": "source_grid_matches_output_ir",
+              "limitations": "Does not verify visual appearance, charts, source relationships outside inspected XML grids, or overall meaning."
+            },
+            "merged_grid_saved_in_source_json": true,
+            "review_completed": false
+          },
+          "images": {
+            "status": "decoded",
+            "source_package_media_count": 1,
+            "relative_references_checked": true,
+            "pixel_comparison": "not_performed",
+            "visual_review": "not_performed",
+            "source_media_supplement_count": 1
+          },
+          "screen_validation": {
+            "status": "not_performed",
+            "obsidian": "not_performed"
+          },
+          "spreadsheet_values": {
+            "status": "source_values_and_converter_displays_saved_separately",
+            "source_sheets": 1,
+            "converter_tables": 1,
+            "sheet_heading_order_matches": false,
+            "source_cells": 6,
+            "formula_cells": 0,
+            "formulas_without_cached_values": 0,
+            "original_display_strings_verified": false,
+            "formula_recalculated": false
+          }
+        }
+      },
+      "markdown": {
+        "source.anydoc.md": "|  |  |\n| --- | --- |\n| 합성 변환 시험 中文測試 12345 |  |\n| 병합 제목 |  |\n| 항목 A | 값 17 |\n| 항목 B | 값 29 |\n",
+        "source.md": "<table>\n<tr>\n<td><p>합성 변환 시험 中文測試 12345</p></td>\n<td></td>\n</tr>\n<tr>\n<td colspan=\"2\"><p>병합 제목</p></td>\n</tr>\n<tr>\n<td><p>항목 A</p></td>\n<td><p>값 17</p></td>\n</tr>\n<tr>\n<td><p>항목 B</p></td>\n<td><p>값 29</p></td>\n</tr>\n</table>\n\n\n> 숫자·날짜는 변환기 표시 문자열입니다. 원문 값·수식 캐시·표시 형식은 [셀 값·표시 근거](spreadsheet-evidence.json)와 [셀 값·수식 원문 부록](spreadsheet-source-appendix.md)에 별도로 보존했습니다. 수식은 재계산하지 않았습니다.\n\n\n## 원본 패키지 이미지 보완\n\n아래 이미지는 변환기 본문에 포함되지 않아 별도로 보존했습니다. 원래 화면 위치를 재현한 것은 아닙니다.\n\n출처: `xl/worksheets/sheet1.xml`, 그림 연결 0\n\n![원본 이미지](source_images/source-media-0000.png)\n",
+        "spreadsheet-source-appendix.md": "\n## 셀 값·수식 원문 부록\n\n아래는 원본 패키지의 시트·셀 주소에 저장된 값과 수식입니다. 위 변환기 표의 행·열과 대응한다고 가정하지 않습니다. 저장 캐시는 마지막 저장 결과이며 재계산하지 않았습니다. 매크로·외부 참조는 실행하거나 따라가지 않습니다.\n\n날짜 체계: <code>\"1900\"</code> · 숫자·날짜·통화·백분율의 화면 표시를 원문 값으로 바꾸지 않습니다.\n\n시트 <code>\"Synthetic\"</code> · 원문 part <code>\"xl/worksheets/sheet1.xml\"</code> · 상태 <code>\"visible\"</code>\n\n병합 범위: <code>[\"A2:B2\"]</code>\n\n| 원문 셀 | 원문 값/저장 캐시 | 값 형식·표시 형식 | 원문 수식·속성 | 원문 연결·확인 필요 |\n| --- | --- | --- | --- | --- |\n| <code>\"A1\"</code> | <code>\"합성 변환 시험 中文測試 12345\"</code> | <code>{\"type\":\"inlineStr\",\"numFmtId\":null,\"customFormat\":null}</code> | <code>{\"text\":null,\"attributes\":null,\"cache_present\":false}</code> | <code>{\"literal_formula_text_present\":false,\"expanded_formula\":null,\"formula_evaluated\":false,\"review_reasons\":[]}</code> |\n| <code>\"A2\"</code> | <code>\"병합 제목\"</code> | <code>{\"type\":\"inlineStr\",\"numFmtId\":null,\"customFormat\":null}</code> | <code>{\"text\":null,\"attributes\":null,\"cache_present\":false}</code> | <code>{\"literal_formula_text_present\":false,\"expanded_formula\":null,\"formula_evaluated\":false,\"review_reasons\":[]}</code> |\n| <code>\"A3\"</code> | <code>\"항목 A\"</code> | <code>{\"type\":\"inlineStr\",\"numFmtId\":null,\"customFormat\":null}</code> | <code>{\"text\":null,\"attributes\":null,\"cache_present\":false}</code> | <code>{\"literal_formula_text_present\":false,\"expanded_formula\":null,\"formula_evaluated\":false,\"review_reasons\":[]}</code> |\n| <code>\"B3\"</code> | <code>\"값 17\"</code> | <code>{\"type\":\"inlineStr\",\"numFmtId\":null,\"customFormat\":null}</code> | <code>{\"text\":null,\"attributes\":null,\"cache_present\":false}</code> | <code>{\"literal_formula_text_present\":false,\"expanded_formula\":null,\"formula_evaluated\":false,\"review_reasons\":[]}</code> |\n| <code>\"A4\"</code> | <code>\"항목 B\"</code> | <code>{\"type\":\"inlineStr\",\"numFmtId\":null,\"customFormat\":null}</code> | <code>{\"text\":null,\"attributes\":null,\"cache_present\":false}</code> | <code>{\"literal_formula_text_present\":false,\"expanded_formula\":null,\"formula_evaluated\":false,\"review_reasons\":[]}</code> |\n| <code>\"B4\"</code> | <code>\"값 29\"</code> | <code>{\"type\":\"inlineStr\",\"numFmtId\":null,\"customFormat\":null}</code> | <code>{\"text\":null,\"attributes\":null,\"cache_present\":false}</code> | <code>{\"literal_formula_text_present\":false,\"expanded_formula\":null,\"formula_evaluated\":false,\"review_reasons\":[]}</code> |\n\n공유 follower에 직접 수식 문자열이 없으면 원문 anchor 식과 범위를 별도로 표시합니다. 배열 범위 연결도 원문 메타데이터이며 각 셀의 새 계산식·값을 만들어내지 않습니다.\n\n[기계가 읽는 원문 근거](spreadsheet-evidence.json)\n"
+      },
+      "assets": {
+        "source_images/source-media-0000.png": "ca7a6dc4cdfb5f0e62f0ccbce2f21a7b62cdc4683f38783115c72670a5e999d0"
+      },
+      "source_sha256": "002b0b30ba4d5a771a813a3857aae4a2a29ce0b75bcce33826040fa4aef9b6c0"
+    },
+    {
+      "format": ".pdf",
+      "saved": true,
+      "quality": {
+        "status": "automatic_checks_passed",
+        "review_required": true,
+        "review_reasons": [],
+        "human_visual_review": "not_performed",
+        "ocr": "not_run",
+        "page_count": 1,
+        "output_page_markers": [
+          1
+        ],
+        "pages": [
+          {
+            "source_characters": 45,
+            "output_characters": 45,
+            "source_text_sha256": "8a30f4485dd78c305bbe353d9654a7fe2fffa35e0eb012af866d1660d7e07a6d",
+            "ordered_similarity": 1.0,
+            "ordered_similarity_method": "exact_normalized_equality",
+            "ngram_recall": 1.0,
+            "missing_character_occurrences": 0,
+            "additional_character_occurrences": 0,
+            "source_word_occurrences": 10,
+            "source_words_found_as_substrings": 10,
+            "output_word_occurrences": 10,
+            "missing_word_occurrences": 0,
+            "additional_word_occurrences": 0,
+            "source_lines": 3,
+            "source_lines_found_as_substrings": 3,
+            "source_nonspace_unicode_characters": 47,
+            "output_nonspace_unicode_characters": 49,
+            "missing_nonspace_unicode_occurrences": 0,
+            "additional_nonspace_unicode_occurrences": 2,
+            "source_replacement_characters": 0,
+            "output_replacement_characters": 0,
+            "output_control_characters": 0,
+            "page": 1
+          }
+        ],
+        "assets": [],
+        "structure": {
+          "page_count": 1,
+          "referenced_pages": [
+            1
+          ],
+          "element_counts": {
+            "paragraph": 1,
+            "list": 1,
+            "list item": 2
+          },
+          "text_nodes": 3,
+          "text_nodes_found_in_page_markdown": 3
+        },
+        "localized_review": {
+          "available": true,
+          "mapping_reliable": true,
+          "locations": [],
+          "affected_pages": [],
+          "pages_without_local_signal": [
+            1
+          ],
+          "affected_page_count": 0,
+          "observed_page_count": 1,
+          "meaning_verified": false,
+          "normal_body_retained": true,
+          "scope": "page-local extraction comparison; global relationship and visual limits remain",
+          "boundary_reason": null
+        },
+        "dimensions": {
+          "text_integrity": {
+            "status": "no_automatic_difference_detected",
+            "missing_normalized_character_occurrences": 0,
+            "additional_normalized_character_occurrences": 0,
+            "missing_word_occurrences": 0,
+            "additional_word_occurrences": 0,
+            "corruption_indicator_pages": [],
+            "pages_without_extractable_reference_text": [],
+            "nonspace_unicode_observation": {
+              "missing_occurrences": 0,
+              "additional_occurrences": 2,
+              "interpretation": "Observation only: Markdown syntax and formatting can change punctuation counts."
+            },
+            "word_comparison": "Auxiliary occurrence-count comparison; whitespace and table boundaries can change tokenization.",
+            "limitations": "Matching character counts or word substrings do not establish meaning, cell relationships, or complete text preservation.",
+            "review_completed": false
+          },
+          "reading_order": {
+            "status": "no_automatic_difference_detected",
+            "pages_with_difference": [],
+            "ordered_similarity_threshold": 0.98,
+            "observed_order_methods": [
+              "exact_normalized_equality"
+            ],
+            "ngram_recall_threshold": 0.98,
+            "reference": "Source extraction order is a comparison signal, not visual or semantic ground truth.",
+            "semantic_error_confirmed": false,
+            "review_completed": false
+          },
+          "relationships": {
+            "status": "coordinate_checks_only",
+            "tables": {
+              "tables_seen": 0,
+              "tables_replaced": 0,
+              "tables_preserved": 0,
+              "issues": [],
+              "tables": [],
+              "basis": "ODL JSON cell positions/spans; PDF visual correctness requires separate review."
+            },
+            "layout": {
+              "method": "ODL paragraph boxes plus PDF word coordinates; source character multiset must match exactly",
+              "regions": [],
+              "changed_regions": 0,
+              "visual_confirmation": "not_performed"
+            },
+            "list_markers": {
+              "changed_items": 0,
+              "items": [],
+              "meaning_inferred": false
+            },
+            "word_boundaries": {
+              "method": "visible PDF word glyphs in unique owned native region; restore ASCII word spaces only; retain every nonspace codepoint and source-boundary-proved U+0001 marker",
+              "status": "completed",
+              "changed_regions": 0,
+              "spaces_inserted": 0,
+              "spaces_removed": 0,
+              "held": {
+                "visible_full_glyph_proof_unavailable": 1
+              },
+              "regions": [
+                {
+                  "page": 1,
+                  "node_id": 1,
+                  "reason": "visible_full_glyph_proof_unavailable",
+                  "status": "held"
+                }
+              ],
+              "semantic_review": "not_performed",
+              "visual_confirmation": "not_performed"
+            },
+            "pdf_cell_coordinates": {
+              "method": "PDF glyph centers inside ODL cell boxes; NFKC alphanumeric character counts, not semantic or visual approval",
+              "tables": [],
+              "cells_checked": 0,
+              "mismatching_cells": 0
+            },
+            "semantic_review": "not_performed"
+          },
+          "images": {
+            "status": "no_markdown_image_references",
+            "markdown_image_references": 0,
+            "file_checks": "local nonempty files and SHA-256 recorded",
+            "decode": "no_assets",
+            "visual_display": "not_performed",
+            "pdf_pixel_comparison": {
+              "assets_checked": 0,
+              "pixel_exact_matches": 0,
+              "unmatched_assets": 0,
+              "interpretation": "Pixel equality only; display placement and image meaning require separate review."
+            }
+          },
+          "visual_review": {
+            "original": "not_performed",
+            "anonymous": "not_performed",
+            "obsidian": "not_performed"
+          },
+          "execution": {
+            "status": "succeeded",
+            "converter_exit_code": 0,
+            "nonempty_markdown_and_json": true
+          }
+        },
+        "overall": {
+          "source_characters": 45,
+          "output_characters": 45,
+          "source_text_sha256": "8a30f4485dd78c305bbe353d9654a7fe2fffa35e0eb012af866d1660d7e07a6d",
+          "ordered_similarity": 1.0,
+          "ordered_similarity_method": "exact_normalized_equality",
+          "ngram_recall": 1.0,
+          "missing_character_occurrences": 0,
+          "additional_character_occurrences": 0,
+          "source_word_occurrences": 10,
+          "source_words_found_as_substrings": 10,
+          "output_word_occurrences": 10,
+          "missing_word_occurrences": 0,
+          "additional_word_occurrences": 0,
+          "source_lines": 3,
+          "source_lines_found_as_substrings": 3,
+          "source_nonspace_unicode_characters": 47,
+          "output_nonspace_unicode_characters": 49,
+          "missing_nonspace_unicode_occurrences": 0,
+          "additional_nonspace_unicode_occurrences": 2,
+          "source_replacement_characters": 0,
+          "output_replacement_characters": 0,
+          "output_control_characters": 0
+        },
+        "comparison_method": "NFKC/alphanumeric text; per-page 4-gram recall and explicit ordered_similarity_method (positional bounded blocks above 8192 characters, not global alignment); threshold 0.98"
+      },
+      "markdown": {
+        "source.md": "<!-- page: 1 -->\n\nSynthetic conversion quality 12345\n\n- Item A: 17\n- Item B: 29\n\n\n",
+        "source.word-boundaries.before.md": "<!-- page: 1 -->\n\nSynthetic conversion quality 12345\n\n- Item A: 17\n- Item B: 29\n\n\n",
+        "source.odl.md": "<!-- page: 1 -->\n\nSynthetic conversion quality 12345\n\n- Item A: 17\n- Item B: 29\n\n\n"
+      },
+      "assets": {},
+      "source_sha256": "388400e61c069eba5dac9601bffd0abb181760d790e2ad890623873663b18d9c"
+    }
+  ]
+}

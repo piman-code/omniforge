@@ -1,0 +1,54 @@
+/* Step cards for the conversion and AI tabs. Card, peek and state styles come from the MD/privacy rules in
+ * ui_product.css (.of-step-*); this file only adds tab-scoped rules so the shared ones stay untouched. */
+#of-draft button[data-flow-primary=true]{background:var(--of-btn);color:var(--of-btnink);border-color:var(--of-btn);font-weight:700;min-height:40px}
+#of-draft button[data-flow-primary=true]:disabled{background:var(--of-input);color:var(--of-sub);border-color:var(--of-line);cursor:not-allowed;opacity:1}
+#of-draft .of-flow-steps .of-step-actions>button{width:100%}
+#of-draft .of-flow-steps .of-step-content>button{align-self:flex-start;max-width:100%}
+#of-draft .of-flow-small{display:block;color:var(--of-sub);font-size:var(--of-fs-sm);line-height:1.45}
+#of-draft .of-flow-path{margin:0;font-size:var(--of-fs-sm);color:var(--of-sub);overflow-wrap:anywhere}
+#of-draft .of-flow-chips{display:flex;flex-wrap:wrap;gap:6px}
+#of-draft .of-flow-chips[hidden]{display:none}
+#of-draft .of-flow-chip{display:inline-flex;align-items:center;padding:3px 10px;border:1px solid var(--of-line);border-radius:var(--of-r-pill);background:var(--of-input);font-size:var(--of-fs-sm)}
+#of-draft .of-flow-track{height:6px;border-radius:var(--of-r);background:var(--of-input);overflow:hidden}
+#of-draft .of-flow-track>i{display:block;height:100%;background:var(--of-blue)}
+#of-draft .of-flow-steps .of-step-state>strong{font-size:var(--of-fs-base)}
+#of-draft .of-flow-steps .of-step-state>small{font-size:var(--of-fs-sm)}
+#of-draft .of-flow-steps .of-step-state[hidden],#of-draft .of-flow-steps [hidden]{display:none!important}
+#of-draft .of-flow-steps .of-step-advanced .field{margin:0}
+
+/* Conversion tab: shared controls stay at home but hidden; the cards press them. */
+#of-draft[data-convert-steps=true] #of-panel>.of-side>.of-side-scroll>.field,#of-draft[data-convert-steps=true] #of-panel>.of-side>.of-side-bottom{display:none}
+#of-draft[data-convert-steps=true]:has(#of-smart-panel[hidden]) #of-global-progress{display:none}
+#of-draft[data-convert-steps=true] #of-panel .of-result-footer .of-footer-actions{display:none}
+#of-draft[data-convert-steps=true] #of-panel{padding-top:12px}
+#of-draft #of-convert-steps .of-path-entry{display:flex;gap:6px;min-width:0}
+#of-draft #of-convert-steps .of-path-entry>input{flex:1;min-width:0}
+#of-draft #of-convert-steps #of-analysis{display:flex;flex-direction:column;gap:var(--of-gap-sm)}
+#of-draft #of-convert-steps #of-analysis[hidden]{display:none}
+#of-draft #of-convert-steps button[data-drop-active=true]{outline:2px dashed var(--of-blue);outline-offset:2px}
+#of-draft #of-more-convert[hidden]{display:none}
+#of-draft #of-more-convert .of-smart-nav{display:flex;flex-direction:column;gap:6px;padding:0;margin:0;border:0;background:transparent;position:static}
+#of-draft #of-more-convert .of-smart-nav>button,#of-draft #of-more-convert>button{width:100%;text-align:left}
+#of-draft .of-smart-back{margin:0 0 12px;align-self:flex-start}
+/* Wider option column while the cards are shown, as in the approved test view (about one third of the window). */
+@media(min-width:761px){#of-draft[data-convert-steps=true][data-conversion=true] #of-panel{grid-template-columns:minmax(320px,34%) minmax(0,1fr)}}
+
+/* AI tab: same card column as the conversion tab; the right panel lists documents, then the preview, then the answer. */
+/* Shared step tools (step_common.js): undo note, typed path, tab reset, folder aliases. Layout only; colours come from existing tokens and .of-step-state tones. */
+#of-draft .of-step-undo[hidden]{display:none!important}
+#of-draft .of-step-undo>p{margin:0;font-size:var(--of-fs-md);line-height:1.5}
+#of-draft .of-step-undo-actions{display:flex;flex-wrap:wrap;gap:var(--of-gap-sm);align-items:center}
+#of-draft .of-step-state.of-step-undo .of-step-undo-actions>button{width:auto;max-width:100%;white-space:normal;text-align:left}
+#of-draft .of-path-status{display:block;margin-top:6px;overflow-wrap:anywhere}
+#of-draft .of-path-status[hidden]{display:none}
+#of-draft .of-favorite-row>.of-favorite-pick{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+#of-draft .of-favorite-pick>strong,#of-draft .of-favorite-pick>small{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#of-draft .of-favorite-pick>small{font-size:var(--of-fs-sm);color:var(--of-sub);font-weight:400}
+#of-draft .of-favorite-alias-row{display:flex;gap:var(--of-gap-sm);margin:0 0 8px;flex-wrap:wrap}
+#of-draft .of-favorite-alias-row>input{flex:1;min-width:min(200px,100%)}
+#of-draft .of-tab-head{display:flex;align-items:center;justify-content:space-between;gap:var(--of-gap);min-width:0}
+#of-draft .of-tab-head>h1,#of-draft .of-tab-head>h2{min-width:0;margin-bottom:0}
+#of-draft .of-tab-head>.of-tab-reset{flex:none;font-size:var(--of-fs-md);min-height:28px;color:var(--of-sub)}
+#of-draft .of-reset-actions{display:flex;gap:var(--of-gap-sm);flex-wrap:wrap;margin-top:12px}
+/* "지난번에 쓰던 규칙이에요 · [새로 시작]" above the MD/privacy step cards (workspace.js renderCarried). */
+#of-draft .of-carried[hidden]{display:none!important}
