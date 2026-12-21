@@ -32,8 +32,8 @@ PDF·한글(HWP/HWPX)·워드·파워포인트·엑셀 같은 문서를 MD로 �
 - 필요한 것: **Apple Silicon(M1 이후) 맥, macOS 15 이상**. 앱 크기는 약 1.3GB입니다.
 - 인텔 맥과 윈도우는 아직 지원하지 않습니다.
 
-1. [Releases](../../releases)에서 최신 `OmniForge` 파일을 내려받습니다.
-2. 압축을 풀고 `OmniForge.app`을 `응용 프로그램` 폴더로 옮깁니다.
+1. [Releases](../../releases)에서 최신 `OmniForge-<버전>.dmg`를 내려받습니다.
+2. dmg를 열고, 창 안의 `OmniForge.app`을 옆의 `Applications`(응용 프로그램) 폴더로 끌어다 놓습니다.
 
 ### 처음 열 때 (꼭 읽어 주세요)
 

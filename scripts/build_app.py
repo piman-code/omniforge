@@ -23,6 +23,16 @@ PRODUCT = Path(__file__).resolve().parents[1]
 OMITTED = ('Contents/Resources/runtime/codex', 'Contents/Resources/build-source')
 KEPT_BUILD_SOURCE = ('COPYING.AGPL-3.0', 'SOURCE-ARCHIVES.json', 'RENDERER-RELOCATION.json',
                      'pymupdf-1.27.2.tar.gz', 'mupdf-1.27.2-source.tar.gz', 'OpenJDK26U-jdk-sources_26.0.1_8.tar.gz')
+# Source archives of the libraries in the bundled LibreOffice that carry a source obligation (LGPL/MPL options; cairo's
+# binary was also edited, see THIRD-PARTY-NOTICE.md). Exact versions and SHA-256 from LibreOffice's download.lst at core
+# commit 2c87e51e; get them from LIBREOFFICE_SOURCE_URL into build-inputs/libreoffice-sources/ (not in git).
+LIBREOFFICE_SOURCE_URL = 'https://dev-www.libreoffice.org/src/'
+LIBREOFFICE_SOURCES = {
+    'cairo-1.18.4.tar.xz': '445ed8208a6e4823de1226a74ca319d3600e83f6369f99b14265006599c32ccb',
+    'pixman-0.46.4.tar.xz': 'a098c33924754ad43f981b740f6d576c70f9ed1006e12221b1845431ebce1239',
+    'liblangtag-0.6.8.tar.bz2': 'a96975b79ddd8fef6d9295c083fe3f1afa1a8898a57235d4069255ade44e5cf2',
+    '5ade6ae2a99bc1e9e57031ca88d36dad-hyphen-2.8.8.tar.gz': '304636d4eccd81a14b6914d07b84c79ebb815288c76fe027b9ebff6ff24d5705',
+}
 # Home folders of the third-party build machines that made the bundled runtime (GitHub runners, LibreOffice's builder,
 # package authors). They are upstream build records, not anyone's local data, and stay as they are.
 THIRD_PARTY_BUILD_USERS = frozenset({'runner', 'admin', 'ec2-user', 'mong-e', 'isaacs', 'claudiahdz'})
@@ -74,10 +84,25 @@ def public_payload(path):
     write(path, without_home(value))
 
 
-def public_build_source(snapshot, build_source):
+def libreoffice_sources(folder, target):
+    """Copy the pinned LibreOffice library sources after checking each SHA-256; record where each came from."""
+    target.mkdir()
+    rows = []
+    for name, sha in sorted(LIBREOFFICE_SOURCES.items()):
+        source = folder / name
+        require(source.is_file() and not source.is_symlink(), 'LIBREOFFICE_SOURCE_MISSING: ' + name)
+        require(hashlib.sha256(source.read_bytes()).hexdigest() == sha, 'LIBREOFFICE_SOURCE_CHANGED: ' + name)
+        subprocess.run(['/bin/cp', '-c', str(source), str(target / name)], check=True)
+        rows.append({'file': name, 'sha256': sha, 'url': LIBREOFFICE_SOURCE_URL + name})
+    write(target / 'SOURCES.json', {'schema': 'omniforge.libreoffice-sources.v1',
+                                    'libreoffice_core_commit': '2c87e51eeaa2b413ff4ae097b2705eea1995d8e5', 'files': rows})
+
+
+def public_build_source(snapshot, build_source, libreoffice_source_folder):
     build_source.mkdir()
     for name in KEPT_BUILD_SOURCE:
         subprocess.run(['/bin/cp', '-c', str(snapshot / name), str(build_source / name)], check=True)
+    libreoffice_sources(libreoffice_source_folder, build_source / 'libreoffice-sources')
     provenance = json.loads((snapshot / 'OFFICIAL-LICENSE-PROVENANCE.json').read_text())
     provenance['files'] = [row for row in provenance['files'] if row.get('component') != 'Codex']
     write(build_source / 'OFFICIAL-LICENSE-PROVENANCE.json', provenance)
@@ -326,7 +351,7 @@ def build(manifest_path, output, build_number, source=None, verification=None):
     info['CFBundleShortVersionString'] = product_version()
     (output / 'Contents/Info.plist').write_bytes(plistlib.dumps(info))
     build_source = resources / 'build-source'
-    public_build_source(root / 'Contents/Resources/build-source', build_source)
+    public_build_source(root / 'Contents/Resources/build-source', build_source, root.parent / 'libreoffice-sources')
     native_archive = build_source / 'product-native'
     native_archive.mkdir()
     shutil.copy2(native_source, native_archive / 'OmniForge.swift')

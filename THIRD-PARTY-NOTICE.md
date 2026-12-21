@@ -31,6 +31,8 @@ opendataloader-pdf에 들어 있는 JJ2000 고지는 저작권·표준 적합성
 - 포함 빌드의 core commit: `2c87e51eeaa2b413ff4ae097b2705eea1995d8e5`
 - 소스: https://github.com/LibreOffice/core/tree/2c87e51eeaa2b413ff4ae097b2705eea1995d8e5
 - 압축 소스: https://github.com/LibreOffice/core/archive/2c87e51eeaa2b413ff4ae097b2705eea1995d8e5.tar.gz
+- 앱에 함께 든 라이브러리 가운데 원본 소스를 함께 주는 4개(cairo 1.18.4, pixman 0.46.4, liblangtag 0.6.8, hyphen 2.8.8)는 앱 안 `build-source/libreoffice-sources/`에 **직접 넣었습니다**. 위 commit의 `download.lst`에 적힌 버전·SHA-256과 같은 파일이며, 받은 공식 주소는 같은 폴더의 `SOURCES.json`에 있습니다. cairo는 아래처럼 바이너리 하나를 바꿨기 때문에 특히 함께 둡니다.
+- raptor2·rasqal·redland(LGPL-2.1/GPL/Apache-2.0 중 선택), libnumbertext(LGPL-3.0/BSD 중 선택) 등 여러 라이선스 중 고를 수 있는 라이브러리와 나머지 external은 위 commit의 `download.lst`가 가리키는 공식 소스(https://dev-www.libreoffice.org/src/)를 따릅니다.
 - 전체 external 소스 묶음과 실제 빌드 옵션은 아직 재현해 보지 않았습니다.
 
 ### 배포 사본에서 바꾼 것

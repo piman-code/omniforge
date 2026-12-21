@@ -12,6 +12,7 @@
 | `scripts/` | 시험 실행(`test_product.py`), 정규 검증(`verify_product.py`), 앱 조립(`build_app.py`). |
 | `build-inputs.json` | 빌드 재료(런타임 묶음)의 파일 목록과 SHA-256. |
 | `build-inputs/macos-arm64-v1/` | 빌드 재료 자체(Python·Java·Node·LibreOffice·OCR·엔진, 약 1.5GB). git에 넣지 않습니다. 받는 방법은 아직 정리 중입니다. |
+| `build-inputs/libreoffice-sources/` | 앱에 함께 넣는 LibreOffice 라이브러리 원본 소스 4개. git에 넣지 않습니다. `scripts/build_app.py`의 `LIBREOFFICE_SOURCES`에 적힌 파일을 `LIBREOFFICE_SOURCE_URL`(LibreOffice 공식 미러)에서 받아 두면, 빌드가 SHA-256을 확인한 뒤 앱의 `build-source/libreoffice-sources/`에 넣습니다. 없거나 다르면 빌드가 멈춥니다. |
 
 ## 버전
 
@@ -61,7 +62,7 @@ python3 -B scripts/build_app.py \
 
 빌더가 하는 일:
 - 빌드 재료를 복제하되, 쓰지 않는 Codex 런타임과 옛 작업 스크립트는 넣지 않습니다.
-- `build-source/`에는 라이선스, AGPL·GPL 대응 원본 소스 묶음(PyMuPDF·MuPDF·OpenJDK), 출처 기록, `THIRD-PARTY-NOTICE.md`, 이번 빌드 기록만 넣습니다.
+- `build-source/`에는 라이선스, AGPL·GPL 대응 원본 소스 묶음(PyMuPDF·MuPDF·OpenJDK), LibreOffice 라이브러리 원본 소스 4개(`libreoffice-sources/`), 출처 기록, `THIRD-PARTY-NOTICE.md`, 이번 빌드 기록만 넣습니다.
 - 기록 안의 `/Users/<이름>/` 경로는 `~/`로 바꿉니다. OCR 설치 영수증 2개처럼 런타임 안에서 로컬 경로가 든 파일은 고쳐 쓰고 `portable-payload.json`에 다시 고정합니다.
 - 마지막에 만든 앱 전체에서 `/Users/<이름>/` 경로를 찾습니다. 런타임을 만든 외부 빌드 서버 계정(`THIRD_PARTY_BUILD_USERS`)이 아닌 이름이 하나라도 나오면 빌드를 멈춥니다. 압축된 원본 소스 묶음 속은 보지 않습니다.
 - ad-hoc 서명을 하고, 앱 스스로 설정·런타임 목록을 검사(`--portable-config-check`, `--portable-payload-check`)합니다. 설치는 하지 않습니다.
