@@ -14,6 +14,15 @@
 | `build-inputs/macos-arm64-v1/` | 빌드 재료 자체(Python·Java·Node·LibreOffice·OCR·엔진, 약 1.5GB). git에 넣지 않습니다. 받는 방법은 아직 정리 중입니다. |
 | `build-inputs/libreoffice-sources/` | 앱에 함께 넣는 LibreOffice 라이브러리 원본 소스 4개. git에 넣지 않습니다. `scripts/build_app.py`의 `LIBREOFFICE_SOURCES`에 적힌 파일을 `LIBREOFFICE_SOURCE_URL`(LibreOffice 공식 미러)에서 받아 두면, 빌드가 SHA-256을 확인한 뒤 앱의 `build-source/libreoffice-sources/`에 넣습니다. 없거나 다르면 빌드가 멈춥니다. |
 
+## 커밋 전 검사
+
+clone한 뒤 한 번 켜 두세요. 개인 이메일이나 이 맥의 홈 폴더 경로(`/Users/<이름>/`)가 든 변경, GitHub noreply가 아닌 작성자 이메일로 만든 커밋을 막습니다.
+
+```sh
+git config core.hooksPath .githooks
+git config user.email <id>+<login>@users.noreply.github.com
+```
+
 ## 버전
 
 버전은 `src/omniforge/__init__.py`의 `__version__` 한 곳에서 정합니다. 빌드가 이 값을 앱의 `CFBundleShortVersionString`에 넣습니다. 화면 아래 줄(`workspace.html`의 `of-app-version`)도 같은 값이어야 하고, `tests/test_version_single_source.py`가 이를 확인합니다.

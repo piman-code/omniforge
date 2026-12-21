@@ -1,0 +1,28 @@
+#!/bin/bash
+# Public repository guard (enable once per clone: git config core.hooksPath .githooks).
+# Stops a commit that would publish a personal email address or a local home folder path.
+set -euo pipefail
+
+email=$(git config user.email || true)
+case "$email" in
+  *@users.noreply.github.com) ;;
+  *) echo "pre-commit: user.email is not a GitHub noreply address. Set this repository's user.email to <id>+<login>@users.noreply.github.com." >&2; exit 1 ;;
+esac
+
+added=$(git diff --cached --no-color -U0 --diff-filter=ACMR | grep -E '^\+' | grep -vE '^\+\+\+ ' || true)
+
+# Any email address configured elsewhere on this machine (global or system git config) must not appear in the change.
+for other in $(git config --global --get-all user.email 2>/dev/null; git config --system --get-all user.email 2>/dev/null); do
+  if [ -n "$other" ] && printf '%s' "$added" | grep -qiF -- "$other"; then
+    echo "pre-commit: the change contains an email address from this machine's git config." >&2; exit 1
+  fi
+done
+
+# /Users/<name>/ is allowed only for example names in tests and third-party build machines (see scripts/build_app.py).
+allowed='teacher|example|synthetic|a|x|t|private|runner|admin|ec2-user|mong-e|isaacs|claudiahdz'
+if printf '%s' "$added" | grep -oE '/Users/[A-Za-z0-9._-]+/' | grep -vqE "^/Users/($allowed)/$"; then
+  echo "pre-commit: the change contains a local home folder path (/Users/<name>/). Use ~/ or an example path." >&2; exit 1
+fi
+if printf '%s' "$added" | grep -qF -- "$HOME/"; then
+  echo "pre-commit: the change contains this Mac's home folder path." >&2; exit 1
+fi
