@@ -38,7 +38,7 @@ const next2=button('',()=>{memory.manual=3;refresh();},'of-convert-next-2');C[2]
 const restoredOf=(n,ref)=>{const total=(ref?.selected||[]).length;return n>0&&n<total?{restored:false,partial:count(n)+' / '+count(total)+'개'}:{restored:n>0};};
 // Shared step tools: typed path (the existing field below), undo after a folder change, tab reset.
 const steps=window.OmniForgeStepCommon?.register('convert',{pathEntry:$('of-convert-path-more'),barHost:built.box,barKey:'of-convert',capture:()=>w.stepCapture('convert'),choose:path=>w.chooseFolderPath('convert',path),
- restore:async e=>{await w.chooseFolderPath('convert',e.folder);return restoredOf(w.restoreConversionSelection(e.ref),e.ref);},
+ restore:async e=>{await w.chooseFolderPath('convert',e.folder,e.items);return restoredOf(w.restoreConversionSelection(e.ref),e.ref);},
  resetSnapshot:()=>w.stepCapture('convert'),reset:async()=>{w.resetInputs();await w.resetView();},
  resetRestore:async snap=>{w.restoreStepSettings('convert',snap.settings);if(w.snapshot().library)await w.query(snap.settings.filters,snap.settings.sort,snap.settings.direction);return restoredOf(w.restoreConversionSelection(snap.ref),snap.ref);}});
 

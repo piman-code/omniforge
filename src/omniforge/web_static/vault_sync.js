@@ -21,6 +21,7 @@
     VAULT_SYNC_OPEN_CANCELLED: '폴더 읽기를 그만뒀어요. 파일은 바뀌지 않았어요.',
     VAULT_SYNC_TARGET_INVALID: '볼트 폴더를 열 수 없어요. 폴더가 있는지, 접근을 허용했는지 확인해 주세요.',
     VAULT_SYNC_ROOTS_OVERLAP: '원본 폴더와 볼트 폴더가 겹쳐요. 한 폴더가 다른 폴더 안에 들어 있지 않게 골라 주세요.',
+    VAULT_SYNC_SCOPE_INVALID:'고른 항목을 확인할 수 없어요. 원본을 다시 골라 주세요.', VAULT_SYNC_SCOPE_MISSING:'고른 폴더나 파일 가운데 없어졌거나 열 수 없는 것이 있어요. 원본을 다시 골라 주세요.',
     VAULT_SYNC_SOURCE_LIMIT: '원본 폴더에 파일이 너무 많아요. 더 작은 하위 폴더를 골라 주세요.',
     VAULT_SYNC_TARGET_LIMIT: '볼트 폴더에 노트가 너무 많아요. 더 작은 하위 폴더를 골라 주세요.',
     VAULT_SYNC_SETTINGS_STALE: '그사이 이 폴더 연결의 설정이 바뀌었어요. 최신 설정을 다시 불러왔으니 확인한 뒤 다시 저장해 주세요.',
@@ -172,7 +173,8 @@
   const failureAdvice = item => item?.last_failure ? failureCause(item.last_failure_reason)?.advice || 'retry' : '';
   const BASIS = {hash:'내용(지문)이 같은 노트가 있어요', legacy_name:'이름이 같은 기존 노트가 있어요', legacy_wildcard:'가려진 이름(○)까지 맞는 기존 노트가 있어요',
     decided_pair:'전에 이 노트와 같은 문서라고 정했어요', decided_new:'전에 새 문서로 처리하기로 정했어요', origin_path:'같은 원본 위치에서 만든 노트가 있어요',
-    legacy_ambiguous:'맞을 수 있는 노트가 여러 개예요', legacy_shared:'한 노트를 여러 원본이 가리켜요', no_match:'맞는 노트가 없어요', name_elsewhere:'다른 폴더에 같은 이름 노트가 있어요'};
+    legacy_ambiguous:'맞을 수 있는 노트가 여러 개예요', legacy_shared:'한 노트를 여러 원본이 가리켜요', no_match:'맞는 노트가 없어요', name_elsewhere:'다른 폴더에 같은 이름 노트가 있어요',
+    same_name:'이름이 같은 노트가 있어 건너뛰어요 (내용은 비교하지 않았어요)', same_name_ambiguous:'이름이 같은 노트가 여러 개예요', same_name_other_format:'이름은 같지만 다른 형식의 원본에서 만든 노트예요'};
   const REASONS = {unsupported:'변환할 수 없는 형식', not_selected:'허용 형식에서 꺼 둔 형식', empty:'빈 파일', code_folder:'프로그램 폴더 안 텍스트', office_temp:'오피스 임시 파일', user_skipped:'건너뛰기로 표시함'};
   const FOLDER_STATUS = {same:'같은 이름', auto:'비슷한 이름', saved:'전에 저장한 연결', review:'확인 필요', new:'볼트에 없음 · 새 폴더'};
   const VIEWS = [['new', '새 문서'], ['exists', '이미 있음'], ['changed', '원본이 바뀜'], ['review', '확인 필요'], ['excluded', '제외(문서 아님)']];
@@ -182,6 +184,7 @@
   const PAGE = 200, CUSTOM = '\u0000custom', MASK_LIMIT = 200, MASK_NAME = /^[가-힣]{2,5}$/;
   // 화면에는 서버가 가린 이름(rel_display)을 쓰고, 고르기·시작 요청에는 원래 rel을 그대로 쓴다.
   const shownRel = x => x.rel_display || x.rel;
+  const scopeBody = () => S.scope?.length ? {scope:S.scope} : {};
   const shownSource = p => S.shown[p + '\u0000' + S.target] || p;
   const dirOf = rel => { const i = String(rel).lastIndexOf('/'); return i < 0 ? '' : rel.slice(0, i); };
   // 서버 검사(_relative)와 같은 기준: 비우지 않고, /로 시작하지 않고, 빈 칸·.·..·점으로 시작하는 이름이 없다.
@@ -243,11 +246,25 @@
   const cancelled = e => /CANCELLED|CANCELED/.test(String(e?.code || e?.message || ''));
   // 폴더 읽기에 붙이는 이름(32자리 16진수). [그만두기]가 이 이름으로 서버의 읽기를 멈춘다. 만들 수 없으면 이름 없이 읽고 버튼도 없다.
   const newRequestId = () => { try { const a = new Uint8Array(16); window.crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); } catch (_) { return ''; } };
+  // 원본은 Finder 창에서 폴더·파일을 여러 개 고를 수 있다(2026-12-24). 앱이 {parent, items}를 준다: parent가 원본 폴더,
+  // items가 그 아래에서 고른 항목(비어 있으면 폴더 전체). 즐겨찾기·경로 입력으로 고르면 지금처럼 폴더 하나다.
+  const canPickSources = () => typeof window.omniforgeNative?.chooseSources === 'function';
   async function chooseFolder(which) {
-    const native = typeof window.omniforgeNative?.chooseFolder === 'function';
-    const choose = start => native ? window.omniforgeNative.chooseFolder('of-vault-' + which + '-native', start) : api0('/api/markdown/pick-folder');
+    const native = typeof window.omniforgeNative?.chooseFolder === 'function', many = which === 'source' && canPickSources();
+    let scope = null;
+    const choose = async start => {
+      scope = null;
+      if (!many) return native ? window.omniforgeNative.chooseFolder('of-vault-' + which + '-native', start) : api0('/api/markdown/pick-folder');
+      const picked = await window.omniforgeNative.chooseSources(start);
+      if (picked?.error) { say(1, String(picked.error), 'bad'); return {path:''}; }
+      const items = Array.isArray(picked?.items) ? picked.items : [];
+      // 고른 항목 가운데 하나라도 쓸 수 없으면 고르지 않은 것으로 한다. 말없이 빼거나 폴더 전체로 넓히지 않는다.
+      if (picked?.parent && !items.every(relativeOk)) { say(1, '고른 항목 가운데 쓸 수 없는 이름이 있어요(숨김 파일이거나 이름에 \\ 같은 문자가 있어요). 다시 골라 주세요.', 'bad'); return {path:''}; }
+      if (picked?.parent && items.length) scope = items;
+      return {path:typeof picked?.parent === 'string' ? picked.parent : ''};
+    };
     const value = window.OmniForgeFolderFavorites?.choose ? await window.OmniForgeFolderFavorites.choose(choose) : await choose();
-    return value?.path || '';
+    return {path:value?.path || '', scope:value?.path ? scope : null};
   }
   async function api0(path) {
     const t = await session();
@@ -258,7 +275,7 @@
   }
 
   // ---- 상태
-  const S = {source:'', target:'', opened:null, epoch:0, busy:'', choices:{}, exts:null, naming:'same', rulesChanged:false, handoffNote:0,
+  const S = {source:'', target:'', opened:null, epoch:0, busy:'', choices:{}, scope:null, exts:null, naming:'same', sameName:true, rulesChanged:false, handoffNote:0,
     preview:null, previewNote:'', view:'new', limit:PAGE, picks:{new:new Set(), changed:new Set()}, reviewPick:{},
     job:null, jobNote:'', timer:0, poll:0,
     auto:{count:0, published:0, failed:0, dry:0, gaveUp:false, retry:new Set(), retried:new Set()}, autoStart:false, autoFrom:null, resumeBox:null,  // 메모리 한도 보호 멈춤 뒤 자동 이어가기: 누계 · 다음 미리보기 뒤 확인창 없이 시작 · 멈춘 작업(못 이으면 되돌려 보인다)
@@ -385,6 +402,10 @@
   const sourceRow = row('원본 폴더', '변환할 문서가 든 폴더 · 예: 문서/학교/2026 활동', sourcePath, pickSource),
     targetRow = row('볼트 폴더', '노트를 넣을 Obsidian 볼트 안 폴더 · 예: 업무/회의록', targetPath, pickTarget);
   sourceRow.id = 'of-vault-source-row'; targetRow.id = 'of-vault-target-row';
+  // 고른 범위(2026-12-24): 폴더 전체가 아니라 그 안의 폴더·파일만 골랐을 때 무엇을 골랐는지 보여 준다.
+  const sourceScope = n('details', undefined, 'of-vault-scope'), sourceScopeSummary = n('summary'), sourceScopeList = n('ul'), sourceScopeHint = n('small', '', 'of-vault-scope-hint');
+  sourceScope.id = 'of-vault-source-scope'; sourceScopeHint.id = 'of-vault-source-scope-hint'; sourceScope.append(sourceScopeSummary, sourceScopeList); sourceScope.hidden = true;
+  sourceRow.firstChild.append(sourceScope, sourceScopeHint);   // 글 묶음(이름·설명·경로 칸) 맨 아래
   // [연습 폴더로 해 보기](2026-12-04): 처음 쓰는 사람이 자기 자료를 고르지 않고 끝까지 해 볼 수 있게, 앱이 정한 한 곳
   // (문서/OmniForge 연습)에 폴더 둘과 연습 문서 둘을 만든다. 이미 있는 것은 바꾸지 않는다. 만든 뒤는 폴더를 고른 것과 같은 길이다.
   const practiceButton = btn('연습 폴더로 해 보기', () => practice()); practiceButton.id = 'of-vault-practice';
@@ -410,7 +431,12 @@
   for (const [v, text] of NAMING) { const o = n('option', text); o.value = v; namingSelect.append(o); }
   namingSelect.onchange = () => { S.naming = namingSelect.value; paintNamingExample(); };
   const namingLabel = n('label', undefined, 'of-tools-check'); namingLabel.append(n('span', '새 노트의 파일 이름'), namingSelect);
-  namingBox.append(n('legend', '노트 파일 이름'), namingLabel, namingExample);
+  // 이름이 같으면 건너뛰기(2026-12-24): 볼트 폴더 어디에든 같은 이름 노트가 있으면 '이미 있음'으로 본다. 서버 settings.skip_same_name, 기본 켬.
+  const sameNameCheck = n('input'); sameNameCheck.type = 'checkbox'; sameNameCheck.id = 'of-vault-same-name';
+  sameNameCheck.onchange = () => { S.sameName = sameNameCheck.checked; };
+  const sameNameLabel = n('label', undefined, 'of-tools-check'); sameNameLabel.append(sameNameCheck, n('span', '볼트에 이름이 같은 노트가 있으면 건너뛰기'));
+  const sameNameHelp = n('small', '노트를 다른 폴더로 옮겼어도 파일 이름이 같으면 다시 변환하지 않아요. 내용은 비교하지 않고, 같은 이름이 여러 개면 ‘확인 필요’로 물어봐요.');
+  namingBox.append(n('legend', '노트 파일 이름'), namingLabel, namingExample, sameNameLabel, sameNameHelp);
   function paintNamingExample() {
     const today = new Date(), date = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
     const tail = S.naming === 'omniforge' ? '_omniforge' : S.naming === 'date' ? '_' + date : '';
@@ -562,7 +588,7 @@
     if (locked()) return;
     const epoch = S.epoch; S.busy = 'pick'; render();
     try {
-      const path = await chooseFolder('tidy-outside');
+      const {path} = await chooseFolder('tidy-outside');
       if (epoch !== S.epoch || !path) return;
       if (path !== S.tidyOutside) { S.tidyOutside = path; S.tidy = null; S.tidyResult = null; }
       S.tidyPlace = 'outside'; say(5, '');
@@ -738,9 +764,9 @@
     if (locked()) return;
     const epoch = S.epoch; let changed = false; S.busy = 'pick'; render();
     try {
-      const path = await chooseFolder(which);
+      const {path, scope} = await chooseFolder(which);
       if (epoch !== S.epoch || !path) return;
-      choosePair(which === 'source' ? path : S.source, which === 'target' ? path : S.target);
+      if (which === 'source') choosePair(path, S.target, scope); else choosePair(S.source, path);
       changed = S.epoch !== epoch;
     } catch (error) { if (!cancelled(error)) say(1, readable(error), 'bad'); }
     finally { if (S.busy === 'pick') S.busy = ''; render(); }
@@ -789,7 +815,7 @@
       try { await tools().api('folders/validate', {path}); }
       catch (error) { if (epoch === S.epoch) { say(1, tools()?.readable?.(error) || readable(error), 'bad'); render(); } return; }
       if (epoch !== S.epoch || locked()) { say(1, '그사이 화면이 바뀌어서 끌어다 놓은 폴더는 넣지 않았어요. 다시 끌어다 놓아 주세요.', 'warn'); render(); return; }
-      choosePair(which === 'source' ? path : S.source, which === 'target' ? path : S.target);
+      if (which === 'source') choosePair(path, S.target, null); else choosePair(S.source, path);   // 끌어다 놓은 원본은 폴더 전체
       const changed = S.epoch !== epoch;
       // 한 칸만 찼을 때는 어느 칸에 들어갔는지 알린다(칸 밖에 놓으면 빈 칸부터 채운다). 두 칸이 차면 바로 읽기가 이어진다.
       if (!changed) say(1, '이미 그 칸에 들어 있는 폴더예요.');
@@ -800,15 +826,17 @@
     return true;
   }
   // 두 폴더가 바뀌면 열린 설정·미리보기·작업 상태를 모두 비운다(같은 짝이면 그대로).
-  function choosePair(source, target) {
-    if (S.source === source && S.target === target) return;
-    S.source = source; S.target = target; S.epoch++; S.opened = null; S.choices = {}; S.exts = null; S.naming = 'same'; S.job = null; S.fixing = 0; S.peek = 0; S.resumeAfterSave = null; S.resumePick = null; S.keepPicks = null; S.resumeFrom = null; S.resumeNote = ''; S.rulesChanged = false; resetAuto();
+  // scope: 원본 폴더 아래에서 고른 폴더·파일(없으면 폴더 전체). 주지 않으면 원본이 그대로일 때만 지금 범위를 남긴다.
+  function choosePair(source, target, scope) {
+    const next = scope !== undefined ? (scope?.length ? [...scope] : null) : (source === S.source ? S.scope : null);
+    if (S.source === source && S.target === target && JSON.stringify(next) === JSON.stringify(S.scope || null)) return;
+    S.source = source; S.target = target; S.scope = next; S.epoch++; S.opened = null; S.choices = {}; S.exts = null; S.naming = 'same'; S.sameName = true; S.job = null; S.fixing = 0; S.peek = 0; S.resumeAfterSave = null; S.resumePick = null; S.keepPicks = null; S.resumeFrom = null; S.resumeNote = ''; S.rulesChanged = false; resetAuto();
     S.tidy = null; S.tidyResult = null; S.follow = null; S.followNote = null; invalidatePreview(''); say(1, ''); say(2, ''); say(3, ''); say(4, ''); say(5, '');
   }
   // keepDraft: 저장이 STALE로 거절돼 다시 불러올 때만 사용자가 고른 폴더 연결을 남긴다.
   async function openPair(keepDraft) {
     if ((locked() && S.busy !== 'save') || !S.source || !S.target) return;
-    const epoch = S.epoch, roots = {source_root:S.source, target_root:S.target}, request = keepDraft ? '' : newRequestId(); S.busy = 'open'; S.openId = request; S.openStopping = false; /* 설정 저장 뒤 다시 읽기(keepDraft)는 멈춤 버튼 없이 끝까지 읽는다 */ if (!keepDraft) say(1, '폴더를 읽는 중이에요…'); render();
+    const epoch = S.epoch, roots = {source_root:S.source, target_root:S.target, ...scopeBody()}, request = keepDraft ? '' : newRequestId(); S.busy = 'open'; S.openId = request; S.openStopping = false; /* 설정 저장 뒤 다시 읽기(keepDraft)는 멈춤 버튼 없이 끝까지 읽는다 */ if (!keepDraft) say(1, '폴더를 읽는 중이에요…'); render();
     try {
       const value = await api('open', request ? {...roots, request_id:request} : roots);
       if (epoch !== S.epoch) return;
@@ -820,6 +848,7 @@
       const exts = keepDraft && S.exts ? [...S.exts] : Array.isArray(value.settings?.extensions) ? value.settings.extensions : value.default_extensions || [];
       S.exts = new Set(exts.filter(e => allowed.has(e)));
       if (!keepDraft || !S.naming) S.naming = NAMING.some(([v]) => v === value.settings?.naming) ? value.settings.naming : 'same';
+      if (!keepDraft || typeof S.sameName !== 'boolean') S.sameName = value.settings?.skip_same_name !== false;
       if (!keepDraft) { S.maskBody = value.settings?.mask_body !== false; S.maskText = ''; maskInput.value = ''; say(1, ''); }
       void recordRecentPair(roots.source_root, roots.target_root);
     } catch (error) {
@@ -857,7 +886,7 @@
   async function usePair(pair, label) {
     if (locked()) return;
     if (pair.missing) { say(1, '‘' + label + '’의 폴더를 찾을 수 없어요. 폴더가 옮겨졌거나 지워졌을 수 있어요. 목록에는 그대로 남겨 두었으니 [빼기]로 지우거나 폴더를 되돌려 주세요.', 'warn'); render(); return; }
-    choosePair(pair.source, pair.target); await openAndPreview();
+    choosePair(pair.source, pair.target, null); await openAndPreview();   // 저장한 연결·최근 연결은 폴더 전체
   }
   async function pairsCall(action, payload, done) {
     const w = tools(); if (!w?.api || locked()) return;
@@ -908,7 +937,7 @@
     if (!extensions.length) { say(2, '변환할 파일 형식을 하나 이상 골라 주세요.', 'bad'); render(); return; }
     const m = mask || savedMask();
     const settings = {folders, pairs:{...(o.settings?.pairs || {}), ...(pairs || {})}, extensions, mask_names:[...m.names], mask_body:m.body,
-      naming:NAMING.some(([v]) => v === S.naming) ? S.naming : 'same', mask_rule_set:rules.id, mask_rule_risky:rules.risky};
+      naming:NAMING.some(([v]) => v === S.naming) ? S.naming : 'same', mask_rule_set:rules.id, mask_rule_risky:rules.risky, skip_same_name:S.sameName !== false};
     const epoch = S.epoch; S.busy = 'save'; say(k, '저장하는 중이에요…'); render();
     try {
       await api('save', {source_root:S.source, target_root:S.target, expected_version:o.settings_version, settings});
@@ -953,7 +982,7 @@
       let value = null;
       // 방금 버린 미리보기가 서버에서 멈추는 데 잠깐 걸릴 수 있다: 그때만 몇 번 다시 청한다.
       for (let tries = 0; ; tries++) {
-        try { value = await api('preview', {source_root:S.source, target_root:S.target}); break; }
+        try { value = await api('preview', {source_root:S.source, target_root:S.target, ...scopeBody()}); break; }
         catch (error) {
           if (error?.code !== 'VAULT_SYNC_PREVIEW_ACTIVE' || tries >= 10 || !(Date.now() - (S.cancelSent || 0) < 15000)) throw error;
           await new Promise(done => setTimeout(done, 500));
@@ -1275,7 +1304,7 @@
     const r = resumeSource(); if (!r || locked()) { if (auto) autoFallback('다른 작업이 진행 중이어서'); return; }
     if (!auto) resetAuto();  // 사용자가 직접 누른 [이어하기]
     if (S.source !== r.source || S.target !== r.target) {
-      S.source = r.source; S.target = r.target; S.epoch++; S.opened = null; S.choices = {}; S.exts = null; S.rulesChanged = false; S.resumePick = null; S.keepPicks = null;
+      S.source = r.source; S.target = r.target; S.scope = null; S.epoch++; S.opened = null; S.choices = {}; S.exts = null; S.rulesChanged = false; S.resumePick = null; S.keepPicks = null;
       invalidatePreview(''); say(1, ''); say(2, ''); say(3, '');
     }
     const stopped = S.job; S.job = null; S.resumeFrom = auto ? null : stopped; say(4, auto ? autoText() : '이어하기: 미리보기를 새로 만드는 중이에요…');
@@ -1394,6 +1423,14 @@
     sourcePath.textContent = S.source ? shownSource(S.source) : '아직 고르지 않았어요'; targetPath.textContent = S.target || '아직 고르지 않았어요';
     for (const [el, has] of [[sourcePath, !!S.source], [targetPath, !!S.target]]) { el.classList[has ? 'remove' : 'add']('is-empty'); if (el.parentElement) el.parentElement.dataset.empty = String(!has); }
     practiceRow.hidden = !!(S.source && S.target); practiceButton.disabled = locked();
+    const scope = S.source && S.scope?.length ? S.scope : null;
+    sourceScope.hidden = !scope; sourceScopeList.replaceChildren();
+    if (scope) {
+      sourceScopeSummary.textContent = '이 폴더 안에서 고른 ' + scope.length + '개 항목만 변환해요';
+      for (const item of scope.slice(0, 200)) sourceScopeList.append(n('li', item));
+      if (scope.length > 200) sourceScopeList.append(n('li', '… 외 ' + (scope.length - 200) + '개'));
+    }
+    sourceScopeHint.hidden = !canPickSources() || !!scope; sourceScopeHint.textContent = '폴더 하나를 통째로 고르거나, 여러 폴더·파일을 함께 고를 수 있어요(⌘·⇧ 누른 채 클릭).';
     paintDone(); paintPairs();
     pickSource.textContent = S.source ? '다른 원본 폴더 고르기' : '원본 폴더 고르기'; pickTarget.textContent = S.target ? '다른 볼트 폴더 고르기' : '볼트 폴더 고르기';
     const base = S.opened?.vault_base || '{볼트}';
@@ -1437,7 +1474,7 @@
         lab.append(box, n('span', ext)); extBox.append(lab);
       }
       if (o && !(o.supported_extensions || []).includes('jpg')) extBox.append(n('small', 'jpg 같은 사진 파일은 변환할 수 없어 제외됩니다.'));
-      namingSelect.value = S.naming || 'same'; paintNamingExample();
+      namingSelect.value = S.naming || 'same'; paintNamingExample(); sameNameCheck.checked = S.sameName !== false;
     }
     // 열기 전에는 안내 한 줄만 보이고 빈 상자(접힌 ▶·빈 테두리)는 그리지 않는다. 열린 뒤에는 모두 보인다.
     const closed = !o;

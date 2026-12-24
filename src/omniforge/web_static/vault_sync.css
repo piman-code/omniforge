@@ -168,3 +168,8 @@
 #of-draft .of-vault-follow-table td,#of-draft .of-vault-follow-table th{min-width:6em}
 #of-draft .of-vault-follow-table td:first-child,#of-draft .of-vault-follow-table th:first-child{min-width:11em}
 #of-draft #of-vault-follow-state[data-tone=bad]{color:var(--of-warn)}
+#of-draft .of-vault-scope{min-width:0;font-size:var(--of-fs-sm);color:var(--of-sub)}
+#of-draft .of-vault-scope summary{cursor:pointer;word-break:keep-all;color:var(--of-ink)}
+#of-draft .of-vault-scope ul{margin:4px 0 0;padding-left:18px;max-height:160px;overflow:auto}
+#of-draft .of-vault-scope li{overflow-wrap:anywhere}
+#of-draft .of-vault-scope-hint{display:block;word-break:keep-all;color:var(--of-sub)}

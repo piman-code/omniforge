@@ -71,10 +71,10 @@ class StopsSooner(Base):
         entered, go, rid = threading.Event(), threading.Event(), 'a' * 32
         real, answer = vs.scan_source, {}
 
-        def slow(source, extensions, cancelled=None):
+        def slow(source, extensions, cancelled=None, scope=None):
             entered.set()
             self.assertTrue(go.wait(5))
-            return real(source, extensions, cancelled)
+            return real(source, extensions, cancelled, scope)
 
         def read():
             try:

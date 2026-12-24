@@ -59,7 +59,7 @@
   // One undo per tab. A folder change remembers where it came from; a new result in the new place retires it.
   function folderUndo(tab, before, after) {
     if (!before?.folder || !after?.folder || before.folder === after.folder) return null;
-    return {kind:'folder', tab, folder:before.folder, to:after.folder, ref:before.ref ?? null, settings:before.settings ?? null, hadResult:!!before.hasResult, afterKey:refKey(after.ref), ...(ADJUSTED[after.adjusted] ? {adjusted:after.adjusted} : {})};
+    return {kind:'folder', tab, folder:before.folder, items:before.items ?? null, to:after.folder, ref:before.ref ?? null, settings:before.settings ?? null, hadResult:!!before.hasResult, afterKey:refKey(after.ref), ...(ADJUSTED[after.adjusted] ? {adjusted:after.adjusted} : {})};
   }
   function resetUndo(tab, snapshot, after, cleared) {
     return {kind:'reset', tab, snapshot, folder:snapshot?.folder || '', hadResult:!!snapshot?.hasResult, cleared:[...(cleared || [])], afterKey:refKey(after?.ref)};

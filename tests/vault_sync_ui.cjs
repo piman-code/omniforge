@@ -844,5 +844,20 @@ const result=(blocked=[])=>({fingerprint:'f',settings_version:3,counts:{new:3,ex
    assert.equal(s.dialog()?.title,'이어하기');assert.equal(el(s,'of-vault-resume-go'),undefined);assert.equal(el(s,'of-vault-resume-cancel').textContent,'닫기');assert.ok(s.dialog().body.textContent.length>5,'the reason is told in the window');assert.equal(c.starts.length,1);
    checks.push('L the window leads to the list on request, stays away once cancelled while preparing (the documents stay picked), and tells a failed preview in place');}
  }
+ // Several picked folders and files (2026-12-24): the Finder panel hands {parent, items}; the screen sends them as scope.
+ {const s=setup({open:()=>opened(1)});let answer={parent:S,items:['1학기','계획.hwp']};s.window.omniforgeNative.chooseSources=async()=>answer;
+  const opens=()=>s.calls.filter(c=>c.action==='open');
+  s.picks.push(T);s.g('of-vault-pick-source').click();await tick();s.g('of-vault-pick-target').click();await tick(30);
+  assert.deepEqual(JSON.parse(JSON.stringify(opens().at(-1).body.scope)),['1학기','계획.hwp'],'the picked items go to the server');assert.equal(opens().at(-1).body.source_root,S);
+  assert.equal(s.g('of-vault-source-scope').hidden,false);assert.match(s.g('of-vault-source-scope').children[0].textContent,/고른 2개 항목만/);
+  const before=opens().length;answer={parent:'',items:[],error:'홈 폴더 안에 있는 폴더와 파일만 고를 수 있어요.'};s.g('of-vault-pick-source').click();await tick(30);
+  assert.equal(opens().length,before,'a refused pick reads nothing');assert.equal(s.g('of-vault-source-scope').hidden,false,'and keeps the earlier pick');
+  for(const items of [['../밖'],['1학기',7],['.숨김'],['a\\b']]){answer={parent:S,items};s.g('of-vault-pick-source').click();await tick(30);
+   assert.equal(opens().length,before,'an item that is not a plain relative path refuses the whole pick: nothing is read, nothing widens to the folder');assert.equal(s.g('of-vault-source-scope').hidden,false);}
+  assert.match(s.text('of-vault-step-1-state'),/쓸 수 없는 이름/);
+  answer={parent:S,items:['계획.hwp']};s.g('of-vault-pick-source').click();await tick(30);assert.deepEqual(JSON.parse(JSON.stringify(opens().at(-1).body.scope)),['계획.hwp'],'the same folder with another pick is a new read');
+  answer={parent:S,items:[]};s.g('of-vault-pick-source').click();await tick(30);
+  assert.equal('scope' in opens().at(-1).body,false,'one whole folder sends no scope');assert.equal(s.g('of-vault-source-scope').hidden,true);
+  checks.push('M several picked folders and files travel as scope; a refused or unusable pick changes nothing; one whole folder sends none');}
  console.log(JSON.stringify({passed:checks.length,checks,scope:'actual vault_sync.js with synthetic DOM/API; no browser or server'}));
 })().catch(e=>{console.error(String(e.stack||e).slice(0,3000));process.exit(1);});

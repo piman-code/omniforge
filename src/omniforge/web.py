@@ -2372,10 +2372,10 @@ class Handler(BaseHTTPRequestHandler):
                 match=re.fullmatch('/api/quality/(plan|prepare|start|status|cancel|versions|select|history)',path)
                 if match:return self.send(200,app.quality_operation(match[1],body))
                 if path=='/api/libraries':
-                    exact_keys(body,{'input_root','output_root','recursive'})
+                    exact_keys(body,{'input_root','output_root','recursive','items'})
                     with app.lock:
                         if app.closing:raise Problem(503,'SERVER_STOPPING')
-                    value=app.libraries.register(body.get('input_root'),body.get('output_root'),body.get('recursive',False))
+                    value=app.libraries.register(body.get('input_root'),body.get('output_root'),body.get('recursive',False),body.get('items'))
                     return self.send(201,value)
                 match=re.fullmatch(f'/api/libraries/({ID})/(scan|queues|plan)',path)
                 if match:

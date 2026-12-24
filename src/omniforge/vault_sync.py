@@ -49,7 +49,10 @@ DEFAULT_SETTINGS = {'folders': {}, 'pairs': {}, 'extensions': list(DEFAULT_EXTEN
                     'mask_names': [], 'mask_body': True, 'naming': 'same',
                     # 변환하면서 가리기 (2026-11-10): a ② rule set id ('' = off) applied to each new note's
                     # body, and whether its heuristic kinds (three-letter names, ...) are applied too.
-                    'mask_rule_set': '', 'mask_rule_risky': False}
+                    'mask_rule_set': '', 'mask_rule_risky': False,
+                    # 이름이 같으면 건너뛰기 (2026-12-24): a note of the document's own name anywhere below the vault
+                    # folder stands for it when no fingerprint or origin path matched (notes moved or made elsewhere).
+                    'skip_same_name': True}
 RULE_SET_ID = re.compile(r'[a-f0-9]{32}\Z')
 HEX64 = re.compile(r'[0-9a-f]{64}\Z')
 FAILURE_REASON = re.compile(r'[A-Z][A-Z0-9_]{2,99}\Z')
@@ -164,6 +167,16 @@ def note_stem(source_rel, mask_names=(), naming='same', naming_date=None, new_ve
     if new_version_date and not (naming == 'date' and naming_date == new_version_date):
         stem += '_' + new_version_date
     return stem
+
+
+def same_name_keys(source_rel, mask_names=()):
+    """Note names (no .md) one source document is saved under by name alone: its own name, the name with
+    the listed names hidden, and either with the _omniforge tail. Dated names and _2 copies are left out:
+    those tails also end ordinary document names."""
+    stem = PurePosixPath(nfc(source_rel)).stem
+    names = {s + tail for s in (stem, apply_mask(stem, mask_names)) for tail in ('', '_omniforge')}
+    # A save respells names the vault cannot hold (왜 배우는가? -> 왜 배우는가_--지문); look for that spelling too.
+    return {name_key(n) for name in names for n in (name, _component(name, 16))}
 
 
 def revealed_names(source_key, legacy_key):
@@ -301,25 +314,83 @@ def pair_id(source, target):
 
 # ---------------------------------------------------------------- source scan
 
-def scan_source(source, extensions, cancelled=None):
-    """Walk the source tree read-only; return (documents, excluded, directories)."""
+MAX_SCOPE_ITEMS = 2000
+
+
+def validate_scope(scope):
+    """The folders and files picked below the source folder (2026-12-24), or None for the whole folder.
+    Relative paths in NFC, without repeats; an item below a picked folder is already covered and dropped."""
+    if scope is None:
+        return None
+    if not isinstance(scope, list) or not scope or len(scope) > MAX_SCOPE_ITEMS:
+        raise SyncError('VAULT_SYNC_SCOPE_INVALID')
+    for value in scope:
+        try:
+            _relative(value)
+        except SyncError:
+            raise SyncError('VAULT_SYNC_SCOPE_INVALID') from None
+    items = sorted({nfc(value) for value in scope}, key=lambda v: (v.count('/'), v))
+    kept = []
+    for value in items:
+        if not any(value.startswith(parent + '/') for parent in kept):
+            kept.append(value)
+    return sorted(kept)
+
+
+def _scope_starts(source, scope):
+    """Where a scoped walk starts: (folder, None) for a picked folder, (parent folder, names) for picked files.
+    A picked item that is gone, or reached through a link, refuses the scan: its documents must not silently
+    drop out of the list."""
+    starts, files, listed = [], {}, {}
+    for rel in scope:
+        path = source
+        for part in rel.split('/'):
+            # The disk may spell the name in the other Unicode form; open it as it is stored.
+            try:
+                if path not in listed:
+                    listed[path] = {nfc(name): name for name in os.listdir(path)}
+                names = listed[path]
+            except PermissionError:
+                raise SyncError('VAULT_SYNC_SOURCE_ACCESS_DENIED') from None
+            except OSError:
+                raise SyncError('VAULT_SYNC_SCOPE_MISSING') from None
+            if part not in names:
+                raise SyncError('VAULT_SYNC_SCOPE_MISSING')
+            parent, path = path, path / names[part]
+            if path.is_symlink():
+                raise SyncError('VAULT_SYNC_SCOPE_MISSING')
+        if path.is_dir():
+            starts.append((path, None))
+        elif path.is_file():
+            files.setdefault(parent, set()).add(path.name)
+        else:
+            raise SyncError('VAULT_SYNC_SCOPE_MISSING')
+    return starts + sorted(files.items())
+
+
+def scan_source(source, extensions, cancelled=None, scope=None):
+    """Walk the source tree read-only; return (documents, excluded, directories).
+    scope (validate_scope): only the picked folders and files below source are read."""
     allowed = set(extensions)
     documents, excluded, code_dirs, directories = [], [], set(), set()
-    pending, seen = [source], 0
+    pending, seen = ([(source, None)] if scope is None else _scope_starts(source, scope)), 0
+    chosen = {directory for directory, _ in pending}
     while pending:
-        directory = pending.pop()
+        directory, only = pending.pop()
         _stop_if(cancelled)  # [그만두기] is heard between folders, and every 256 entries of one big folder
         try:
             entries = list(os.scandir(directory))
         except PermissionError:
             # The chosen folder itself is closed to the app (macOS folder access off): say so instead of
             # reading it as an empty folder. A closed folder further down is skipped as before.
-            if directory is source:
+            if directory in chosen:
                 raise SyncError('VAULT_SYNC_SOURCE_ACCESS_DENIED') from None
             continue
         except OSError:
             continue
         for entry in entries:
+            if only is not None and entry.name not in only:
+                continue  # beside a picked file: not read, and not counted against the limit
             seen += 1
             if not seen % 256:
                 _stop_if(cancelled)
@@ -331,7 +402,7 @@ def scan_source(source, extensions, cancelled=None):
             if entry.name.startswith('.'):
                 continue
             if entry.is_dir(follow_symlinks=False):
-                pending.append(Path(entry.path))
+                pending.append((Path(entry.path), None))
                 continue
             if not entry.is_file(follow_symlinks=False):
                 continue
@@ -419,7 +490,7 @@ def parse_frontmatter(head):
 
 def index_vault(target, cancelled=None):
     """Read-only index of Markdown notes below target (frontmatter head only)."""
-    notes, stamps, folders = [], [], set()
+    notes, stamps, folders, parts = [], [], set(), []
     pending, seen = [target], 0
     while pending:
         directory = pending.pop()
@@ -461,6 +532,7 @@ def index_vault(target, cancelled=None):
             # A document saved as several notes is stood for by its first note alone (written last,
             # so it exists only when the whole set does); the later parts are not documents of their own.
             if PART_MARK.fullmatch(meta.get('나눔', '')) and not meta['나눔'].startswith('1/'):
+                parts.append(rel)
                 continue
             note = {'path': rel, 'dir': posixpath.dirname(rel)}
             sha = str(meta.get('원본sha256', '')).lower()
@@ -474,7 +546,7 @@ def index_vault(target, cancelled=None):
             if 'sha256' in note or 'origin' in note:
                 notes.append(note)
     stamps.sort()
-    return {'notes': notes, 'folders': sorted(folders), 'stamps': stamps}
+    return {'notes': notes, 'folders': sorted(folders), 'stamps': stamps, 'parts': sorted(parts)}
 
 
 # ---------------------------------------------------------------- folders
@@ -565,11 +637,15 @@ def _related(note_dir, vault_dir):
 
 
 def classify(source, documents, hashes, index, folders, pairs, mask_names=(), failures=None,
-             naming='same', naming_date=None):
+             naming='same', naming_date=None, skip_same_name=False):
     """Assign each document one status. hashes: rel -> sha256.
 
     A same-named legacy note in another activity folder is only a question
     when this document's own vault folder is not settled yet.
+
+    skip_same_name: a document nothing else matched is 'exists' when exactly one note below the vault folder
+    carries its name (any folder, frontmatter or not). Contents are not compared. More than one such note, a
+    note made from another file format, or one note for two different documents is a question ('review').
     """
     origin_prefix = nfc(source.name)
     by_sha, by_origin, by_masked_origin = {}, {}, {}
@@ -588,7 +664,22 @@ def classify(source, documents, hashes, index, folders, pairs, mask_names=(), fa
                 legacy_wild.append((_wildcard_pattern(key), note))
             else:
                 legacy_exact.setdefault(key, []).append(note)
-    note_paths = {note['path'] for note in index['notes']}
+    stamped = {note['path']: note for note in index['notes']}
+    # A decided pair may name any note of the vault, also one without OmniForge frontmatter.
+    note_paths = set(stamped) | {stamp[0] for stamp in index['stamps']}
+    by_name = {}
+    if skip_same_name:
+        # A note that is a listed document's by fingerprint or by origin path (plain or with names hidden)
+        # already stands for that document, and the later notes of a split document stand for nothing.
+        listed = set(hashes.values())
+        listed_origins = {origin_prefix + '/' + nfc(row['rel']) for row in documents}
+        listed_origins |= {apply_mask(o, mask_names) for o in listed_origins}
+        later_parts = set(index.get('parts', ()))
+        for stamp in index['stamps']:
+            note = stamped.get(stamp[0], {})
+            if (note.get('sha256') not in listed and note.get('origin') not in listed_origins
+                    and stamp[0] not in later_parts):
+                by_name.setdefault(name_key(PurePosixPath(stamp[0]).stem), []).append(stamp[0])
     failures = failures or {}
     learned = set()
     # Hidden names can make two people's paths look alike (이준서·이민서 -> 이○서).
@@ -659,6 +750,15 @@ def classify(source, documents, hashes, index, folders, pairs, mask_names=(), fa
                 item.update(status='new', basis='name_elsewhere', candidates=sorted(found)[:3])
             else:
                 item.update(status='new', basis='no_match')
+            named = sorted({p for key in same_name_keys(rel, mask_names) for p in by_name.get(key, [])})
+            if named and item['status'] == 'new':
+                other_format = any(PurePosixPath(stamped[p]['origin']).suffix.lower().lstrip('.') != str(row['ext']).lower()
+                                   for p in named if 'origin' in stamped.get(p, {}))
+                if len(named) == 1 and not other_format:
+                    item.update(status='exists', basis='same_name', note=named[0], candidates=[])
+                else:
+                    item.update(status='review', basis='same_name_other_format' if other_format else 'same_name_ambiguous',
+                                candidates=named[:8])
         if item['status'] in ('new', 'changed'):
             item['note_name'] = note_stem(rel, mask_names, naming, naming_date) + '.md'
             failure = failures.get((nfc(rel), sha))
@@ -670,13 +770,22 @@ def classify(source, documents, hashes, index, folders, pairs, mask_names=(), fa
     # One legacy note can stand for only one source document.
     claimed = {}
     for item in items:
-        if item['status'] == 'exists' and item['basis'].startswith('legacy'):
+        if item['status'] == 'exists' and (item['basis'].startswith('legacy') or item['basis'] == 'same_name'):
             claimed.setdefault(item['note'], []).append(item)
     for group in claimed.values():
         # Byte-identical copies in two source folders are the same document.
         if len(group) > 1 and len({item['sha256'] for item in group}) > 1:
             for item in group:
                 item.update(status='review', basis='legacy_shared', candidates=[item.pop('note')])
+    # A note found by name alone is not this document's when another document already has it for a
+    # stronger reason (a decided pair, an old origin): ask instead of leaving the document out.
+    holders = {}
+    for item in items:
+        if item['status'] in ('exists', 'changed') and item.get('note') and item['basis'] != 'same_name':
+            holders.setdefault(item['note'], set()).add(item['sha256'])
+    for item in items:
+        if item['status'] == 'exists' and item['basis'] == 'same_name' and holders.get(item['note'], set()) - {item['sha256']}:
+            item.update(status='review', basis='legacy_shared', candidates=[item.pop('note')])
     # A second identical copy among new documents would only duplicate a note.
     first = {}
     for item in items:
@@ -902,10 +1011,13 @@ def validate_settings(settings, target_folders=None):
     if (not isinstance(rule_set, str) or (rule_set and not RULE_SET_ID.fullmatch(rule_set))
             or type(risky) is not bool):
         raise SyncError('VAULT_SYNC_MASK_RULES_INVALID')
+    same_name = settings.get('skip_same_name', True)
+    if type(same_name) is not bool:
+        raise SyncError('VAULT_SYNC_SETTINGS_INVALID')
     return {'folders': {nfc(k): nfc(v) for k, v in folders.items()},
             'pairs': {nfc(k): v for k, v in pairs.items()}, 'extensions': list(extensions),
             'mask_names': [nfc(n) for n in names], 'mask_body': body, 'naming': naming,
-            'mask_rule_set': rule_set, 'mask_rule_risky': risky}
+            'mask_rule_set': rule_set, 'mask_rule_risky': risky, 'skip_same_name': same_name}
 
 
 def select_mask_rules(rules, risky):
@@ -1244,9 +1356,9 @@ class VaultSync:
         pair = pair_id(source, target)
         return source, target, pair, Store(self.app.root, pair)
 
-    def _scan(self, source, target, store, cancelled=None):
+    def _scan(self, source, target, store, cancelled=None, scope=None):
         version, settings = store.load()
-        docs, excluded, directories = scan_source(source, settings['extensions'], cancelled)
+        docs, excluded, directories = scan_source(source, settings['extensions'], cancelled, scope)
         index = index_vault(target, cancelled)
         folders = propose_folders(directories, source, index['folders'], settings['folders'],
                                   settings['mask_names'])
@@ -1272,7 +1384,8 @@ class VaultSync:
 
     def open(self, body):
         # request_id (optional): the screen's name for this read, so [그만두기] can stop it (open-cancel).
-        _keys(body, {'source_root', 'target_root', 'request_id'})
+        _keys(body, {'source_root', 'target_root', 'request_id', 'scope'})
+        scope = validate_scope(body.get('scope'))
         request = body.get('request_id')
         if request is not None and (not isinstance(request, str) or not re.fullmatch('[a-f0-9]{32}', request)):
             raise SyncError('VAULT_SYNC_REQUEST_INVALID')
@@ -1284,7 +1397,7 @@ class VaultSync:
                     raise SyncError('VAULT_SYNC_REQUEST_INVALID')
                 self.opening[request] = stop
         try:
-            version, settings, docs, excluded, index, folders = self._scan(source, target, store, stop.is_set)
+            version, settings, docs, excluded, index, folders = self._scan(source, target, store, stop.is_set, scope)
         except PreviewCancelled:
             raise SyncError('VAULT_SYNC_OPEN_CANCELLED') from None
         finally:
@@ -1343,11 +1456,12 @@ class VaultSync:
         return {'pair_id': pair, 'settings_version': version}
 
     def preview(self, body):
-        _keys(body, {'source_root', 'target_root'})
+        _keys(body, {'source_root', 'target_root', 'scope'})
         source, target, pair, store = self._context(body)
         preview_id = uuid.uuid4().hex
         record = {'id': preview_id, 'state': 'running', 'done': 0, 'total': 0, 'pair_id': pair,
-                  'source': source, 'target': target, 'result': None, 'error': None,
+                  'source': source, 'target': target, 'scope': validate_scope(body.get('scope')),
+                  'result': None, 'error': None,
                   'cancel': threading.Event()}
         with self.lock:
             if any(p['state'] == 'running' for p in self.previews.values()):
@@ -1378,7 +1492,7 @@ class VaultSync:
     def _run_preview(self, record, store):
         try:
             source, target = record['source'], record['target']
-            version, settings, docs, excluded, index, folders = self._scan(source, target, store, record['cancel'].is_set)
+            version, settings, docs, excluded, index, folders = self._scan(source, target, store, record['cancel'].is_set, record['scope'])
             scanned_excluded = excluded
             record['total'] = len(docs)
             if record['cancel'].is_set():
@@ -1386,7 +1500,7 @@ class VaultSync:
             hashes = self._document_hashes(source, docs, record)
             items, learned = classify(source, docs, hashes, index, folders, settings['pairs'],
                                       settings['mask_names'], store.failures(),
-                                      settings['naming'], datetime.date.today().isoformat())
+                                      settings['naming'], datetime.date.today().isoformat(), settings['skip_same_name'])
             skipped = [i for i in items if i['status'] == 'skipped']
             items = [i for i in items if i['status'] != 'skipped']
             excluded = excluded + [{'rel': i['rel'], 'ext': i['ext'], 'reason': 'user_skipped'} for i in skipped]
@@ -1508,7 +1622,7 @@ class VaultSync:
         with self.lock:
             if any(j['state'] in ('converting', 'publishing') for j in self.jobs.values()):
                 raise SyncError('VAULT_SYNC_JOB_ACTIVE')
-            version, settings, docs, excluded, index, folders = self._scan(source, target, store)
+            version, settings, docs, excluded, index, folders = self._scan(source, target, store, scope=record['scope'])
             # Only what this run touches has to match the preview: the chosen documents, the notes they
             # answer to and their vault folders. A note edited in Obsidian elsewhere in the vault or a
             # document added in another folder does not refuse the start (2026-11-10; fingerprint() still
@@ -1516,7 +1630,7 @@ class VaultSync:
             if version != result['settings_version']:
                 raise SyncError('VAULT_SYNC_PREVIEW_STALE')
             fresh, _ = classify(source, docs, self._document_hashes(source, docs), index, folders, settings['pairs'],
-                                settings['mask_names'], store.failures(), settings['naming'], datetime.date.today().isoformat())
+                                settings['mask_names'], store.failures(), settings['naming'], datetime.date.today().isoformat(), settings['skip_same_name'])
             now = {i['rel']: i for i in fresh}
             for rel in chosen:
                 then, item = items[rel], now.get(rel)

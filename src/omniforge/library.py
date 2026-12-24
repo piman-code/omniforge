@@ -357,6 +357,41 @@ def _output_vault(output_root):
     vault=obsidian_vault(output_root)
     return str(vault) if vault else None
 
+MAX_PICKED_ITEMS=2000
+
+def picked_items(items):
+    """The folders and files picked below the input folder, or None for the whole folder: relative paths in NFC,
+    no repeats, and nothing that a picked folder already covers."""
+    if items is None:return None
+    if not isinstance(items,list) or not items or len(items)>MAX_PICKED_ITEMS:raise ValueError("PICKED_ITEMS_INVALID")
+    for value in items:
+        if (not isinstance(value,str) or not value or len(value)>1024 or value.startswith('/') or '\\' in value
+                or any(ord(c)<32 or ord(c)==127 for c in value)
+                or any(part in ('','.','..') or part.startswith('.') for part in value.split('/'))):
+            raise ValueError("PICKED_ITEMS_INVALID")
+    kept=[]
+    for value in sorted({unicodedata.normalize('NFC',v) for v in items},key=lambda v:(v.count('/'),v)):
+        if not any(value.startswith(parent+'/') for parent in kept):kept.append(value)
+    return sorted(kept)
+
+def picked_starts(source,items):
+    """Where a scan of picked items starts: (folder, None) for a picked folder, (parent, names) for picked files.
+    An item that is gone or reached through a link refuses the scan, so it never drops out of the list unseen."""
+    starts,files,listed=[],{},{}
+    for rel in items:
+        path=source
+        for part in rel.split('/'):
+            try:
+                if path not in listed:listed[path]={unicodedata.normalize('NFC',name):name for name in os.listdir(path)}
+            except OSError:raise ValueError("PICKED_ITEM_MISSING") from None
+            if part not in listed[path]:raise ValueError("PICKED_ITEM_MISSING")
+            parent,path=path,path/listed[path][part]
+            if path.is_symlink():raise ValueError("PICKED_ITEM_MISSING")
+        if path.is_dir():starts.append((path,None))
+        elif path.is_file():files.setdefault(parent,set()).add(path.name)
+        else:raise ValueError("PICKED_ITEM_MISSING")
+    return starts+sorted(files.items())
+
 class Libraries:
     def __init__(self,state):
         self.state=core.safe_path(Path(state),core.PROJECT/".local-runs")
@@ -386,10 +421,12 @@ class Libraries:
         cfg=self.config(library_id)
         return self.root/cfg["id"]/"catalog.sqlite"
 
-    def register(self,input_root,output_root,recursive=False):
+    def register(self,input_root,output_root,recursive=False,items=None):
         if type(recursive) is not bool:raise ValueError("RECURSIVE_BOOLEAN_REQUIRED")
+        items=picked_items(items)
         source,output,_=_validate_roots(input_root,output_root,self.state)
         if not source.is_dir():raise ValueError("INPUT_DIRECTORY_NOT_FOUND")
+        if items:picked_starts(source,items)  # a pick that is gone or linked is refused before anything is recorded
         # Explicitly selecting a prior result root is a new input scope.
         # Descendant generated outputs remain excluded by scan(); path overlap
         # and immutable publication checks still apply.
@@ -403,7 +440,7 @@ class Libraries:
             p=folder/"registration.json"
             if not p.is_file():continue
             cfg=json.loads(p.read_text())
-            if cfg.get('catalog_schema')==CATALOG_SCHEMA and cfg.get('failure_policy')==failures.POLICY and (cfg["input_root"],cfg["output_root"],cfg["recursive"])==(str(source),str(output),recursive):
+            if cfg.get('catalog_schema')==CATALOG_SCHEMA and cfg.get('failure_policy')==failures.POLICY and (cfg["input_root"],cfg["output_root"],cfg["recursive"],cfg.get("items"))==(str(source),str(output),recursive,items):
                 try:self.config(cfg["id"])
                 except ValueError as exc:
                     # Explicit folder selection establishes a new registration
@@ -417,6 +454,7 @@ class Libraries:
         cfg={"schema":"omniforge.library.v1","catalog_schema":CATALOG_SCHEMA,"id":lib,"input_root":str(source),
              "output_root":str(output),"recursive":recursive,"input_identity":identity(source),
              "output_identity":identity(output),"created_at":batch.now(),"failure_policy":failures.POLICY}
+        if items:cfg["items"]=items  # only the picked folders and files below input_root are scanned (2026-12-24)
         core.write_new(folder/"registration.json",cfg)
         core.write_new(folder/"catalog.sqlite",b"")
         with database(folder/"catalog.sqlite") as db:
@@ -486,17 +524,27 @@ class Libraries:
             db.execute("INSERT INTO scans VALUES(?,'scanning',?,0)",(generation,batch.now()))
             count=0
             ignored={}
-            pending=[Path(cfg["input_root"])]
+            pending=picked_starts(Path(cfg["input_root"]),cfg["items"]) if cfg.get("items") else [(Path(cfg["input_root"]),None)]
+            if cfg.get("items"):
+                # A whole-folder scan leaves the result folder out; a pick that names it (⌘A in Finder) is refused
+                # with a sentence instead: earlier results must not come back as source documents.
+                for start,_ in pending:
+                    folder=start
+                    while folder!=Path(cfg["input_root"]):
+                        info=os.stat(folder,follow_symlinks=False)
+                        if (info.st_dev,info.st_ino) in generated_identities:raise ValueError("PICKED_ITEM_IS_RESULT")
+                        folder=folder.parent
             while pending:
-                directory=pending.pop()
+                directory,only=pending.pop()
                 core.safe_path(directory,Path(cfg["input_root"]))
                 with os.scandir(directory) as entries:
                     for entry in entries:
+                        if only is not None and entry.name not in only:continue
                         if entry.name.startswith(".") or entry.is_symlink():continue
                         if entry.is_dir(follow_symlinks=False):
                             stat_result=entry.stat(follow_symlinks=False)
                             if (stat_result.st_dev,stat_result.st_ino) in generated_identities:continue
-                            if cfg["recursive"]:pending.append(Path(entry.path))
+                            if cfg["recursive"]:pending.append((Path(entry.path),None))
                             continue
                         if not entry.is_file(follow_symlinks=False):continue
                         suffix=Path(entry.name).suffix.lower()
@@ -577,7 +625,7 @@ class Libraries:
             ignored=dict(db.execute('SELECT format,count FROM scan_ignored WHERE generation=?',(generation,))) if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='scan_ignored'").fetchone() else {}
             from .library_plan import analysis
             plan=analysis(db,generation,ignored)
-        return {**{n:cfg[n] for n in ("id","input_root","output_root","recursive")},
+        return {**{n:cfg[n] for n in ("id","input_root","output_root","recursive")},"items":cfg.get("items"),
                 "generation":generation,"total":scan["count"] if scan else 0,
                 "offset":offset,"limit":limit,"documents":[{**dict(r), "admission_error":"SOURCE_EMPTY" if r["bytes"]==0 else None} for r in rows],"state":"ready" if cfg.get('catalog_schema')==CATALOG_SCHEMA and cfg.get('failure_policy')==failures.POLICY else "history_only",'changed_elsewhere':self.changed_elsewhere(cfg),'output_vault':_output_vault(cfg["output_root"]),'moved':moved,'missing':missing,'ignored_formats':ignored,'analysis':plan}
 

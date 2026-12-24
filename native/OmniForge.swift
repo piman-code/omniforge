@@ -322,6 +322,54 @@ enum NewFolderRules {
 }
 // END NewFolderRules
 
+// BEGIN SourceSelectionRules (tests/test_native_source_selection.py compiles this block on its own)
+// What the system Finder panel hands back (2026-12-24): every picked item must be a real path inside the allowed
+// root, with no link on the way. One picked folder is used whole. Several folders and files become the folder
+// they share (the source folder) and each item's path below it, so notes keep the same origin path as when that
+// whole folder is picked later. Nothing is created, moved or deleted here.
+enum SourceSelectionRules {
+    static let maxItems = 2000
+    static func standard(_ path:String) -> String { URL(fileURLWithPath:path).standardizedFileURL.path }
+    static func problem(_ path:String, root:String) -> String? {
+        let item=standard(path), base=standard(root)
+        guard item.hasPrefix("/"), !item.contains("\0") else { return "고른 항목을 확인할 수 없어요." }
+        guard item == base || item.hasPrefix(base + "/") else { return "홈 폴더 안에 있는 폴더와 파일만 고를 수 있어요." }
+        var current=base
+        for part in item.dropFirst(base.count).split(separator:"/") {
+            current += "/" + part
+            guard let type=(try? FileManager.default.attributesOfItem(atPath:current))?[.type] as? FileAttributeType else { return "고른 항목을 찾을 수 없어요." }
+            if type == .typeSymbolicLink { return "바로가기(링크)는 고를 수 없어요. 원래 폴더나 파일을 골라 주세요." }
+        }
+        return nil
+    }
+    static func plan(_ paths:[String], root:String) -> (parent:String?, items:[String], error:String?) {
+        var seen=Set<String>(), picked:[String]=[]
+        for path in paths { let item=standard(path); if seen.insert(item).inserted { picked.append(item) } }
+        guard !picked.isEmpty else { return (nil,[],"고른 항목이 없어요.") }
+        guard picked.count <= maxItems else { return (nil,[],"한 번에 고를 수 있는 항목은 \(maxItems)개까지예요. 상위 폴더를 골라 주세요.") }
+        for item in picked { if let problem=problem(item,root:root) { return (nil,[],problem) } }
+        // Names the server refuses (hidden, a backslash, control characters) are refused here with a sentence.
+        let base=standard(root)
+        for item in picked {
+            let below=item.dropFirst(base.count)
+            if below.unicodeScalars.contains(where:{ $0.value < 32 || $0.value == 127 || $0 == "\\" }) || below.split(separator:"/").contains(where:{ $0.hasPrefix(".") }) {
+                return (nil,[],"숨김 항목이나 이름에 \\ 같은 문자가 든 항목은 고를 수 없어요.")
+            }
+        }
+        var isDirectory:ObjCBool=false
+        if picked.count == 1, FileManager.default.fileExists(atPath:picked[0],isDirectory:&isDirectory), isDirectory.boolValue { return (picked[0],[],nil) }
+        let containers=picked.map { URL(fileURLWithPath:$0).deletingLastPathComponent().standardizedFileURL.pathComponents }
+        var shared=containers[0]
+        for parts in containers.dropFirst() { var same=0; while same < shared.count, same < parts.count, shared[same] == parts[same] { same += 1 }; shared=Array(shared.prefix(same)) }
+        let parent=NSString.path(withComponents:shared)
+        guard parent == base || parent.hasPrefix(base + "/") else { return (nil,[],"홈 폴더 안에 있는 폴더와 파일만 고를 수 있어요.") }
+        // Items from different places that only meet at the root itself would make the whole root the source folder.
+        if parent == base, Set(containers.map { NSString.path(withComponents:$0) }).count > 1 { return (nil,[],"서로 다른 위치에 있는 항목은 한 번에 고를 수 없어요. 한 폴더 안에서 골라 주세요.") }
+        return (parent,picked.map { String($0.dropFirst(parent.count + 1)) }.sorted(),nil)
+    }
+}
+// END SourceSelectionRules
+
 final class FolderSelector: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSWindowDelegate {
     let panel: NSPanel
     let parent: NSWindow
@@ -531,7 +579,7 @@ final class FolderDragContext {
     init(sequence: Int, path: String) { self.sequence = sequence; self.path = path }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKDownloadDelegate, NSWindowDelegate, WKUIDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKDownloadDelegate, NSWindowDelegate, WKUIDelegate, NSOpenSavePanelDelegate {
     var window: NSWindow!
     var web: WKWebView!
     var status: NSStatusItem!
@@ -573,6 +621,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     var uploadCompletion: (([URL]?) -> Void)?
     var uploadDiagnosticURL: URL?
     var folderPanel: NSOpenPanel?
+    var folderPanelRoot = ""
     var folderSelector: FolderSelector?
     var activeQuitAlert: NSAlert?
     var folderDragContext: FolderDragContext?
@@ -633,7 +682,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         let controller = WKUserContentController()
         controller.add(self, name: "omniforgeNative")
         let bridge = """
-        (()=>{const pending=new Map();let counter=0;window.omniforgeNative={chooseFolder:(inputId,startPath)=>new Promise(resolve=>{const id=String(++counter);pending.set(id,resolve);window.webkit.messageHandlers.omniforgeNative.postMessage({action:'chooseFolder',id,inputId,startPath:typeof startPath==='string'?startPath:''});})};window.__omniforgeNativeFolderPicked=(id,inputId,path)=>{const input=document.getElementById(inputId);if(input&&path){input.value=path;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}const resolve=pending.get(id);if(resolve){pending.delete(id);resolve({path});}};})();
+        (()=>{const pending=new Map();let counter=0;window.omniforgeNative={chooseFolder:(inputId,startPath)=>new Promise(resolve=>{const id=String(++counter);pending.set(id,resolve);window.webkit.messageHandlers.omniforgeNative.postMessage({action:'chooseFolder',id,inputId,startPath:typeof startPath==='string'?startPath:''});}),chooseSources:startPath=>new Promise(resolve=>{const id=String(++counter);pending.set(id,resolve);window.webkit.messageHandlers.omniforgeNative.postMessage({action:'chooseSources',id,startPath:typeof startPath==='string'?startPath:''});})};window.__omniforgeNativeSourcesPicked=(id,result)=>{const resolve=pending.get(id);if(resolve){pending.delete(id);resolve(result&&typeof result==='object'?result:{parent:'',items:[]});}};window.__omniforgeNativeFolderPicked=(id,inputId,path)=>{const input=document.getElementById(inputId);if(input&&path){input.value=path;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}const resolve=pending.get(id);if(resolve){pending.delete(id);resolve({path});}};})();
         """
         controller.addUserScript(WKUserScript(source: bridge, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let webConfig = WKWebViewConfiguration(); webConfig.userContentController = controller
@@ -862,6 +911,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     @objc func quit() { NSApp.terminate(nil) }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         folderSelector?.cancel(nil)
+        if let panel = folderPanel { window.endSheet(panel, returnCode: .cancel) }
         uploadSelector?.cancel(nil)
         if quitStatusBlockedAlert { return .terminateCancel }
         if shutdownInProgress || activeQuitAlert != nil || quitStatusInFlight { return .terminateLater }
@@ -1198,27 +1248,92 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                   let pane = URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders") else { return }
             record("native-folder-privacy-opened",["opened":NSWorkspace.shared.open(pane)]); return
         }
+        if body["action"] as? String == "chooseSources", let id = body["id"] as? String {
+            guard message.frameInfo.isMainFrame, message.frameInfo.request.url?.host == "127.0.0.1" else { return }
+            chooseSources(id: id, startPath: body["startPath"] as? String ?? ""); return
+        }
         guard body["action"] as? String == "chooseFolder", let id = body["id"] as? String, let inputId = body["inputId"] as? String else { return }
         chooseFolder(id: id, inputId: inputId, startPath: body["startPath"] as? String ?? "")
     }
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         folderSelector?.cancel(nil)
+        if let panel = folderPanel { window.endSheet(panel, returnCode: .cancel) }
         uploadSelector?.cancel(nil)
         record("native-window-close", ["worker_active":busy,"backend_pid":backend?.processIdentifier ?? 0])
         return true
     }
     // startPath: the folder picked last (sent by the page). The window opens there; a missing, closed or
     // out-of-range start falls back to the allowed root (the home folder), never to the app's own work folder.
-    func chooseFolder(id: String, inputId: String, startPath: String = "") {
-        guard let c = config, connected, folderSelector == nil else { return }
+    // The system Finder panel (2026-12-24, user request) is used where the user may pick anywhere in the home folder:
+    // one folder for either side, with Finder's own [새 폴더], or several source folders and files at once. The
+    // fixed-root modes (self-test, synthetic input) keep the app's own FolderSelector below.
+    var usesFinderPanel: Bool { config?.user_folder_selection == true && !args.contains("--self-test") }
+    func finderPanel(startPath: String, root: String) -> NSOpenPanel {
+        let panel = NSOpenPanel(); panel.delegate = self; panel.showsHiddenFiles = false; panel.treatsFilePackagesAsDirectories = false
+        var start = root, isDirectory: ObjCBool = false
+        if startPath.hasPrefix("/"), SourceSelectionRules.problem(startPath, root: root) == nil,
+           FileManager.default.fileExists(atPath: startPath, isDirectory: &isDirectory), isDirectory.boolValue { start = startPath }
+        panel.directoryURL = URL(fileURLWithPath: start, isDirectory: true)
+        folderPanel = panel; folderPanelRoot = root
+        return panel
+    }
+    // Finder asks this for every picked item before it closes: an item outside the home folder or reached through a
+    // link is refused there, with the reason, and the panel stays open.
+    func panel(_ sender: Any, validate url: URL) throws {
+        if let problem = SourceSelectionRules.problem(url.path, root: folderPanelRoot) { throw NSError(domain: "OmniForge", code: 1, userInfo: [NSLocalizedDescriptionKey: problem]) }
+    }
+    func chooseFolderInFinder(id: String, inputId: String, startPath: String, root: String) {
+        let panel = finderPanel(startPath: startPath, root: root)
+        panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.allowsMultipleSelection = false; panel.canCreateDirectories = true
+        panel.message = "폴더를 고르세요. 새 폴더는 아래 [새 폴더]로 만들 수 있어요."; panel.prompt = "이 폴더 고르기"
+        record("native-finder-folder-panel-open", ["input_id":inputId])
+        panel.beginSheetModal(for: window) { response in
+            self.folderPanel = nil
+            var selected = ""
+            if response == .OK, let url = panel.url, SourceSelectionRules.problem(url.path, root: root) == nil { selected = SourceSelectionRules.standard(url.path) }
+            self.record(selected.isEmpty ? "native-finder-folder-cancelled" : "native-finder-folder-selected", ["path":selected,"input_id":inputId])
+            if let data = try? JSONSerialization.data(withJSONObject:[id,inputId,selected]), let json = String(data:data,encoding:.utf8) { self.web.evaluateJavaScript("window.__omniforgeNativeFolderPicked(...\(json))",completionHandler:nil) }
+        }
+    }
+    // Several source folders and files. The page gets {parent, items} (items empty = the whole folder), {error}, or
+    // an empty parent when the panel was cancelled.
+    func answerSources(_ id: String, _ result: [String:Any]) {
+        if let data = try? JSONSerialization.data(withJSONObject:[id,result]), let json = String(data:data,encoding:.utf8) { web.evaluateJavaScript("window.__omniforgeNativeSourcesPicked(...\(json))",completionHandler:nil) }
+    }
+    func answerFolder(_ id: String, _ inputId: String, _ path: String) {
+        if let data = try? JSONSerialization.data(withJSONObject:[id,inputId,path]), let json = String(data:data,encoding:.utf8) { web.evaluateJavaScript("window.__omniforgeNativeFolderPicked(...\(json))",completionHandler:nil) }
+    }
+    func chooseSources(id: String, startPath: String) {
+        // The page always gets an answer (an empty one reads as cancelled), so it never waits on a panel that did not open.
+        guard connected, folderSelector == nil, folderPanel == nil, window.attachedSheet == nil else { answerSources(id, ["parent":"","items":[String]()]); return }
+        // Fixed-root modes keep the app's own one-folder picker; its answer comes back as a whole folder.
+        guard usesFinderPanel else { chooseFolder(id: id, inputId: "of-vault-source-native", startPath: startPath, asSources: true); return }
+        let root = canonical(NSHomeDirectory())
+        let panel = finderPanel(startPath: startPath, root: root)
+        panel.canChooseDirectories = true; panel.canChooseFiles = true; panel.allowsMultipleSelection = true; panel.canCreateDirectories = false
+        panel.message = "변환할 폴더나 파일을 고르세요. ⌘ 또는 ⇧ 를 누른 채 누르면 여러 개를 고를 수 있어요."; panel.prompt = "고르기"
+        record("native-finder-sources-panel-open", ["path_recorded":false])
+        panel.beginSheetModal(for: window) { response in
+            self.folderPanel = nil
+            var result: [String:Any] = ["parent":"","items":[String]()]
+            if response == .OK {
+                let plan = SourceSelectionRules.plan(panel.urls.map { $0.path }, root: root)
+                if let parent = plan.parent { result = ["parent":parent,"items":plan.items] } else { result = ["parent":"","items":[String](),"error":plan.error ?? "고른 항목을 확인할 수 없어요."] }
+            }
+            self.record("native-finder-sources-result", ["accepted":!((result["parent"] as? String) ?? "").isEmpty,"item_count":(result["items"] as? [String])?.count ?? 0,"path_recorded":false])
+            self.answerSources(id, result)
+        }
+    }
+    func chooseFolder(id: String, inputId: String, startPath: String = "", asSources: Bool = false) {
+        guard let c = config, connected, folderSelector == nil, folderPanel == nil else { if asSources { answerSources(id, ["parent":"","items":[String]()]) } else { answerFolder(id, inputId, "") }; return }
+        if usesFinderPanel { guard window.attachedSheet == nil else { answerFolder(id, inputId, ""); return }; chooseFolderInFinder(id: id, inputId: inputId, startPath: startPath, root: canonical(NSHomeDirectory())); return }
         let allowed = c.user_folder_selection == true ? NSHomeDirectory() : (inputId == "output-root" ? c.output_root : c.synthetic_input_root)
         record("native-owned-folder-picker-open", ["allowed_root":allowed,"input_id":inputId,"implementation":"own AppKit NSPanel/NSTableView; inaccessible NSOpenPanel not reused"])
         let picker = FolderSelector(root: allowed, parent: window, record: { event, fields in self.record(event, fields) }) { path in
             self.folderSelector = nil
             let selected = path ?? ""
             self.record(path == nil ? "native-owned-folder-cancelled" : "native-owned-folder-selected", ["path":selected,"input_id":inputId])
-            let values = [id,inputId,selected]
-            if let data = try? JSONSerialization.data(withJSONObject:values), let json = String(data:data,encoding:.utf8) { self.web.evaluateJavaScript("window.__omniforgeNativeFolderPicked(...\(json))",completionHandler:nil) }
+            if asSources { self.answerSources(id, ["parent":selected,"items":[String]()]) } else { self.answerFolder(id, inputId, selected) }
         }
         if c.user_folder_selection == true, startPath.hasPrefix("/"), !startPath.contains("\0") { _ = picker.navigate(startPath, fallback: allowed) }
         folderSelector = picker
