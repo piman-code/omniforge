@@ -26,6 +26,10 @@ _LOCAL_PATH = re.compile(
     + _LOCAL_PATH_START + r'''[^\s<>\[\](){}"'`]+)'''
 )
 
+# Every kind the privacy tab finds through personal_patterns besides e-mail, which has its own marker here.
+_PERSONAL_KINDS = ('account', 'birth_date', 'address', 'student_id', 'vehicle', 'id_number')
+_KINDS = ('phone', 'rrn', 'card', 'email', 'name', 'secret') + _PERSONAL_KINDS
+
 class MaskError(ValueError):
     pass
 
@@ -73,7 +77,7 @@ def sanitize(text, rules):
     if rules.get('email', True):
         spans.extend((*hit.span(), '[이메일]') for hit in re.finditer(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}', text))
     # The privacy tab's own detectors, so a document is never sent with less hidden than that tab finds.
-    for kind in ('account', 'birth_date'):
+    for kind in _PERSONAL_KINDS:
         if rules.get(kind, True):
             spans.extend((a, b, '[가림]') for a, b in personal_patterns.occurrences(text, kind))
     if rules.get('secret', True):
@@ -107,16 +111,16 @@ def spread_names(texts, rules):
 def mask_rules(value):
     if value is None: return {}
     if isinstance(value, list):
-        converted = dict(phone=False, rrn=False, card=False, email=False, name=False, account=False, birth_date=False, secret=False, names=[])
+        converted = dict.fromkeys(_KINDS, False); converted['names'] = []
         for item in value:
             if not isinstance(item, dict): fail('MASK_RULES_INVALID')
             kind = item.get('pattern_kind', item.get('kind'))
-            if kind in ('phone', 'rrn', 'card', 'email', 'name', 'account', 'birth_date', 'secret'): converted[kind] = True
+            if kind in _KINDS: converted[kind] = True
             elif kind in ('literal', 'name_list'):
                 converted['names'].extend(item.get('names', [item.get('query', '')]))
             else: fail('MASK_RULES_INVALID')
         value = converted
-    keys(value, {'phone','rrn','card','email','name','account','birth_date','secret','names'})
+    keys(value, {*_KINDS, 'names'})
     if any(type(v) is not bool for k, v in value.items() if k != 'names'): fail('MASK_RULES_INVALID')
     names = value.get('names', [])
     if (not isinstance(names, list) or len(names) > 10000 or

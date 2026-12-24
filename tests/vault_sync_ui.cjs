@@ -655,7 +655,7 @@ const result=(blocked=[])=>({fingerprint:'f',settings_version:3,counts:{new:3,ex
   const sel=s.g('of-vault-rules-select');assert.equal(s.g('of-vault-rules').hidden,false);assert.equal(sel.disabled,false);
   assert.deepEqual(sel.children.map(o=>[o.value,o.textContent]),[['','끄기(기본)'],[SETS[0].id,'학교 기본'],[SETS[1].id,'이름까지']]);assert.equal(sel.value,'','off by default');
   assert.equal(s.g('of-vault-rules-warn').hidden,true);assert.equal(s.g('of-vault-rules-missing').hidden,true);assert.equal(s.g('of-vault-rules-kinds').hidden,true);
-  assert.match(s.text('of-vault-rules'),/변환이 끝난 노트 본문에 ② 개인정보 가리기에 저장한 규칙 세트를 바로 적용해요\. 후보를 확인하는 단계가 없어서 휴대전화·주민등록번호처럼 오탐이 적은 종류만 기본으로 적용하고, 가린 자리 수는 노트 머리말\(가린곳\)과 저장 결과에 남겨요\. 원본 문서와 기존 노트는 바꾸지 않아요\./);
+  assert.match(s.text('of-vault-rules'),/변환이 끝난 노트 본문에 ② 개인정보 가리기에 저장한 규칙 세트를 바로 적용해요\. 후보를 확인하는 단계가 없어서 전화번호·주민등록번호처럼 오탐이 적은 종류만 기본으로 적용하고, 가린 자리 수는 노트 머리말\(가린곳\)과 저장 결과에 남겨요\. 원본 문서와 기존 노트는 바꾸지 않아요\./);
   const saves=()=>s.calls.filter(c=>c.action==='save').map(c=>c.body);
   sel.value=SETS[0].id;sel.onchange();await tick();
   let sv=saves().at(-1);assert.equal(sv.settings.mask_rule_set,SETS[0].id);assert.equal(sv.settings.mask_rule_risky,false);assert.deepEqual(sv.settings.mask_names,[]);assert.equal(sv.settings.naming,'same');assert.deepEqual(sv.settings.extensions,['pdf','hwp','txt']);

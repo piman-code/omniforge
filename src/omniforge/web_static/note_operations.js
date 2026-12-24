@@ -87,7 +87,7 @@ function planUI({id,options,results,previewLabel,action,payload,contextKey,avail
  const storage=n('div',undefined,'of-note-storage');storage.append(field(scanResumable?'사본 저장 위치':'사본 저장 위치 · 부모 폴더',output),choose);if(!scanResumable)storage.append(instructions);
  options.append(prepare);if(!scanResumable)options.append(storage);
  const pathBrowse=n('div',undefined,'of-mask-browse'),pathQuery=n('input'),pathKind=n('select'),pathBrowseCount=n('small');
- const pathKinds={name:'이름',name_list:'엑셀 명단 이름',literal:'직접 입력한 이름',school:'학교명',document_number:'문서번호',phone:'휴대전화',rrn:'주민등록번호',card:'카드번호',account:'계좌번호',secret:'토큰·API 키',email:'이메일',birth_date:'생년월일',phrase:'특정 문구'};
+ const pathKinds={name:'이름',name_list:'엑셀 명단 이름',literal:'직접 입력한 이름',school:'학교명',document_number:'문서번호',phone:'전화번호',address:'주소',student_id:'학번·학년 반 번호',vehicle:'차량번호',id_number:'여권·운전면허',rrn:'주민등록번호',card:'카드번호',account:'계좌번호',secret:'토큰·API 키',email:'이메일',birth_date:'생년월일',phrase:'특정 문구'};
  pathQuery.type='search';pathQuery.id=id+'-path-search';pathQuery.placeholder='파일명·폴더명 검색';pathKind.id=id+'-path-kind';pathKind.append(new Option('모든 변경 후보',''));for(const [value,text]of Object.entries(pathKinds))pathKind.append(new Option(text,value));
  pathBrowse.hidden=action!=='notes/rename-preview';
  // MD rules are find/replace, not privacy types: the MD tab searches names only (QA 2-17).
@@ -864,7 +864,7 @@ function installSteps(scroll){
  function go(k){const m=memory[w.snapshot().tab];if(!m||k>m.auto)return;m.manual=k;m.peek={};refresh();}
  // Viewing a finished card only flips this display flag; no choice, selection or job changes.
  function togglePeek(k){const m=memory[w.snapshot().tab],c=cards[k];if(!m||c.card.dataset.peekable!=='true')return;m.peek[k]=!m.peek[k];refresh();}
- const kindNames={name:'이름',name_list:'엑셀 명단 이름',literal:'직접 입력한 이름',school:'학교명',document_number:'문서번호',phone:'휴대전화',rrn:'주민등록번호',card:'카드번호',account:'계좌번호',secret:'토큰·API 키',email:'이메일',birth_date:'생년월일',phrase:'특정 문구'};
+ const kindNames={name:'이름',name_list:'엑셀 명단 이름',literal:'직접 입력한 이름',school:'학교명',document_number:'문서번호',phone:'전화번호',address:'주소',student_id:'학번·학년 반 번호',vehicle:'차량번호',id_number:'여권·운전면허',rrn:'주민등록번호',card:'카드번호',account:'계좌번호',secret:'토큰·API 키',email:'이메일',birth_date:'생년월일',phrase:'특정 문구'};
  const optionText=sel=>sel?[...sel.options].find(o=>o.value===sel.value)?.textContent.trim()||'':'';
  function peekLines(tab,v,k){
   const line=(label,text)=>{const p=n('p',undefined,'of-step-peek-line');p.append(n('span',label,'of-step-peek-label'),n('span',text));return p;},count=x=>Number(x||0).toLocaleString();

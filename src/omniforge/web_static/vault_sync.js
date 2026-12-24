@@ -473,7 +473,7 @@
   const rulesApply = applyExistingRow('of-vault-apply-existing-2', '', () => applyToExisting(2, ruleSets().find(s => s.id === savedRules().id)));
   rulesApply.row.hidden = true;
   rulesBox.append(n('legend', '변환하면서 가리기'),
-    n('p', '변환이 끝난 노트 본문에 ② 개인정보 가리기에 저장한 규칙 세트를 바로 적용해요. 후보를 확인하는 단계가 없어서 휴대전화·주민등록번호처럼 오탐이 적은 종류만 기본으로 적용하고, 가린 자리 수는 노트 머리말(가린곳)과 저장 결과에 남겨요. 원본 문서와 기존 노트는 바꾸지 않아요.', 'of-step-hint'),
+    n('p', '변환이 끝난 노트 본문에 ② 개인정보 가리기에 저장한 규칙 세트를 바로 적용해요. 후보를 확인하는 단계가 없어서 전화번호·주민등록번호처럼 오탐이 적은 종류만 기본으로 적용하고, 가린 자리 수는 노트 머리말(가린곳)과 저장 결과에 남겨요. 원본 문서와 기존 노트는 바꾸지 않아요.', 'of-step-hint'),
     rulesLabel, rulesGoMask, rulesKinds, rulesApply.row, rulesMissing, rulesWarn, rulesRiskyLabel);
   cards[2].content.append(pairHint, pairIntro, folderList, autoBox, extBox, namingBox, datalist, folderActions, maskBox, rulesBox);
 

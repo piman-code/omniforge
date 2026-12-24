@@ -34,6 +34,25 @@ _COMMON_WORDS = frozenset('''
 연락처 연구실 연수원 서명란 서명칸 확인란 진로부 정보부 교무부 연구부 학생부 체육부 방송부 인성부 기획부 생활부
 진행자 사회자 지각자 마감일 제출일 주의점
 이메일 휴대폰 핸드폰 집전화 주소지 근무지 소속명 직위명 성별란
+예금주 신청인 신청자 대표자 수신자 발신자 수령인 수령자 주최자 주관자 참석자 대상자 지원자 응시자 이용자
+제출자 신고자 민원인 임대인 임차인 고용주 사업주 세대주 보증인 추천인 지도자 인솔자 책임자
+한국사 세계사 동양사 서양사 한국어 중국어 한문학 국문학 심리학 윤리학 지리학 경제학 정치학 사회학 기하학 천문학
+'''.split())
+# Cities, counties and provinces of three syllables. 고양시 선생님 모임 and 강원도 학생 대회 name a place, not a
+# person. Wards (강동구, 강남구) stay out: they are also ordinary given names.
+_PLACES = frozenset('''
+서울시 부산시 대구시 인천시 광주시 대전시 울산시 세종시 경기도 강원도 제주도 충청도 전라도 경상도
+수원시 성남시 고양시 용인시 부천시 안산시 안양시 화성시 평택시 시흥시 파주시 김포시 광명시 군포시 이천시
+오산시 하남시 양주시 구리시 안성시 포천시 의왕시 여주시 과천시 춘천시 원주시 강릉시 동해시 태백시 속초시
+삼척시 청주시 충주시 제천시 천안시 공주시 보령시 아산시 서산시 논산시 계룡시 당진시 전주시 군산시 익산시
+정읍시 남원시 김제시 목포시 여수시 순천시 나주시 광양시 포항시 경주시 김천시 안동시 구미시 영주시 영천시
+상주시 문경시 경산시 창원시 진주시 통영시 사천시 김해시 밀양시 거제시 양산시 제주시
+가평군 양평군 연천군 홍천군 횡성군 영월군 평창군 정선군 철원군 화천군 양구군 인제군 고성군 양양군 보은군
+옥천군 영동군 증평군 진천군 괴산군 음성군 단양군 금산군 부여군 서천군 청양군 홍성군 예산군 태안군 완주군
+진안군 무주군 장수군 임실군 순창군 고창군 부안군 담양군 곡성군 구례군 고흥군 보성군 화순군 장흥군 강진군
+해남군 영암군 무안군 함평군 영광군 장성군 완도군 진도군 신안군 군위군 의성군 청송군 영양군 영덕군 청도군
+고령군 성주군 칠곡군 예천군 봉화군 울진군 울릉군 의령군 함안군 창녕군 남해군 하동군 산청군 함양군 거창군
+합천군 기장군 달성군 강화군 옹진군 울주군
 '''.split())
 # Given names essentially never end in these syllables; nouns, adverbs (천천히,
 # 정기적) and particles (오늘은 is not caught here; 은 ends many names) often do.
@@ -61,14 +80,30 @@ _LATIN = _LATIN_TOKEN + r'(?:[ \t]{1,4}' + _LATIN_TOKEN + r'){1,3}'
 _NAME = r'(?P<name>' + _LATIN + '|' + _KOREAN + r')(?![가-힣A-Za-zÀ-ÿ0-9_])'
 _FIELD = re.compile(r'(?<![가-힣\w])(?:성명|이름|성함|작성자|담당자|담당|(?i:Name|Author|Contact person))'
                     r'(?:[ \t]{0,8}[:：=|][ \t]{0,8}|[ \t]{1,8}|[ \t]{0,8}(?:은|는)[ \t]{1,8})[\"\']?' + _NAME)
+# Two- and four-syllable names (김철, 남궁민수) only after a name label, a colon and nothing else up to the end of
+# the line, cell or clause: 이름 변경, 성명 기재, 담당: 연구, 보호자: 조부 and 담임: 이번 학기 show how often a short
+# word follows a looser label. A table header row (| 성명 | 서명 |) is the name column's business, never a field.
+_FIELD_SHORT = re.compile(r'(?<![가-힣\w])(?:성명|이름|성함|작성자|예금주|담임|(?i:Name))'
+                          r'[ \t]{0,8}[:：=][ \t]{0,8}[\"\']?(?P<name>[가-힣]{4}|[가-힣]{2})[\"\']?(?=[ \t]*(?:$|[,)|<]))', re.M)
+# Two-syllable words that fill a name field or a name column without being a name.
+_SHORT_NON_NAMES = frozenset('''
+본인 미상 전체 없음 미정 동일 상동 생략 기타 공란 해당 별도 추후 변경 기재 표기 순서 확인 필수 선택 입력 수정 삭제
+등록 조회 검색 정보 연구 진로 기획 교무 인성 방송 체육 성명 이름 담임 담당 교사 학생 선생 교수 공석 미배정 예정
+전원 각자 모두 여러 일부 다수 소수 신규 기존 이상 이하 이전 이후 현재 예시 제외 포함 완료 진행 대기 보류 취소
+서명 인감 정답 조장 주장 모둠 가명 공동 이번 이유 정리 반장 주번 장소 소계 합계 총계 누계 평균 이과 문과 성별 소속 주소
+전화 연락 동의 조부 조모 모친 부친 단체 개인 직위 직급 구분 비고 내용 제목 날짜 금액 수량 단가 인원 명단 서류 양식 도장
+지도 인솔 감독 심사 추천 수상 시상 표창 장학 지원 신청 접수 마감 공고 안내 교감 교장 원장 소장 부장 주임 조교 강사
+국어 영어 수학 사회 과학 도덕 기술 가정 음악 미술 한문 역사 지리 물리 화학 생물 지구 윤리 경제 정치 보건
+남자 여자 남성 여성 주간 야간 오전 오후 정상 지각 조퇴 결석 전학 전입 전출 편입 자퇴 휴학 복학 졸업 입학 유예
+'''.split())
 # A Korean particle may follow the honorific or the name (선생님께, 학생은).
 _PARTICLE = r'(?:께서는|께서도|께서|께|에게는|에게도|에게서|에게|한테|으로|에서|은|는|이|가|을|를|의|과|와|도|만|이랑|랑)?(?![가-힣\w])'
 _HONORIFIC = re.compile(r'(?<![가-힣\w])(?P<name>' + _KOREAN + r')[ \t]?(?:선생님|교수님|교수|학생|님|씨|군|양)' + _PARTICLE)
-_ROLE_PREFIX = re.compile(r'(?<![가-힣\w])(?:학생|담임|담임교사|보호자|학부모|선생님|교사|강사)[ \t]{1,4}(?P<name>[가-힣]{3})' + _PARTICLE)
+_ROLE_PREFIX = re.compile(r'(?<![가-힣\w])(?:학생|부담임|담임|담임교사|지도교사|담당교사|지도교수|보호자|학부모|선생님|교사|강사|예금주|신청인|신청자|대표자|수령인)[ \t]{1,4}(?P<name>[가-힣]{3})' + _PARTICLE)
 # A job title after the name (최예시 상담교사) and a role label with a colon (회장: 오가상).
 # Like the role prefix these are weaker than a 이름 field, so ordinary-word shapes are still refused.
-_ROLE_SUFFIX = re.compile(r'(?<![가-힣\w])(?P<name>[가-힣]{3})[ \t]{1,4}(?:상담교사|담임교사|교사|담임|부장|교감|교장|강사|보호자|학부모|어머님|아버님|어머니|아버지)' + _PARTICLE)
-_ROLE_FIELD = re.compile(r'(?<![가-힣\w])(?:부회장|회장|부반장|반장|총무|서기|부장|담임|학생|보호자|학부모|상담자|면담자|참석자|대상자|대상)[ \t]{0,4}[:：][ \t]{0,4}(?P<name>[가-힣]{3})(?![가-힣\w])')
+_ROLE_SUFFIX = re.compile(r'(?<![가-힣\w])(?P<name>[가-힣]{3})[ \t]{1,4}(?:상담교사|담임교사|지도교사|담당교사|보건교사|영양교사|사서교사|수석교사|교사|부담임|담임|부장|교감|교장|강사|주무관|실무사|보호자|학부모|어머님|아버님|어머니|아버지)' + _PARTICLE)
+_ROLE_FIELD = re.compile(r'(?<![가-힣\w])(?:부회장|회장|부반장|반장|총무|서기|부장|부담임|담임|지도교사|담당교사|학생|보호자|학부모|상담자|면담자|참석자|대상자|대상|예금주|신청인|신청자|대표자|수령인)[ \t]{0,4}[:：][ \t]{0,4}(?P<name>[가-힣]{3})(?![가-힣\w])')
 # Next to a role word the token is a name unless it names a department, office or form part (진로부, 연락처).
 _ORG_ENDINGS = frozenset('과부실팀처청반단')
 # A line or list item that starts with a name and a colon (김가상: 성실함).
@@ -94,14 +129,24 @@ def _plausible(name, explicit=False):
     return all(token.lower() not in _LATIN_NON_NAMES for token in name.split())
 
 
+def _short_name(name):
+    """A two-syllable name with a known surname, or a four-syllable one with a two-syllable surname."""
+    if name in _SHORT_NON_NAMES or name in _NON_NAMES:
+        return False
+    if len(name) == 2:
+        return name[0] in _SURNAMES or name[0] in _RARE_SURNAMES
+    return len(name) == 4 and name.startswith(_COMPOUND)
+
+
 def spreadable(name):
     """A found name that may be masked as a fixed string everywhere else.
 
     Role words ("보호자 연락처") skip the shape checks inside their own line;
     copying such a hit to every note multiplies one false positive, so a
-    spread name must also pass them.
+    spread name must also pass them. A two-syllable name is never spread: as a
+    fixed string it sits inside longer names and ordinary words (김철 in 김철수).
     """
-    return _plausible(name)
+    return len(name) != 2 and _plausible(name)
 
 
 _THREE = re.compile(r'[가-힣]{3}')
@@ -190,8 +235,9 @@ def _structured_candidates(text, tags, cells):
             following = lines[number + 1] if number + 1 < len(lines) else ''
             header_row = '-' in following and '|' in following and _SEPARATOR.fullmatch(following)
             for column, ((left, right), content) in enumerate(zip(spans, contents)):
-                match = None if header_row else re.fullmatch(r'[ \t]*(?P<name>[가-힣]{3})[ \t\r\n]*', content)
-                if match:
+                match = None if header_row else re.fullmatch(r'[ \t]*(?P<name>[가-힣]{2,4})[ \t\r\n]*', content)
+                # Outside a name column only a three-syllable cell is a candidate.
+                if match and (column in name_columns or len(match['name']) == 3):
                     a, b = match.span('name')
                     yield offset + left + 1 + a, offset + left + 1 + b, column in name_columns, 'cell'
             previous = contents
@@ -233,11 +279,17 @@ def name_findings(text, prefix=''):
     tags, cells = _html_structure(combined)
     tag_starts = [a for a, _ in tags]
     found = {}
-    def accept(a, b, reason, name_column=False, explicit=False, role=False):
+    def accept(a, b, reason, name_column=False, explicit=False, role=False, short=False):
         value = combined[a:b]
-        if (a < len(prefix) or not _THREE.fullmatch(value)
+        if short and len(value) != 3:
+            # 김철, 남궁민수: only where a label or a name column already says "person".
+            if a < len(prefix) or not _short_name(value):
+                return
+        elif (a < len(prefix) or not _THREE.fullmatch(value)
                 or value in _NON_NAMES or (not name_column and not _plausible(value, explicit))
-                or role and (value[-1] in _ORG_ENDINGS or role == 'before' and value[1:] in _NOUN_TAILS)):
+                or role and (value[-1] in _ORG_ENDINGS or role == 'before' and value[1:] in _NOUN_TAILS)
+                # A place before an honorific or alone in a line or cell; a name column or 성명 field still wins.
+                or reason not in ('column', 'field') and value in _PLACES):
             return
         index = bisect_right(tag_starts, a) - 1
         if index >= 0 and a < tags[index][1]:
@@ -252,10 +304,13 @@ def name_findings(text, prefix=''):
     for pattern, role in ((_ROLE_PREFIX, 'before'), (_ROLE_FIELD, 'before'), (_ROLE_SUFFIX, 'after')):
         for match in pattern.finditer(combined):
             accept(*match.span('name'), 'role', explicit=True, role=role)
+    for match in _FIELD_SHORT.finditer(combined):
+        if len(match['name']) != 3:
+            accept(*match.span('name'), 'field', short=True)
     for match in _LINE_LABEL.finditer(combined):
         accept(*match.span('name'), 'label')
     for a, b, name_column, where in _structured_candidates(combined, tags, cells):
-        accept(a, b, 'column' if name_column else where, name_column)
+        accept(a, b, 'column' if name_column else where, name_column, short=name_column)
     for key in sorted(found):
         yield (*key, found[key])
 

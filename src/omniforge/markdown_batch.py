@@ -260,7 +260,7 @@ def _rules(value):
             kind=rule.get('pattern_kind',rule.get('kind','literal'));style=rule.get('mask_style','all')
             if kind=='secret' and style in ('all','first','middle','last','type','marker'):style='all'
             needle=rule.get('needle',rule.get('query',''));ignore=rule.get('ignore_whitespace',False)
-            if (kind not in ('phone','rrn','card','name','name_list','literal','secret','school','document_number','email','birth_date','phrase','account') or style not in ('all','first','middle','last','type','marker','alias')
+            if (kind not in ('phone','rrn','card','name','name_list','literal','secret','school','document_number','email','birth_date','phrase','account','address','student_id','vehicle','id_number') or style not in ('all','first','middle','last','type','marker','alias')
                     or (style in ('middle','last') and kind not in ('name','name_list','literal'))
                     # 가명 (2026-12-01): only for names the user gave. Who is whom is never taken from a request or a
                     # saved set: a preview reads it from the table on this Mac (_alias_rules).
@@ -303,7 +303,7 @@ def _rules(value):
 
 MASK_STYLES = ('all','first','middle','last','type','marker')
 NAME_STYLES = MASK_STYLES+('alias',)
-MASK_TYPES = ('name','name_list','phone','rrn','card','school','document_number','secret','literal','email','birth_date','phrase','account')
+MASK_TYPES = ('name','name_list','phone','rrn','card','school','document_number','secret','literal','email','birth_date','phrase','account','address','student_id','vehicle','id_number')
 
 
 MD_VIEW_KEYS = frozenset({'mode','rules','bundleId','find','replace','whitespace','protect'})
@@ -597,6 +597,11 @@ def _protected(text, whole):
     return spans
 
 
+# Kinds personal_patterns finds; CONTEXT_KINDS of them read a label or a table header before the value.
+PERSONAL_KINDS = ('email','birth_date','account','address','student_id','vehicle','id_number')
+CONTEXT_KINDS = ('birth_date','account','address','student_id','id_number')
+
+
 def _is_mask_rule(rule):
     return rule.get('operation')=='mask' or rule.get('mode')=='mask'
 
@@ -656,8 +661,8 @@ def _occurrences(text, rule, prefix=''):
         for a,b in institution_patterns.occurrences(prefix+text,rule['pattern_kind'],rule.get('names',[])):
             if a>=len(prefix): yield a-len(prefix),b-len(prefix)
         return
-    if rule.get('pattern_kind') in ('email','birth_date','account'):
-        # Birth dates and accounts read a cue or table header from the preceding context.
+    if rule.get('pattern_kind') in PERSONAL_KINDS:
+        # Birth dates, accounts and the other labelled kinds read a cue or table header from the preceding context.
         for a,b in personal_patterns.occurrences(prefix+text,rule['pattern_kind']):
             if a>=len(prefix): yield a-len(prefix),b-len(prefix)
         return
@@ -877,7 +882,9 @@ def _replacement(match_text, rule):
         # replacements keep their earlier bracket text.
         if style in ('all','marker'): return '(가림)'
         if style=='type':
-            return {'phone':'010-****-****','rrn':'******-*******','card':'****-****-****-****','school':'(학교명)','document_number':'(문서번호)','email':'(이메일)','birth_date':'(생년월일)','phrase':'(문구)','account':'(계좌번호)'}.get(rule['pattern_kind'],'(이름)')
+            # Only a mobile number keeps the 010 shape; a landline or +82 number says what it was.
+            if rule['pattern_kind']=='phone' and re.match(r'\(?0(?!1[016789])|\+|1[5-8]',match_text): return '(전화번호)'
+            return {'address':'(주소)','student_id':'(학번)','vehicle':'(차량번호)','id_number':'(신분번호)','phone':'010-****-****','rrn':'******-*******','card':'****-****-****-****','school':'(학교명)','document_number':'(문서번호)','email':'(이메일)','birth_date':'(생년월일)','phrase':'(문구)','account':'(계좌번호)'}.get(rule['pattern_kind'],'(이름)')
         if rule['pattern_kind'] in ('name','name_list','literal'):
             # A one-character listed/literal name must never be revealed in
             # full. Two-character names have no middle, so hide their last
@@ -907,8 +914,8 @@ def _manifest_rules(rules):
 # converted note without the ② candidate review. Kinds found by heuristics (a three-letter
 # name, a school, a document number, a birth date, a token) may hide an ordinary word, so
 # they are applied only when the teacher turns them on for that folder pair.
-RISKY_MASK_KINDS = ('name', 'school', 'document_number', 'birth_date', 'secret')
-MASK_KIND_LABELS = {'phone': '휴대전화', 'rrn': '주민등록번호', 'card': '카드번호', 'account': '계좌번호', 'email': '이메일',
+RISKY_MASK_KINDS = ('name', 'school', 'document_number', 'birth_date', 'secret', 'vehicle')
+MASK_KIND_LABELS = {'phone': '전화번호', 'address': '주소', 'student_id': '학번·학년 반 번호', 'vehicle': '차량번호', 'id_number': '여권·운전면허', 'rrn': '주민등록번호', 'card': '카드번호', 'account': '계좌번호', 'email': '이메일',
                     'literal': '직접 입력한 이름', 'name_list': '엑셀 명단 이름', 'phrase': '특정 문구', 'name': '이름 찾기-세글자',
                     'school': '학교명', 'document_number': '문서번호', 'birth_date': '생년월일', 'secret': '토큰·API 키'}
 
@@ -1410,12 +1417,12 @@ class BatchWorkspace:
             job = self._job(key); scope = self._scope(job['scope']); rules = _alias_rules(json.loads(job['rules']),json.loads(job['aliases'] or '{}'))
             needs_context=any(r.get('mode')=='mask' and r['pattern_kind'] not in ('literal','phrase') for r in rules)
             name_context=any(r.get('mode')=='mask' and r['pattern_kind'] in ('name','name_list') for r in rules)
-            birth_context=any(r.get('pattern_kind') in ('birth_date','account') for r in rules)
+            birth_context=any(r.get('pattern_kind') in CONTEXT_KINDS for r in rules)
             secret_enabled=any(r.get('pattern_kind')=='secret' for r in rules)
             ordered_rules=sorted(enumerate(rules),key=lambda pair:_rule_priority(pair[1],pair[0]))
             def context_for(rule,prefix,head):
                 # A table row reads its birth-date or account column from the table header.
-                return head if head and rule.get('pattern_kind') in ('birth_date','account') else prefix
+                return head if head and rule.get('pattern_kind') in CONTEXT_KINDS else prefix
             def priority(index):return _rule_priority(rules[index],index)
             expected = json.loads(scope['document_hashes'])
             self._catalog_check(scope)
@@ -1647,7 +1654,7 @@ class BatchWorkspace:
 
     def matches(self, job_id, offset=0, limit=PAGE_SIZE, pattern_kind=''):
         job=self._job(job_id); offset,limit = self._page(offset,limit)
-        kinds={'name','name_list','literal','school','document_number','phone','rrn','card','secret','email','birth_date','phrase','account'}
+        kinds={'name','name_list','literal','school','document_number','phone','rrn','card','secret','email','birth_date','phrase','account','address','student_id','vehicle','id_number'}
         if not isinstance(pattern_kind,str) or pattern_kind and pattern_kind not in kinds: _fail('REQUEST_INVALID')
         rules=json.loads(job['rules']); indices=[i for i,r in enumerate(rules) if r.get('pattern_kind')==pattern_kind]
         condition='m.job=?'; params=[job_id]

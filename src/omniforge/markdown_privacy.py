@@ -41,9 +41,54 @@ MAX_ASSET_TOTAL = 64 * 1024 * 1024
 TTL = 3600
 OUTPUT_NAME = '개인정보 처리 결과'
 SCHEMA = 'omniforge.markdown-edit.v1'
-PATTERNS = {
+_PHONE_SEP = r'\\?[- .]'
+# Area codes, 070 internet phones and 050x safe numbers. Unlike a mobile number these need their
+# separators, so an order number or a date is never read as one.
+_AREA = r'0(?:2|3[1-3]|4[1-4]|5[1-5]|6[1-4]|70|50[2-8]|80)'
+_PHONES = re.compile(
     # Converted DOCX/HTML text escapes separators for Markdown (010\-1234\-5678).
-    'phone': re.compile(r'(?<![0-9])01[016789](?:\\?[- .])?[0-9]{3,4}(?:\\?[- .])?[0-9]{4}(?![0-9])'),
+    r'(?<![0-9])01[016789](?:' + _PHONE_SEP + r')?[0-9]{3,4}(?:' + _PHONE_SEP + r')?[0-9]{4}(?![0-9])'
+    r'|(?<![0-9A-Za-z_.\-])(?:\(' + _AREA + r'\)[ \t]?|' + _AREA + r'(?:\)[ \t]?|' + _PHONE_SEP + r'))'
+    r'[0-9]{3,4}' + _PHONE_SEP + r'[0-9]{4}(?![0-9])(?!\\?-[0-9])'
+    # +82 10-1234-5678, +82-2-123-4567, +82 (0)10 1234 5678
+    r'|(?<![0-9A-Za-z+])\+82(?:' + _PHONE_SEP + r')?(?:\(0\))?(?:' + _PHONE_SEP + r')?(?:1[016789]|2|3[1-3]|4[1-4]|5[1-5]|6[1-4]|70)'
+    + _PHONE_SEP + r'[0-9]{3,4}' + _PHONE_SEP + r'[0-9]{4}(?![0-9])')
+# 1588-1234 has the shape of a span of years (1592-1598), so it counts only after a contact word on its line.
+_SERVICE = re.compile(r'(?<![0-9A-Za-z_.\-])1[5-8][0-9]{2}\\?-[0-9]{4}(?![0-9])(?!\\?-[0-9])')
+_SERVICE_CUE = re.compile(r'(?:전화|연락처|문의|상담|고객[ \t]?센터|콜[ \t]?센터|대표[ \t]?번호|[☎☏✆]|(?i:tel|phone|call))[^\n가-힣A-Za-z0-9]{0,8}$')
+
+
+# A landline written with dots or spaces (031.123.4567, 02 1234 5678) has the shape of a version, a sum or a
+# count, so it needs the same contact word; one after a document-number label is that document's number.
+_CONTACT_CUE = re.compile(r'(?:전화|연락처|문의|상담|팩스|[☎☏✆]|(?i:tel|phone|fax|call)|(?<![A-Za-z])[TF])[^\n가-힣A-Za-z0-9]{0,8}$')
+_NUMBER_LABEL = re.compile(r'(?:(?:문서|접수|시행|등록|관리|일련|주문|승인|발급|허가)[ \t]?번호[ \t:：]*|제[ \t]?)$')
+_LOOSE = re.compile(r'[0-9)][. ][0-9]')
+
+
+class _PhonePattern:
+    """finditer over mobile, landline, +82 and cued service numbers; yields ordinary match objects in order."""
+    @staticmethod
+    def finditer(text):
+        def before(match):
+            return text[max(0, match.start()-40):match.start()].rsplit('\n', 1)[-1]
+        found = []
+        for match in _PHONES.finditer(text):
+            value = match[0].replace('\\', '')
+            if value[:1] in '0(' and not value.startswith('01'):
+                lead = before(match)
+                if _NUMBER_LABEL.search(lead) or _LOOSE.search(value.replace(') ', ')')) and not _CONTACT_CUE.search(lead):
+                    continue
+            found.append(match)
+        found.extend(match for match in _SERVICE.finditer(text) if _SERVICE_CUE.search(before(match)))
+        found.sort(key=lambda m: m.start())
+        end = -1
+        for match in found:
+            if match.start() >= end:
+                end = match.end(); yield match
+
+
+PATTERNS = {
+    'phone': _PhonePattern,
     # YYMMDD front half; digits glued to a file or path identifier (direct-1782755249354-1.md,
     # item_900101…) are not resident numbers.
     'rrn': re.compile(r'(?<![0-9A-Za-z_])(?<![A-Za-z]-)[0-9]{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01])'

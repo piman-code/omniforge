@@ -8,7 +8,7 @@ const box=v=>html.match(new RegExp('<input type="checkbox" name="of-mask" value=
 assert.doesNotMatch(box('name'),/checked/,'name detection is off by default');
 assert.doesNotMatch(box('literal'),/checked/,'typed names are off by default');
 assert.deepEqual([...html.matchAll(/name="of-mask" value="([a-z_]+)"[^>]* checked/g)].map(m=>m[1]),[],'no kind is checked by default');
-assert.equal(html.split('name="of-mask"').length-1,13);assert.match(html,/id="of-protect" checked/,'protection is on by default');
+assert.equal(html.split('name="of-mask"').length-1,17);assert.match(html,/id="of-protect" checked/,'protection is on by default');
 assert.equal(html.split('토큰·API 키는').length-1,0,'the token sentence lives in one place (workspace.js)');assert.equal(code.split('토큰·API 키는 보호와 관계없이').length-1,1);
 assert.ok(code.includes("($('of-protect').checked?'보호 구간은 적용에서 제외합니다.':'보호 끔 · 머리말과 링크도 변경합니다.')+(on('secret')?"),'the protection-off warning shows with tokens checked too');
 assert.match(html,/value="card">카드번호<\/label><label class="of-check"><input type="checkbox" name="of-mask" value="account">계좌번호<\/label>/);

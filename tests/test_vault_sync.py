@@ -277,7 +277,7 @@ class MaskRules(unittest.TestCase):
         self.assertEqual((len(applied), skipped), (4, []))
         with self.assertRaises(vs.SyncError):
             vs.select_mask_rules([{'query': 'a', 'operation': 'delete'}], True)
-        self.assertEqual(vs.masked_summary({'phone': 2, 'email': 1, 'name_list': 2}), '휴대전화 2 · 이메일 1 · 엑셀 명단 이름 2')
+        self.assertEqual(vs.masked_summary({'phone': 2, 'email': 1, 'name_list': 2}), '전화번호 2 · 이메일 1 · 엑셀 명단 이름 2')
         self.assertEqual(vs.masked_summary({}), '없음')
 
     def test_settings_keep_the_rule_set_choice(self):
@@ -1375,7 +1375,7 @@ class EndToEnd(unittest.TestCase):
         opened = service.operation('open', body)
         self.assertEqual([(s['name'], s['kinds']) for s in opened['mask_rule_sets']], [('학교 기본', ['name', 'name_list', 'phone'])])
         self.assertIn('name', opened['risky_mask_kinds'])
-        self.assertEqual(opened['mask_kind_labels']['phone'], '휴대전화')
+        self.assertEqual(opened['mask_kind_labels']['phone'], '전화번호')
         service.operation('save', {**body, 'expected_version': 0,
                                    'settings': {**opened['settings'], 'mask_rule_set': set_id}})
         before_source, before_vault = tree(self.source), tree(self.vault)
@@ -1392,7 +1392,7 @@ class EndToEnd(unittest.TestCase):
         self.assertIn('박서연 010-****-****', note, 'the three-letter name finder is skipped by default')
         self.assertNotIn('010-1234-5678', note)
         self.assertIn('가림규칙: "학교 기본"', note)
-        self.assertIn('가린곳: "휴대전화 2 · 엑셀 명단 이름 1"', note)
+        self.assertIn('가린곳: "전화번호 2 · 엑셀 명단 이름 1"', note)
         self.assertEqual(sorted(set(tree(self.vault)) - set(before_vault)), [job['published'][0]['note']], 'no copy of the unmasked text anywhere')
         last = vs.Store(self.app.root, opened['pair_id']).last_job()
         self.assertEqual((last['masked'], last['mask_rule_set']['name']), (3, '학교 기본'))
