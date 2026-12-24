@@ -104,6 +104,15 @@ class Application:
         self.quality_jobs = QualityJobs(self.root / "quality-candidates", self.libraries)
         from .engine_tool_jobs import Jobs as EngineToolJobs
         self.engine_tools = EngineToolJobs(self.root / "engine-tools", self.libraries)
+        from .engine_update_jobs import Jobs as EngineUpdateJobs
+        self.engine_updates = EngineUpdateJobs(self)
+
+    def engine_work_active(self):
+        """Something that runs or changes an engine is going on, so the update screen must not replace one now."""
+        if self.installations.is_active() or self.quality_jobs.is_active() or self.engine_tools.is_active():
+            return True
+        from .native_session import status
+        return bool(status(self, cached=True)['worker_active'])
 
     def pick_markdown_folder(self, body):
         exact_keys(body, set())
@@ -995,6 +1004,8 @@ class Application:
             if self.closing:raise Problem(503,'SERVER_STOPPING')
             if action=='start':
                 if self.installations.is_active() or self.quality_jobs.is_active() or any(not w['done'] for w in self.workers.values()):raise Problem(409,'WORKER_ALREADY_ACTIVE')
+                # Page previews and page OCR run the app's own tools, never one of the three replaceable engines.
+                if self.engine_tools.status(request).get('operation') not in ('pdf-ocr', 'pdf-preview'): self.engine_updates.guard()
                 return self.engine_tools.start(request)
             if action=='cancel':return self.engine_tools.cancel(request)
             return self.engine_tools.status(request)
@@ -1031,6 +1042,7 @@ class Application:
             request=body.get('request_id')
             if action=='start':
                 if self.engine_tools.is_active() or self.installations.is_active() or any(not w['done'] for w in self.workers.values()):raise Problem(409,'WORKER_ALREADY_ACTIVE')
+                self.engine_updates.guard()
                 return self.quality_jobs.start(request)
             if action=='select':return self.quality_jobs.select(request,body.get('version_id'),body.get('expected_manifest_sha256'))
             if action=='versions':return {'versions':self.quality_jobs.list_versions(request)}
@@ -1083,6 +1095,7 @@ class Application:
             if load_binding(queue)['config'].get('catalog_schema')!=CATALOG_SCHEMA:raise Problem(409,'LIBRARY_CATALOG_REQUIRES_NEW_REGISTRATION')
             if self.quality_jobs.is_active() or self.engine_tools.is_active():raise Problem(409,'WORKER_ALREADY_ACTIVE')
             if self.installations.is_active():raise Problem(409,'ENGINE_INSTALL_ALREADY_ACTIVE')
+            self.engine_updates.guard()
             if any(not r['done'] for r in self.workers.values()) or self.locked_elsewhere(queue):raise Problem(409,'WORKER_ALREADY_ACTIVE')
             retry_request=None
             if action=='retry':
@@ -1128,6 +1141,7 @@ class Application:
             if self.quality_jobs.is_active() or self.engine_tools.is_active():raise Problem(409,"WORKER_ALREADY_ACTIVE")
             if self.installations.is_active():
                 raise Problem(409, "ENGINE_INSTALL_ALREADY_ACTIVE")
+            self.engine_updates.guard()
             queue = self.queue(key)
             if (queue/'library.json').exists():return self.start_library(key,action,body)
             if any(not r["done"] for r in self.workers.values()) or self.locked_elsewhere(queue):
@@ -1588,6 +1602,7 @@ class Application:
                 paths = [row[0] for row in db.execute("SELECT path FROM queues WHERE path IS NOT NULL")]
             if any(self.locked_elsewhere(Path(path)) for path in paths):
                 raise Problem(409, "WORKER_ALREADY_ACTIVE")
+            self.engine_updates.guard()
             return self.installations.start(body)
 
     def supervise(self, key, queue, record):
@@ -2440,6 +2455,10 @@ class Handler(BaseHTTPRequestHandler):
                 match = re.fullmatch(f'/api/projects/({ID})/members/({ID})/open', path)
                 if match:
                     return self.send(200, app.open_project_member(*match.groups(), body))
+                match = re.fullmatch('/api/engine-updates/(check|install|revert)', path)
+                if match:
+                    # The update screen: an engine name and a version only; the approval list decides everything else.
+                    return self.send(200 if match[1] == 'revert' else 202, getattr(app.engine_updates, match[1])(body))
                 if path == "/api/engines/install":
                     return self.send(202, app.install_engines(body))
                 if path == "/api/scopes":
@@ -2626,6 +2645,8 @@ class Handler(BaseHTTPRequestHandler):
                 if match:
                     name, data = app.project_bundle(*match.groups())
                     return self.send(200, data, 'application/zip', filename=name)
+                if path == "/api/engine-updates":
+                    return self.send(200, app.engine_updates.status())
                 if path == "/api/engines":
                     return self.send(200, app.installations.status())
                 if path == "/api/health":
@@ -2706,7 +2727,7 @@ class Handler(BaseHTTPRequestHandler):
                                      filename='볼트동기화-미리보기.md')
                 if path in ("/forge-f.png", "/favicon.png"):
                     return self.send(200, (STATIC / path[1:]).read_bytes(), "image/png")
-                if path in ("/", "/cleanup", "/theme.js", "/md-batch", "/workspace.js", "/selection_policy.js", "/workspace.css", "/smart.js", "/document_markdown.js", "/document_markdown.css", "/ui_product.css", "/ui_product.js", "/workspace_tools.js", "/workspace_tools.css", "/note_operations.js", "/note_operations.css", "/mask_documents.js", "/flow_steps.js", "/flow_steps.css", "/convert_steps.js", "/step_common.js", "/ux_flow.js", "/ux_flow.css", "/recent_folders.js", "/ux_shell.js", "/ux_shell.css", "/vault_sync.js", "/vault_sync.css", "/list_expand.js", "/scroll_jump.js", "/scroll_jump.css"):
+                if path in ("/", "/cleanup", "/theme.js", "/md-batch", "/workspace.js", "/selection_policy.js", "/workspace.css", "/smart.js", "/document_markdown.js", "/document_markdown.css", "/ui_product.css", "/ui_product.js", "/workspace_tools.js", "/workspace_tools.css", "/note_operations.js", "/note_operations.css", "/mask_documents.js", "/flow_steps.js", "/flow_steps.css", "/convert_steps.js", "/step_common.js", "/ux_flow.js", "/ux_flow.css", "/recent_folders.js", "/ux_shell.js", "/ux_shell.css", "/vault_sync.js", "/vault_sync.css", "/list_expand.js", "/scroll_jump.js", "/scroll_jump.css", "/engine_updates.js", "/engine_updates.css"):
                     file = STATIC / ({'/': 'workspace.html', '/cleanup': 'workspace.html', '/md-batch': 'workspace.html'}.get(path, path[1:]))
                     mime = ('text/html' if path in ('/', '/cleanup', '/md-batch') else 'text/javascript' if path.endswith('.js') else 'text/css') + '; charset=utf-8'
                     return self.send(200, file.read_bytes(), mime)

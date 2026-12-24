@@ -123,7 +123,7 @@ class LibraryStopTests(unittest.TestCase):
         import threading
         queue=self.manager.create_queue(self.library_id,self.scan['generation'],self.area/'state'/'queues',uuid.uuid4().hex)
         inactive=SimpleNamespace(is_active=lambda:False)
-        app=SimpleNamespace(lock=threading.RLock(),closing=False,libraries=self.manager,workers={},quality_jobs=inactive,engine_tools=inactive,installations=inactive,queue=lambda _:queue,locked_elsewhere=lambda _:False)
+        app=SimpleNamespace(lock=threading.RLock(),closing=False,libraries=self.manager,workers={},quality_jobs=inactive,engine_tools=inactive,installations=inactive,engine_updates=SimpleNamespace(guard=lambda:None),queue=lambda _:queue,locked_elsewhere=lambda _:False)
         real_write=lib.core.write_new
         def fail_command(path,*args,**kwargs):
             if Path(path).name=='command.json':raise OSError('SYNTHETIC_COMMAND_RECORD_FAILURE')

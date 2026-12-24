@@ -236,7 +236,7 @@ def _code(exc):
 
 
 def state(root):
-    """For the screen: per engine the bundled version, the one in use, the newest one that can be installed, and any problem."""
+    """For the screen: per engine the bundled version, the one in use (and which installation of it), the newest one that can be installed, and any problem."""
     loaded = load(root)
     rows = []
     for engine in approvals.ENGINES:
@@ -245,7 +245,8 @@ def state(root):
                  if usable(engine, approvals.entry(engine, v, loaded['list'])) is None]
         current = loaded['engines'].get(engine)
         rows.append({'id': engine, 'bundled_version': bundled, 'version': current['version'] if current else bundled,
-                     'updated': bool(current), 'available_version': newer[-1] if newer else None,
+                     'updated': bool(current), 'attempt': Path(current['path']).name if current else None,
+                     'available_version': newer[-1] if newer else None,
                      'problem': loaded['problems'].get(engine)})
     return {'schema': SCHEMA, 'list_fetched': loaded['list'] is not None, 'engines': rows}
 

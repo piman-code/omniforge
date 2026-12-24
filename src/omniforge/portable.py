@@ -333,6 +333,21 @@ def engine_receipt(engine, version, attempt, install_root, artifacts, source_url
     return receipt
 
 
+# Set while an engine_scope is open: where the update button keeps its engines, and the bundle it runs them with.
+# The update screen's API (engine_update_jobs) reads it; None outside the installed app.
+ACTIVE_UPDATES = None
+
+
+def update_runtimes(resources, manifest):
+    """(path, pinned sha256) of the bundled Python, Java and Node, as engine_receipt and engine_updates.install take them."""
+    pins = {r['path']:r.get('sha256') for r in manifest['files']}
+    runtimes = {}
+    for name in ('python','java','node'):
+        path = resource_file(resources, manifest[name], symlink=name == 'python')
+        runtimes[name] = (path, pins[path.resolve().relative_to(resources).as_posix()])
+    return runtimes
+
+
 @contextmanager
 def engine_scope(project, root, *, _local_worker=False, native_manifest_sha256=None):
     """Bind the bundle's pinned engines for the duration of this scope.
@@ -358,16 +373,13 @@ def engine_scope(project, root, *, _local_worker=False, native_manifest_sha256=N
     from . import engine_approvals, engine_updates
     updates_root = updates_folder(root)
     updates = engine_updates.load(updates_root)
-    runtimes = {}
-    if updates['engines']:
-        pins = {r['path']:r.get('sha256') for r in manifest['files']}
-        for name in ('python','java','node'):
-            path = resource_file(resources, manifest[name], symlink=name == 'python')
-            runtimes[name] = (path, pins[path.resolve().relative_to(resources).as_posix()])
+    runtimes = update_runtimes(resources, manifest) if updates['engines'] else {}
     for engine, record in updates['engines'].items():
         chosen[engine] = engine_receipt(engine, record['version'], Path(record['path']), updates_root, record['artifacts'],
             record['source_url'], record['package_hash'], py=runtimes['python'], node=runtimes['node'], java=runtimes['java'])
     previous_list = engine_approvals.use_fetched(updates['list'])
+    global ACTIVE_UPDATES
+    previous_updates, ACTIVE_UPDATES = ACTIVE_UPDATES, {'root': updates_root, 'resources': resources, 'manifest': manifest}
     # Spawned library children import convert before entering this scope.
     # Refresh its cached PDF paths explicitly, and restore them on exit.
     from . import convert as core, source_image
@@ -389,6 +401,7 @@ def engine_scope(project, root, *, _local_worker=False, native_manifest_sha256=N
         core.load_installed_runtime()
         yield
     finally:
+        ACTIVE_UPDATES = previous_updates
         engine_approvals.use_fetched(previous_list)
         tools.PORTABLE_RECEIPTS, tools.JAVA, tools.PORTABLE_OCR, tools.PORTABLE_CODEX,tools.PORTABLE_RENDERER = previous
         source_image.LO_APP,source_image.LO_BIN=old_renderer

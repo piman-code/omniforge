@@ -1,0 +1,18 @@
+/* 엔진 업데이트 창 (engine_updates.js). 좁은 창에서는 카드가 세로로 쌓이고, 글자는 단어 단위로 줄바꿈한다. */
+#of-draft .of-eu{display:flex;flex-direction:column;gap:var(--of-gap);min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+#of-draft .of-eu-note{margin:0;color:var(--of-sub);font-size:var(--of-fs-sm)}
+#of-draft .of-eu-restart{display:flex;flex-direction:column;align-items:flex-start;gap:var(--of-gap-xs);padding:10px 12px;border:1px solid var(--of-warn);border-radius:var(--of-r);background:var(--of-input)}
+#of-draft .of-eu-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--of-gap-sm)}
+#of-draft .of-eu-card{display:flex;flex-direction:column;gap:var(--of-gap-xs);min-width:0;padding:10px 12px;border:1px solid var(--of-line);border-radius:var(--of-r);background:var(--of-panel)}
+#of-draft .of-eu-card>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--of-gap-xs)}
+#of-draft .of-eu-card>header strong{min-width:0}
+#of-draft .of-eu-card small{margin:0;color:var(--of-sub)}
+#of-draft .of-eu-version{margin:0;font-size:var(--of-fs-md)}
+#of-draft .of-eu-card small.of-eu-problem{color:var(--of-warn)}
+#of-draft .of-eu-actions{display:flex;flex-direction:column;gap:var(--of-gap-xs);margin-top:auto;padding-top:var(--of-gap-xs)}
+#of-draft .of-eu-actions button{width:100%;white-space:normal}
+#of-draft .of-eu-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--of-gap-sm)}
+#of-draft .of-eu-status{flex:1 1 200px;min-width:0;font-size:var(--of-fs-sm);color:var(--of-sub)}
+#of-draft .of-eu-status[data-tone=warn]{color:var(--of-warn)}
+#of-draft .of-eu-status[data-tone=good]{color:var(--of-good)}
+#of-draft .of-eu-status[data-tone=info]{color:var(--of-blue)}

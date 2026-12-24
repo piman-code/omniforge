@@ -130,7 +130,7 @@ class InstallTests(Case):
     def test_nothing_installed_means_the_bundled_engines(self):
         self.assertEqual(updates.load(self.root), {'list': None, 'engines': {}, 'problems': {}})
         self.assertEqual(self.row(), {'id': 'anydoc', 'bundled_version': approvals.BUNDLED_VERSIONS['anydoc'],
-            'version': approvals.BUNDLED_VERSIONS['anydoc'], 'updated': False, 'available_version': None, 'problem': None})
+            'version': approvals.BUNDLED_VERSIONS['anydoc'], 'updated': False, 'attempt': None, 'available_version': None, 'problem': None})
 
     def test_fetching_the_list_shows_the_newer_version_without_installing_it(self):
         updates.fetch_list(self.root, fetch=self.registry)
