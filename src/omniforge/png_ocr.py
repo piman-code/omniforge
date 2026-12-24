@@ -192,7 +192,7 @@ def convert_png(source, destination, *, timeout=120, cancelled=None, lock_fd=Non
         try:
             with (work / 'stdout.txt').open('xb') as out, (work / 'stderr.txt').open('xb') as err:
                 code = run_process(command, cwd=work, env=_environment(work), stdout=out, stderr=err,
-                                   timeout=max(.01, deadline-time.monotonic()), cancelled=checkpoint, lock_fd=lock_fd)
+                                   timeout=max(.01, deadline-time.monotonic()), cancelled=checkpoint, lock_fd=lock_fd, deny_network=True)
             ocr['exit_code'] = code
             result = work / 'recognized.txt'
             if checkpoint():
@@ -342,7 +342,7 @@ def _precise(canvas, work, destination, probe, baseline, ocr, deadline, dimensio
         candidates['precise']['status']='running'
         with (work/'precise-stdout.txt').open('xb') as out,(work/'precise-stderr.txt').open('xb') as err:
             code=run_process(command,cwd=work,env=_environment(work),stdout=out,stderr=err,
-                             timeout=deadline-stage,cancelled=check,lock_fd=lock_fd)
+                             timeout=deadline-stage,cancelled=check,lock_fd=lock_fd,deny_network=True)
         candidates['precise']['exit_code']=code
         if check():
             if not limited:raise Cancelled('CONVERSION_CANCELLED')

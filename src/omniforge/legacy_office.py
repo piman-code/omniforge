@@ -648,7 +648,8 @@ def convert_xls(source, output, *, runtime=None, node=None):
         runtime = Path(receipt['path']) / 'runtime'
     module = Path(runtime) / 'node_modules/kordoc/dist/index.js'
     command = [str(node), str(Path(__file__).with_name('legacy_kordoc_worker.mjs')), str(module), str(source), str(output)]
-    result = subprocess.run(command, capture_output=True, timeout=180, check=False)
+    from .process import network_denied
+    result = subprocess.run(network_denied(command), capture_output=True, timeout=180, check=False)
     if result.returncode:
         _fail('KORDOC_XLS_PARSE_FAILED')
     engine = json.loads((output / 'source.kordoc.json').read_text())

@@ -713,7 +713,7 @@ def convert(source, root, timeout=120, *, cancelled=None, on_started=None,
                 from contextlib import nullcontext
                 from .process import offline_orchestration
                 with offline_orchestration() if detection['detected_format'] in {'rtf','odt','ods','odp','epub','csv'} else nullcontext():
-                    exit_code = run_process(command, cwd=run, env=env, stdout=out, stderr=err, timeout=timeout, cancelled=cancelled, lock_fd=lock_fd)
+                    exit_code = run_process(command, cwd=run, env=env, stdout=out, stderr=err, timeout=timeout, cancelled=cancelled, lock_fd=lock_fd, deny_network=True)
             except (Cancelled, subprocess.TimeoutExpired) as exc:
                 core.write_new(run / 'logs/process.json', {'exit_code': None, 'status': 'cancelled' if isinstance(exc, Cancelled) else 'timeout'})
                 raise

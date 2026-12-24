@@ -97,6 +97,17 @@ def _network_leaf(command):
     os.execvpe(command[0],command,os.environ)
 
 
+def network_denied(command):
+    """The same command, started through the network leaf: the OS denies every network call before the engine
+    runs, and if the denial cannot be set the engine is never started (PROCESS_NETWORK_LEAF_SANDBOX_UNAVAILABLE).
+    Unlike offline_orchestration() this changes nothing in the calling process, so it works from any thread."""
+    if not command or not all(isinstance(part,str) for part in command):
+        raise ValueError('PROCESS_COMMAND_REQUIRED')
+    if len(command)>6 and command[5:7]==['--network-leaf','--'] and Path(command[4])==Path(__file__).resolve():
+        return list(command)
+    return [sys.executable,'-I','-S','-B',str(Path(__file__).resolve()),'--network-leaf','--',*command]
+
+
 def _close(fd: int | None) -> None:
     if fd is not None:
         os.close(fd)
@@ -121,7 +132,7 @@ def _wait_guardian(guardian: subprocess.Popen) -> None:
 def run_process(command: list[str], *, cwd: Path, env: dict,
                 stdout, stderr, timeout: float,
                 cancelled: Callable[[], bool] | None = None,
-                lock_fd: int | None = None, inherit_lock: bool = False) -> int:
+                lock_fd: int | None = None, inherit_lock: bool = False, deny_network: bool = False) -> int:
     """Return the real child's exit code after its process group is stopped.
 
     Output goes directly to the caller's files. ``lock_fd`` stays held by the
@@ -132,8 +143,9 @@ def run_process(command: list[str], *, cwd: Path, env: dict,
     """
     if not command or not all(isinstance(part, str) for part in command):
         raise ValueError("PROCESS_COMMAND_REQUIRED")
-    if _OFFLINE_ORCHESTRATION and not _monitored_helper(command):
-        command=[sys.executable,'-I','-S','-B',str(Path(__file__).resolve()),'--network-leaf','--',*command]
+    # deny_network: a conversion engine (2026-12-24: every engine run, not only the ones inside offline_orchestration).
+    if deny_network or (_OFFLINE_ORCHESTRATION and not _monitored_helper(command)):
+        command=network_denied(command)
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("PROCESS_TIMEOUT_MUST_BE_POSITIVE")
     if not all(hasattr(os, name) for name in ("waitid", "WNOWAIT", "WEXITED", "P_PID")):

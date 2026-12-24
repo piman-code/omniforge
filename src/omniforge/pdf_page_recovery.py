@@ -301,7 +301,7 @@ def recover(source,run,command,env,timeout,source_sha256,pages,*,cancelled=None,
                 'helper_sha256':index['helper_sha256'],'source_index_sha256':index_sha})
             with (folder/'stdout.txt').open('xb') as stdout,(folder/'stderr.txt').open('xb') as stderr:
                 code=run_process(cmd,cwd=folder,env=env,stdout=stdout,stderr=stderr,
-                    timeout=max(.001,timeout-(time.monotonic()-begun)),cancelled=cancelled,lock_fd=lock_fd)
+                    timeout=max(.001,timeout-(time.monotonic()-begun)),cancelled=cancelled,lock_fd=lock_fd,deny_network=True)
             checkpoint()
             if code!=0:
                 reason='PDF_JVM_MEMORY_LIMIT' if jvm_memory_exhausted(folder/'stderr.txt') else 'PAGE_RECOVERY_FAILED'
