@@ -42,7 +42,8 @@ def _profile(markdown_with_html):
     from . import convert as core, tools
     from .engine_tool_jobs import _hash_json
     receipt = tools.selected_odl()
-    if not receipt or receipt.get('version') != '2.5.20': raise ValueError('PDF_FULL_ENGINE_UNAVAILABLE')
+    from . import engine_approvals
+    if not receipt or not engine_approvals.approved('opendataloader-pdf', receipt.get('version')): raise ValueError('PDF_FULL_ENGINE_UNAVAILABLE')
     return {'schema': SCHEMA, 'runtime_receipt_sha256': _hash_json(receipt),
         'options': {'markdown_with_html': markdown_with_html, 'split_pdf': True, 'pdf_chunk_pages': 40},
         'implementation_sha256': {name: core.digest(Path(__file__).parent / name) for name in MODULES}}

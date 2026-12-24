@@ -1,0 +1,31 @@
+{
+  "schema": "omniforge.engine-approvals.v1",
+  "bundled": {
+    "kordoc": "4.24.54",
+    "opendataloader-pdf": "2.5.20",
+    "anydoc": "0.2.4"
+  },
+  "engines": {
+    "kordoc": [
+      {
+        "version": "4.24.54",
+        "source_url": "https://registry.npmjs.org/kordoc/4.24.54",
+        "package_hash": "sha512-ziFNovB86X6BV7Y0qb8D+8085KjhS0wK5Ek+MdLhW5ZaNL/LihWo0WVuaDL9iz+a9quzFKs627SAiTPg4hR9pQ=="
+      }
+    ],
+    "opendataloader-pdf": [
+      {
+        "version": "2.5.20",
+        "source_url": "https://pypi.org/pypi/opendataloader-pdf/2.5.20/json",
+        "package_hash": "1284037567c5ca5dae23a785c2ca93c2ddcd6ac7e8d3b5b92e175aa7bab2f6a6"
+      }
+    ],
+    "anydoc": [
+      {
+        "version": "0.2.4",
+        "source_url": "https://pypi.org/pypi/firecrawl-anydoc/0.2.4/json",
+        "package_hash": "b2a01eecaa0b99f99ff6749a098f8c7a5250d41db9c53673eb93536ad575bfed"
+      }
+    ]
+  }
+}

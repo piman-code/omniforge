@@ -1,14 +1,15 @@
-"""Every pinned engine version literal in the product source agrees with tools.TARGETS.
+"""Engine versions are named in one place: the approval list (engine_approvals).
 
-A single lagging pin (for example odl_batch.py still naming an older
-OpenDataLoader release) makes the engine look unverified at run time even
-though the registry holds the current receipt. This keeps the pins in step.
+A version literal left behind in a module makes an approved engine look
+unverified at run time, so the modules that used to carry one are checked to
+carry none, and every table that names the shipped versions is checked
+against the list.
 """
 from pathlib import Path
 import re
 import unittest
 
-from omniforge import engine_capabilities, engine_tool_jobs, tools
+from omniforge import engine_approvals, engine_capabilities, engine_tool_jobs, tools
 
 SOURCE = Path(__file__).resolve().parents[1] / 'src/omniforge'
 ODL = tools.TARGETS['opendataloader-pdf']['version']
@@ -17,18 +18,19 @@ ANYDOC = tools.TARGETS['anydoc']['version']
 
 
 class EngineVersionPinTests(unittest.TestCase):
-    def test_capability_and_tool_job_tables_match_targets(self):
+    def test_capability_and_tool_job_tables_match_the_shipped_versions(self):
         expected = {name: row['version'] for name, row in tools.TARGETS.items()}
+        self.assertEqual(expected, engine_approvals.BUNDLED_VERSIONS)
         self.assertEqual(engine_capabilities.KNOWN_VERSIONS, expected)
         self.assertEqual(engine_tool_jobs.VERIFIED_VERSIONS, expected)
 
-    def test_opendataloader_literals_match_target(self):
-        pattern = re.compile(r"""['"](2\.\d+\.\d+)['"]""")
-        for name in ('convert.py', 'engine_tool_jobs.py', 'odl_batch.py', 'odl_batch_worker.py', 'pdf_full_candidate.py'):
+    def test_no_engine_version_literal_outside_the_approval_list(self):
+        pattern = re.compile(r"""['"](\d+\.\d+\.\d+)['"]""")
+        shipped = set(engine_approvals.BUNDLED_VERSIONS.values())
+        for name in ('convert.py', 'engine_capabilities.py', 'engine_tool_jobs.py', 'odl_batch.py', 'odl_batch_worker.py',
+                     'pdf_full_candidate.py', 'tools.py', 'portable.py'):
             text = (SOURCE / name).read_text()
-            versions = set(pattern.findall(text))
-            self.assertTrue(versions, name)
-            self.assertEqual(versions, {ODL}, name)
+            self.assertFalse(shipped & set(pattern.findall(text)), name)
 
     def test_guide_names_the_bundled_engine_versions(self):
         for name in ('guide_data/직접 변환하기.md', 'guide_data/guide.json'):

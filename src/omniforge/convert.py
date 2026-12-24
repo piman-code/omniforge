@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 
+from . import engine_approvals
 from .quality import assess
 from .layout import improve_layout
 from .tables import improve_tables
@@ -20,7 +21,7 @@ from .list_markers import preserve_list_symbols
 PROJECT = Path(__file__).resolve().parent.parent
 # Default input folder for the developer CLI/UI. The app and batch runs pass --synthetic-input-root instead.
 DATA_ROOT = Path(os.environ.get("OMNIFORGE_DATA_ROOT") or Path.home() / "OmniForge-inputs")
-ENGINE_VERSION = "2.5.20"
+ENGINE_VERSION = engine_approvals.BUNDLED_VERSIONS["opendataloader-pdf"]
 RUNTIME = PROJECT / ".local-runs/tools" / f"opendataloader-pdf-{ENGINE_VERSION}"
 JAVA = Path("/Library/Java/JavaVirtualMachines/temurin-26.jdk/Contents/Home/bin/java")
 JAR = RUNTIME / "jar/opendataloader-pdf-cli.jar"

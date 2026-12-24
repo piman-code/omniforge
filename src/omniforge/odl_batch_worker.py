@@ -93,7 +93,9 @@ def all_image_assets(markdown, document, payload, *, html_output=None):
 def main(request_file):
     request = json.loads(Path(request_file).read_text())
     jobs, root = request['jobs'], Path(request['output_root'])
-    if request.get('schema') != 'omniforge.odl-batch-request.v1' or not 1 <= len(jobs) <= 8:
+    # The version of the engine that ran is the one the request's receipt named, written into every record.
+    version = request.get('version')
+    if request.get('schema') != 'omniforge.odl-batch-request.v1' or not 1 <= len(jobs) <= 8 or not isinstance(version, str):
         raise ValueError('REQUEST_INVALID')
     if digest(request['java']) != request['java_sha256'] or digest(request['jar']) != request['jar_sha256']:
         raise ValueError('ENGINE_CHANGED')
@@ -132,7 +134,7 @@ def main(request_file):
         payload = Path(row['output']); base = Path(row['source']).stem
         md, structured, html_file = (root / 'raw' / (base + suffix) for suffix in ('.md', '.json', '.html'))
         record = {'id': row['id'], 'source_sha256': row['source_sha256'], 'engine': 'opendataloader-pdf',
-            'version': '2.5.20', 'worker_pid': process.pid if process else None, 'status': 'held',
+            'version': version, 'worker_pid': process.pid if process else None, 'status': 'held',
             'quality_status': 'needs_review', 'meaning_verified': False, 'raw_candidate': True,
             'postprocessing': 'single_document_layout_table_source_image_pipeline_not_run',
             'hosted_ocr': False, 'hybrid': False, 'model_download': False,
@@ -169,7 +171,7 @@ def main(request_file):
         write_json_new(payload / 'extension-outcome.json', record)
         records.append(record)
     write_json_new(root / 'group-outcome.json', {'schema': 'omniforge.engine-group.v1',
-        'engine': 'opendataloader-pdf', 'version': '2.5.20', 'jobs': records,
+        'engine': 'opendataloader-pdf', 'version': version, 'jobs': records,
         'process_count': 1 if process else 0, 'worker_pid': process.pid if process else None,
         'count_scope': 'engine_jvm_excludes_guardian_and_python_orchestrator',
         'worker_reused': len(sent) > 1, 'native_batch': True, 'engine_exit_code': exit_code,

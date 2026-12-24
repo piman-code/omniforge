@@ -14,7 +14,7 @@ import shutil
 import sys
 import time
 
-from . import convert as core, tools, library_limits, native_inspection
+from . import convert as core, engine_approvals, tools, library_limits, native_inspection
 from .bounded_output import write_json_new
 from .process import run_process, offline_orchestration, Cancelled
 
@@ -60,7 +60,7 @@ def convert_group(jobs, destination, *, source_root, timeout=240, cancelled=None
         raise ValueError('ODL_BATCH_SOURCE_RESOURCE_LIMIT')
     receipt = tools.selected_odl()
     if receipt is None: raise ValueError('ENGINE_UNAVAILABLE')
-    if receipt.get('version') != '2.5.20': raise ValueError('ODL_BATCH_API_NOT_VERIFIED')
+    if not engine_approvals.approved('opendataloader-pdf', receipt.get('version')): raise ValueError('ODL_BATCH_API_NOT_VERIFIED')
     work = Path(destination); core.safe_path(work, core.PROJECT); work.mkdir(mode=0o700)
     (work / 'tmp').mkdir(mode=0o700); (work / 'input').mkdir(mode=0o700)
     (work / 'raw').mkdir(mode=0o700)
@@ -101,7 +101,7 @@ def convert_group(jobs, destination, *, source_root, timeout=240, cancelled=None
                     'PDF_SOURCE_ADMISSION_PAGE_LIMIT' if str(exc) == 'PDF_SOURCE_ADMISSION_PAGE_LIMIT' else 'PDF_SOURCE_ADMISSION_FAILED')
             requests.append(row)
         request = work / 'batch-request.local.json'
-        write_json_new(request, {'schema': 'omniforge.odl-batch-request.v1', 'jobs': requests,
+        write_json_new(request, {'schema': 'omniforge.odl-batch-request.v1', 'jobs': requests, 'version': receipt['version'],
             'java': receipt['java_path'], 'jar': receipt['jar_path'], 'java_sha256': receipt['java_sha256'],
             'jar_sha256': receipt['jar_sha256'], 'jvm_options': list(core.JVM_OPTIONS),
             'timeout': remaining(), 'output_root': str(work), 'max_output_bytes': MAX_OUTPUT_BYTES})
@@ -116,6 +116,7 @@ def convert_group(jobs, destination, *, source_root, timeout=240, cancelled=None
         tools.validate_receipt(receipt)
         if code or not (work / 'group-outcome.json').is_file(): raise ValueError('ENGINE_EXTENSION_GROUP_INTERRUPTED')
         outcome = json.loads((work / 'group-outcome.json').read_text())
+        if outcome.get('version') != receipt['version']: raise ValueError('ODL_BATCH_OUTCOME_CHANGED')
         output_bytes = _bytes(work / 'raw')
         for row, original in zip(requests, originals):
             if core.digest(original) != row['source_sha256'] or core.digest(Path(row['source'])) != row['source_sha256']:
@@ -123,7 +124,7 @@ def convert_group(jobs, destination, *, source_root, timeout=240, cancelled=None
             output_bytes += _bytes(row['output'])
             if output_bytes > MAX_OUTPUT_BYTES: raise ValueError('ODL_BATCH_OUTPUT_RESOURCE_LIMIT')
             record = json.loads((Path(row['output']) / 'extension-outcome.json').read_text())
-            if record.get('id') != row['id'] or record.get('source_sha256') != row['source_sha256']:
+            if record.get('id') != row['id'] or record.get('source_sha256') != row['source_sha256'] or record.get('version') != receipt['version']:
                 raise ValueError('ODL_BATCH_OUTCOME_CHANGED')
             if record.get('status') == 'candidate_created' and not row['admission_verified']:
                 raise ValueError('ODL_BATCH_ADMISSION_BYPASSED')

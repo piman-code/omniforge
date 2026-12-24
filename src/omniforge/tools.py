@@ -23,19 +23,20 @@ import urllib.request
 import uuid
 import zipfile
 
+from . import engine_approvals
+
 PROJECT = Path(__file__).resolve().parent.parent
 REGISTRY = PROJECT / ".local-runs/engines"
 RECOMMENDED_ROOT = Path.home() / ".local/share/omniforge/tools"
 JAVA = Path("/Library/Java/JavaVirtualMachines/temurin-26.jdk/Contents/Home/bin/java")
 CERTIFICATE = Path("/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/certifi/cacert.pem")
+# "version" is the one shipped inside the app; which other versions may run, and every package hash,
+# comes from the approval list (engine_approvals).
 TARGETS = {
-    "kordoc": {"name": "Kordoc", "version": "4.24.54", "package": "kordoc"},
-    "opendataloader-pdf": {"name": "OpenDataLoader PDF", "version": "2.5.20", "package": "opendataloader-pdf"},
-    "anydoc": {"name": "AnyDoc", "version": "0.2.4", "package": "firecrawl-anydoc"},
-}
-WHEEL_HASHES = {
-    "opendataloader-pdf": "1284037567c5ca5dae23a785c2ca93c2ddcd6ac7e8d3b5b92e175aa7bab2f6a6",
-    "anydoc": "b2a01eecaa0b99f99ff6749a098f8c7a5250d41db9c53673eb93536ad575bfed",
+    "kordoc": {"name": "Kordoc", "version": engine_approvals.BUNDLED_VERSIONS["kordoc"], "package": "kordoc"},
+    "opendataloader-pdf": {"name": "OpenDataLoader PDF", "version": engine_approvals.BUNDLED_VERSIONS["opendataloader-pdf"],
+                           "package": "opendataloader-pdf"},
+    "anydoc": {"name": "AnyDoc", "version": engine_approvals.BUNDLED_VERSIONS["anydoc"], "package": "firecrawl-anydoc"},
 }
 PORTABLE_RECEIPTS = None
 PORTABLE_OCR = None
@@ -128,7 +129,7 @@ def validate_receipt(receipt):
             raise ValueError('PORTABLE_ENGINE_EXECUTABLE_CHANGED')
         return receipt
     engine = receipt.get("id")
-    if engine not in TARGETS or receipt.get("version") != TARGETS[engine]["version"]:
+    if engine not in TARGETS or not engine_approvals.approved(engine, receipt.get("version")):
         raise ValueError("RECEIPT_VERSION_NOT_SUPPORTED")
     if receipt.get("verification") != "startup_verified":
         raise ValueError("RECEIPT_NOT_VERIFIED")
@@ -335,12 +336,13 @@ def _install_python(engine, attempt):
     if len(candidates) != 1:
         raise ValueError("EXACT_COMPATIBLE_WHEEL_REQUIRED")
     package = candidates[0]
-    if package["digests"]["sha256"] != WHEEL_HASHES[engine]:
+    approved_hash = engine_approvals.entry(engine, target["version"])["package_hash"]
+    if package["digests"]["sha256"] != approved_hash:
         raise ValueError("OFFICIAL_PACKAGE_HASH_CHANGED")
     data = _fetch(package["url"], {"files.pythonhosted.org"})
     archive = attempt / "package.whl"
     write_new(archive, data)
-    if digest(archive) != WHEEL_HASHES[engine]:
+    if digest(archive) != approved_hash:
         raise ValueError("PACKAGE_HASH_MISMATCH")
     runtime = attempt / "runtime"
     extract_wheel(archive, runtime)
@@ -364,7 +366,7 @@ def _install_python(engine, attempt):
     command = _python_command(runtime, code)
     _run(command, attempt, "verify", 60)
     _run(launch + ["--help"], attempt, "launcher-verify", 60)
-    result = {"source_url": url, "package_hash": WHEEL_HASHES[engine], "command": command,
+    result = {"source_url": url, "package_hash": approved_hash, "command": command,
               "launch_command": launch,
               "executables": [{"path": sys.executable, "sha256": digest(Path(sys.executable))}]}
     if engine == "opendataloader-pdf":

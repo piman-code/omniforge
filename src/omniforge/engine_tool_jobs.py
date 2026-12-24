@@ -15,10 +15,13 @@ import sys
 import threading
 import time
 
+from . import engine_approvals
+
 OPERATIONS = {'hancom-new', 'hancom-copy', 'engine-group', 'alternate-pptx', 'pdf-ocr', 'pdf-preview'}
 MAX_ARTIFACT_BYTES = 64 * 1024**2
 MAX_ARTIFACT_FILES = 12000
-VERIFIED_VERSIONS = {'anydoc': '0.2.4', 'kordoc': '4.24.54', 'opendataloader-pdf': '2.5.20'}
+# The engines these jobs drive, with the version the app ships. Any approved version of them may run.
+VERIFIED_VERSIONS = dict(engine_approvals.BUNDLED_VERSIONS)
 
 
 def _read(path, limit=12 * 1024**2):
@@ -62,7 +65,7 @@ def _profile(engine):
                     ('engine_tool_jobs.py', 'pdf_ocr.py', 'pdf_ocr_worker.py', 'png_ocr.py')}}
     receipt = tools.selected_odl() if engine == 'opendataloader-pdf' else tools.active(engine)
     if not receipt: raise ValueError('ENGINE_UNAVAILABLE')
-    if engine not in VERIFIED_VERSIONS or receipt.get('version') != VERIFIED_VERSIONS[engine]:
+    if engine not in VERIFIED_VERSIONS or not engine_approvals.approved(engine, receipt.get('version')):
         raise ValueError('ENGINE_TOOL_API_NOT_VERIFIED')
     names = ('engine_tool_jobs.py', 'odl_batch.py', 'odl_batch_worker.py') if engine == 'opendataloader-pdf' else (
         'engine_tool_jobs.py', 'engine_extensions.py', 'own_engine_worker.py', 'kordoc_worker.mjs')
@@ -447,8 +450,10 @@ def _publish(request, invocation, item_id, payload, metadata):
 
 
 def _run(request, invocation, timeout, cancelled, lock_fd):
-    from . import convert as core, engine_extensions as extensions
+    from . import convert as core, engine_extensions as extensions, tools
     request_path = Path(request['request_root'])
+    # A record counts only when it names the engine version this run uses.
+    odl_version = (tools.selected_odl() or {}).get('version') if request['engine'] == 'opendataloader-pdf' else None
     jobs = Jobs(request_path.parent, None)
     prior, invalid = jobs._candidates(request_path, request)
     if invalid: raise ValueError('ENGINE_TOOL_PRIOR_CANDIDATE_CHANGED')
@@ -487,7 +492,7 @@ def _run(request, invocation, timeout, cancelled, lock_fd):
                 raise ValueError('ENGINE_TOOL_GROUP_EVIDENCE_INVALID')
             if request['engine'] == 'opendataloader-pdf':
                 admission = _read(child / 'source-admission.json', 1024**2)
-                if (value.get('engine') != 'opendataloader-pdf' or value.get('version') != '2.5.20' or
+                if (value.get('engine') != 'opendataloader-pdf' or value.get('version') != odl_version or
                         value.get('raw_candidate') is not True or value.get('meaning_verified') is not False or
                         type(admission.get('pages')) is not int or not 0 < admission['pages'] <= 128 or
                         admission.get('route') != 'existing_opendataloader'):

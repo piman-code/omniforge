@@ -283,31 +283,54 @@ def bindings(resources, manifest):
         if row['version'] != tools.TARGETS[engine]['version']:
             raise ValueError('PORTABLE_ENGINE_VERSION_CHANGED')
         attempt = resource_file(resources, row['path'])
-        runtime = attempt/'runtime'
         artifacts = [{'path': p.relative_to(attempt).as_posix(), 'sha256': expected(p)}
-                     for p in sorted(runtime.rglob('*')) if p.is_file() and not p.is_symlink()]
-        receipt = {'schema':'omniforge.portable-engine.v1','id':engine,'version':row['version'],
-                   'path':str(attempt),'install_root':str(resources/'runtime/engines'),
-                   'verification':'startup_verified','artifacts':artifacts,
-                   'source_url':row['source_url'],'package_hash':row['package_hash'],
-                   'executables':[{'path':str(py),'sha256':expected(py)}]}
-        if engine == 'kordoc':
-            receipt['launch_command'] = [str(node),str(runtime/'node_modules/kordoc/dist/cli.js')]
-            receipt['command'] = receipt['launch_command']+['--version']
-            receipt['executables'] = [{'path':str(node),'sha256':expected(node)}]
-        else:
-            code = 'import sys;sys.path.insert(0,'+repr(str(runtime))+');'
-            if engine == 'opendataloader-pdf':
-                code += 'import os;os.environ["PATH"]='+repr(str(java.parent)+':/usr/bin:/bin')+';'
-                code += 'from opendataloader_pdf.wrapper import main;raise SystemExit(main())'
-                jar = runtime/'opendataloader_pdf/jar/opendataloader-pdf-cli.jar'
-                receipt.update(jar_path=str(jar),jar_sha256=expected(jar),java_path=str(java),java_sha256=expected(java))
-            else:
-                code += 'import anydoc;print("AnyDoc "+'+repr(row['version'])+')'
-            receipt['launch_command'] = [str(py),'-I','-S','-B','-c',code]
-            receipt['command'] = receipt['launch_command'] + (['--help'] if engine == 'opendataloader-pdf' else [])
-        result[engine] = receipt
+                     for p in sorted((attempt/'runtime').rglob('*')) if p.is_file() and not p.is_symlink()]
+        result[engine] = engine_receipt(engine, row['version'], attempt, resources/'runtime/engines', artifacts,
+            row['source_url'], row['package_hash'], py=(py, expected(py)), node=(node, expected(node)), java=(java, expected(java)))
     return result
+
+
+def updates_folder(root):
+    """Where update-button engines live for the data root this scope was given.
+
+    A leaf worker passes the usual data root below its scratch HOME; the engines are in the real account's one,
+    so every process of one run uses the same engine. A preserved test state keeps its own folder.
+    """
+    relative = Path('Library/Application Support/OmniForge')
+    if Path(root) == Path.home()/relative:
+        return no_symlinks(Path(pwd.getpwuid(os.getuid()).pw_dir))/relative/'engine-updates'
+    return Path(root)/'engine-updates'
+
+
+def engine_receipt(engine, version, attempt, install_root, artifacts, source_url, package_hash, *, py, node, java):
+    """The receipt tools.active returns for one engine folder run by the app's own Python, Node and Java.
+
+    The engine folder is the bundled one or one the update button installed outside the app; py, node and java are
+    (path, expected sha256) of the bundled runtimes either way.
+    """
+    runtime = attempt/'runtime'
+    receipt = {'schema':'omniforge.portable-engine.v1','id':engine,'version':version,
+               'path':str(attempt),'install_root':str(install_root),
+               'verification':'startup_verified','artifacts':artifacts,
+               'source_url':source_url,'package_hash':package_hash,
+               'executables':[{'path':str(py[0]),'sha256':py[1]}]}
+    if engine == 'kordoc':
+        receipt['launch_command'] = [str(node[0]),str(runtime/'node_modules/kordoc/dist/cli.js')]
+        receipt['command'] = receipt['launch_command']+['--version']
+        receipt['executables'] = [{'path':str(node[0]),'sha256':node[1]}]
+    else:
+        code = 'import sys;sys.path.insert(0,'+repr(str(runtime))+');'
+        if engine == 'opendataloader-pdf':
+            code += 'import os;os.environ["PATH"]='+repr(str(java[0].parent)+':/usr/bin:/bin')+';'
+            code += 'from opendataloader_pdf.wrapper import main;raise SystemExit(main())'
+            jar = runtime/'opendataloader_pdf/jar/opendataloader-pdf-cli.jar'
+            jar_sha256 = {row['path']:row['sha256'] for row in artifacts}.get(jar.relative_to(attempt).as_posix())
+            receipt.update(jar_path=str(jar),jar_sha256=jar_sha256,java_path=str(java[0]),java_sha256=java[1])
+        else:
+            code += 'import anydoc;print("AnyDoc "+'+repr(version)+')'
+        receipt['launch_command'] = [str(py[0]),'-I','-S','-B','-c',code]
+        receipt['command'] = receipt['launch_command'] + (['--help'] if engine == 'opendataloader-pdf' else [])
+    return receipt
 
 
 @contextmanager
@@ -329,6 +352,22 @@ def engine_scope(project, root, *, _local_worker=False, native_manifest_sha256=N
     if _local_worker or not native_verified(resources, native_manifest_sha256):
         verify_files(resources, manifest)
     chosen = bindings(resources, manifest)
+    # Engines the user installed with the update button replace the bundled ones here, each only after
+    # engine_updates checked it against the approval list file by file. One that fails is left out, so the
+    # bundled engine runs; engine_updates.state tells the screen why.
+    from . import engine_approvals, engine_updates
+    updates_root = updates_folder(root)
+    updates = engine_updates.load(updates_root)
+    runtimes = {}
+    if updates['engines']:
+        pins = {r['path']:r.get('sha256') for r in manifest['files']}
+        for name in ('python','java','node'):
+            path = resource_file(resources, manifest[name], symlink=name == 'python')
+            runtimes[name] = (path, pins[path.resolve().relative_to(resources).as_posix()])
+    for engine, record in updates['engines'].items():
+        chosen[engine] = engine_receipt(engine, record['version'], Path(record['path']), updates_root, record['artifacts'],
+            record['source_url'], record['package_hash'], py=runtimes['python'], node=runtimes['node'], java=runtimes['java'])
+    previous_list = engine_approvals.use_fetched(updates['list'])
     # Spawned library children import convert before entering this scope.
     # Refresh its cached PDF paths explicitly, and restore them on exit.
     from . import convert as core, source_image
@@ -350,6 +389,7 @@ def engine_scope(project, root, *, _local_worker=False, native_manifest_sha256=N
         core.load_installed_runtime()
         yield
     finally:
+        engine_approvals.use_fetched(previous_list)
         tools.PORTABLE_RECEIPTS, tools.JAVA, tools.PORTABLE_OCR, tools.PORTABLE_CODEX,tools.PORTABLE_RENDERER = previous
         source_image.LO_APP,source_image.LO_BIN=old_renderer
         for name,value in zip(pdf_fields,old_pdf):setattr(core,name,value)

@@ -10,11 +10,12 @@ import json
 from pathlib import Path
 import time
 
-from . import tools
+from . import engine_approvals, tools
 
 SCHEMA = 'omniforge.engine-capabilities.v1'
 MAX_API_BYTES = 2 * 1024 * 1024
-KNOWN_VERSIONS = {'opendataloader-pdf': '2.5.20', 'kordoc': '4.24.54', 'anydoc': '0.2.4'}
+# The engines the app knows, with the version it ships. Any approved version counts as a known API.
+KNOWN_VERSIONS = {engine: engine_approvals.BUNDLED_VERSIONS[engine] for engine in ('opendataloader-pdf', 'kordoc', 'anydoc')}
 CURRENT_INPUTS = ('pdf', 'hwp', 'hwpx', 'ppt', 'pptx', 'xls', 'xlsx', 'png', 'doc', 'docx', 'txt', 'rtf', 'odt', 'ods', 'odp', 'epub', 'csv')
 ROUTES = {'pdf': 'opendataloader-pdf', 'hwp': 'kordoc', 'hwpx': 'kordoc', 'hwp3': 'kordoc',
           'xls': 'kordoc', 'doc': 'anydoc', 'docx': 'anydoc', 'ppt': 'legacy-ppt-records',
@@ -58,7 +59,7 @@ def _engine(engine):
                 'receipt_sha256': None, 'dependency_missing': [], 'engine_features': {},
                 'reason': 'ENGINE_NOT_INSTALLED'}
     version = receipt.get('version')
-    known = version == KNOWN_VERSIONS[engine]
+    known = engine_approvals.approved(engine, version)
     runtime = Path(receipt['path']) / 'runtime'
     missing, features = [], {}
     if engine == 'opendataloader-pdf':
