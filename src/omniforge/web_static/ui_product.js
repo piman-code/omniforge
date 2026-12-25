@@ -50,14 +50,14 @@
     wrap.className = 'of-more'; toggle.type = 'button'; toggle.id = 'of-more';
     toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-controls', 'of-more-menu');
     menu.id = 'of-more-menu'; menu.className = 'of-more-menu'; menu.hidden = true; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', '더보기');
-    const section = (title, ...items) => { const box = make('section'); box.append(make('strong', title), ...items.filter(Boolean)); menu.append(box); return box; };
-    section('작업 저장·불러오기', jobbar);
-    section('화면 설정', header.querySelector('.of-theme-modes'), $('of-layout-modes'));
-    const tools = section('기타', $('of-screen-reset'));
+    const section = (key, title, ...items) => { const box = make('section'); box.dataset.more = key; box.append(make('strong', title), ...items.filter(Boolean)); menu.append(box); return box; };
+    section('work', '지금 작업', jobbar);
+    section('screen', '화면 설정', header.querySelector('.of-theme-modes'), $('of-layout-modes'));
+    const tools = section('tools', '기타', $('of-screen-reset'));
     tools.id = 'of-more-tools';
     wrap.append(toggle, menu); header.append(wrap);
     const show = open => { menu.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); };
-    toggle.onclick = () => show(menu.hidden);
+    toggle.onclick = () => { const open = menu.hidden; show(open); if (open) window.OmniForgeMoreMenu?.focusFirst?.(); };
     // Buttons that open a dialog close the menu; theme, layout and save buttons keep it open to show their status.
     menu.addEventListener('click', event => { const button = event.target.closest?.('button'); if (button && (button.dataset.closesMenu === 'true' || ['of-job-load','of-job-storage','of-new-work','of-screen-reset','of-workspace-top','of-workspace-bottom'].includes(button.id))) show(false); });
     document.addEventListener('click', event => { if (!menu.hidden && !wrap.contains(event.target)) show(false); });
@@ -65,6 +65,154 @@
     window.OmniForgeMoreMenu = {menu, tools, show};
   }
   installMoreMenu(root.querySelector('.of-top'));
+  // ---- more-menu layout (pure) ----
+  // One table decides where each 더보기 item sits and how it is described. Other scripts only add their button;
+  // the arranger below moves it into its group. Item names stay whatever those scripts set.
+  const MORE_GROUPS = [{key:'work',title:'지금 작업'},{key:'history',title:'기록·되돌리기'},{key:'screen',title:'화면 설정'},{key:'notify',title:'작업 끝 알림'},{key:'convert',title:'문서 변환 도구'},{key:'help',title:'엔진·도움말'},{key:'tools',title:'기타'}];
+  const MORE_ITEMS = {
+    'of-job-save':{group:'work',order:1,icon:'save',desc:'지금 설정을 이 이름으로 저장해 둬요'},
+    'of-job-load':{group:'work',order:2,icon:'folder',desc:'저장해 둔 설정을 골라 불러와요. 변환은 자동으로 시작하지 않아요',opens:true},
+    'of-job-storage':{group:'work',order:3,icon:'pin',desc:'작업이 저장되는 곳과 결과 폴더 안내',opens:true},
+    'of-new-work':{group:'work',order:4,icon:'plus',desc:'이 탭의 입력·결과 화면만 비워요. 기록은 남아요',opens:true},
+    'of-history-open':{group:'history',order:1,icon:'clock',desc:'지난 작업을 날짜·탭·폴더로 찾아요',opens:true},
+    'of-more-recovery':{group:'history',order:2,icon:'undo',desc:'적용하기 전 백업 목록을 화면에 펼쳐요'},
+    'of-screen-reset':{group:'history',order:3,icon:'reset',desc:'이 탭의 화면만 처음 상태로. 먼저 한 번 더 물어봐요',opens:true,danger:true},
+    'of-workspace-top':{group:'screen',order:1,icon:'up'},
+    'of-workspace-bottom':{group:'screen',order:2,icon:'down'},
+    'of-notify-test':{group:'notify',order:1,icon:'send',desc:'알림이 잘 오는지 지금 확인해요'},
+    'ws-convert':{group:'convert',order:1,icon:'steps'},
+    'ws-quality':{group:'convert',order:2,icon:'check'},
+    'ws-engines':{group:'convert',order:3,icon:'gear'},
+    'ws-hangul':{group:'convert',order:4,icon:'doc'},
+    'of-engine-guide':{group:'convert',order:5,icon:'book',opens:true},
+    'of-engine-updates-open':{group:'help',order:1,icon:'download',desc:'변환 엔진의 새 버전을 확인하고 받아요',opens:true},
+    'of-shortcut-help':{group:'help',order:2,icon:'keys',desc:'⌘ Enter · ⌘ Z · Esc',opens:true},
+    'of-guide-again':{group:'help',order:3,icon:'help',desc:'이 탭의 첫 안내를 다시 띄워요',opens:true}};
+  // Items present -> groups in the approved order. An item the table does not know stays under 기타, never dropped.
+  function moreLayout(ids) {
+    const groups = MORE_GROUPS.map(group => ({key:group.key, title:group.title, ids:[]}));
+    for (const id of ids) groups.find(group => group.key === (MORE_ITEMS[id]?.group || 'tools')).ids.push(id);
+    for (const group of groups) group.ids = group.ids.map((id, at) => ({id, at})).sort((a, b) => (MORE_ITEMS[a.id]?.order ?? 99) - (MORE_ITEMS[b.id]?.order ?? 99) || a.at - b.at).map(entry => entry.id);
+    return groups;
+  }
+  // Up/down wrap around, Home/End jump; -1 means "not a menu key".
+  function moreNavIndex(key, index, count) {
+    if (!count) return -1;
+    if (key === 'ArrowDown') return index < 0 ? 0 : (index + 1) % count;
+    if (key === 'ArrowUp') return index < 0 ? count - 1 : (index - 1 + count) % count;
+    if (key === 'Home') return 0;
+    if (key === 'End') return count - 1;
+    return -1;
+  }
+  // ---- more-menu arrange ----
+  function installMoreArrange() {
+    const more = window.OmniForgeMoreMenu, menu = more?.menu;
+    if (!menu) return;
+    const ICONS = {save:'M5 4h11l3 3v13H5zM8 4v5h7M8 20v-6h8v6',folder:'M3 7h6l2 2h10v10H3z',pin:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3',plus:'M12 5v14M5 12h14',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',undo:'M4 9h10a5 5 0 0 1 0 10H8M4 9l4-4M4 9l4 4',reset:'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',text:'M3 18l5-12 5 12M5 14h6M15 18l3-7 3 7M16 16h4',layout:'M3 5h18v14H3zM10 5v14',up:'M12 20V7M6 13l6-6 6 6M5 4h14',down:'M12 4v13M6 11l6 6 6-6M5 20h14',bell:'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',send:'M4 12l16-8-6 16-3-7z',steps:'M4 6h16M4 12h10M4 18h13',check:'M4 12l5 5L20 6',gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 2v4M12 18v4M2 12h4M18 12h4',doc:'M6 3h9l4 4v14H6zM15 3v4h4',book:'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h5z',download:'M12 4v11M7 11l5 5 5-5M5 20h14',keys:'M3 7h18v10H3zM7 11h.5M11 11h.5M15 11h.5M8 14h8',help:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01',chevron:'M9 6l6 6-6 6',dot:'M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2'};
+    const SVG = 'http://www.w3.org/2000/svg';
+    const icon = (name, cls) => {
+      const box = make('span'), svg = document.createElementNS(SVG, 'svg'), line = document.createElementNS(SVG, 'path');
+      box.className = cls; box.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', '0 0 24 24'); line.setAttribute('d', ICONS[name] || ICONS.dot);
+      svg.append(line); box.append(svg); return box;
+    };
+    const keyOf = button => button.id || (button.dataset.workspace ? 'ws-' + button.dataset.workspace : '');
+    const sectionOf = key => key === 'notify' ? $('of-notify-section') : key === 'convert' ? $('of-more-convert') : key === 'help' ? $('of-more-help') : menu.querySelector(':scope>section[data-more="' + key + '"]');
+    let seq = 0;
+    // The real button stays the control; the row around it carries the icon, the one-line description and the arrow.
+    function rowFor(button) {
+      const existing = button.parentElement?.classList.contains('of-more-row') ? button.parentElement : null;
+      if (existing) return existing;
+      const item = MORE_ITEMS[keyOf(button)] || {icon:'dot'}, row = make('div');
+      row.className = 'of-more-row'; if (item.danger) row.dataset.danger = 'true';
+      button.before(row); row.append(icon(item.icon, 'of-more-ic'), button);
+      if (item.desc) { const text = make('small', item.desc); text.className = 'of-more-desc'; text.id = 'of-more-desc-' + (++seq); if (!button.hasAttribute('aria-describedby')) button.setAttribute('aria-describedby', text.id); row.append(text); }
+      if (item.opens) row.append(icon('chevron', 'of-more-chev'));
+      return row;
+    }
+    // Move only when something is out of place: moving a focused control would drop the focus.
+    function place(parent, nodes) {
+      const now = [...parent.children].filter(node => nodes.includes(node));
+      if (now.length === nodes.length && now.every((node, at) => node === nodes[at])) return;
+      parent.append(...nodes);
+    }
+    // 화면 · 글자 · 작업 화면 크기: the same buttons, gathered into one track with a sliding marker.
+    function pick(group, label, name) {
+      if (!group || !menu.contains(group) || group.dataset.morePick) return;
+      const buttons = [...group.querySelectorAll('button')];
+      if (!buttons.length) return;
+      let caption = [...group.children].find(node => node.tagName === 'SPAN');
+      if (!caption) caption = make('span', label);
+      const track = make('span'); track.className = 'of-more-seg'; track.dataset.count = String(buttons.length);
+      buttons[0].before(track); track.append(...buttons);
+      caption.classList.add('of-more-label'); group.prepend(icon(name, 'of-more-ic'), caption);
+      group.classList.add('of-more-pick'); group.dataset.morePick = 'true';
+    }
+    function ensureHistory() {
+      let box = sectionOf('history');
+      if (!box) { box = make('section'); box.dataset.more = 'history'; box.append(make('strong', '기록·되돌리기')); menu.append(box); }
+      return box;
+    }
+    function ensureNote(work) {
+      if (!work || work.querySelector('.of-more-auto')) return;
+      const note = make('div'), text = make('p'); note.className = 'of-more-auto';
+      text.append(make('b', '이 탭은 자동으로 저장돼요'), make('small', '볼트에 넣기 설정은 폴더 연결마다 자동으로 저장하고 불러와요. 작업 저장·불러오기는 다른 탭에서 써요.'));
+      note.append(icon('check', 'of-more-ic'), text); work.querySelector('strong')?.after(note);
+    }
+    function arrange() {
+      const work = sectionOf('work'), screen = sectionOf('screen'), history = ensureHistory(), help = sectionOf('help'), notify = sectionOf('notify'), convert = sectionOf('convert'), tools = more.tools;
+      const jobbar = work?.querySelector('.of-jobbar'), scroll = menu.querySelector('.of-workspace-tools');
+      const title = (box, text) => { const strong = box?.querySelector(':scope>strong'); if (strong && strong.textContent !== text) strong.textContent = text; };
+      title(help, '엔진·도움말');
+      ensureNote(work);
+      pick(menu.querySelector('.of-theme-modes'), '화면', 'sun'); pick($('of-text-sizes'), '글자', 'text'); pick($('of-layout-modes'), '작업 화면 크기', 'layout');
+      if (screen && scroll) { place(screen, [...screen.children].filter(node => node !== scroll).concat(scroll)); scroll.classList.add('of-more-pair'); }
+      const toggle = notify?.querySelector('label');
+      if (toggle && !toggle.classList.contains('of-more-switch')) { toggle.classList.add('of-more-switch'); toggle.prepend(icon('bell', 'of-more-ic')); }
+      // Every known button, plus anything a script dropped under 기타, becomes a row in its group.
+      const buttons = [...menu.querySelectorAll('button')].filter(button => !button.closest('.of-more-seg,.of-more-pair') && (MORE_ITEMS[keyOf(button)] || button.closest('section') === tools));
+      const rows = new Map(buttons.map(button => [keyOf(button) || button, rowFor(button)]));
+      const homes = {work:jobbar, history, help, tools};
+      for (const group of moreLayout([...rows.keys()])) {
+        const home = homes[group.key];
+        if (home && group.ids.length) place(home, group.ids.map(id => rows.get(id)));
+      }
+      if (history) history.hidden = !history.querySelector('.of-more-row');
+      if (tools) tools.hidden = !tools.querySelector('.of-more-row');
+      const known = [work, history, screen, notify, convert, help].filter(Boolean), rest = [...menu.children].filter(node => !known.includes(node) && node !== tools);
+      const wanted = [...known, ...rest, tools].filter(Boolean);
+      if (!wanted.every((node, at) => menu.children[at] === node)) menu.append(...wanted);
+    }
+    const observer = new MutationObserver(() => run());
+    function run() { observer.disconnect(); try { arrange(); } finally { observer.observe(menu, {childList:true, subtree:true}); } }
+    // One stop per row; a picker counts once (its chosen value). Disabled and hidden controls are skipped.
+    const stops = () => [...menu.querySelectorAll('button,input')].filter(el => !el.disabled && el.getClientRects().length && (!el.closest('.of-more-seg') || el.getAttribute('aria-pressed') === 'true'));
+    // The top row can wrap and the text size can change, so the room below the menu is measured, not assumed.
+    function fit() {
+      if (menu.hidden) return;
+      const box = menu.getBoundingClientRect(), scale = menu.offsetWidth ? box.width / menu.offsetWidth : 1;
+      if (scale > 0) menu.style.maxHeight = Math.max(160, Math.floor((window.innerHeight - box.top - 12) / scale)) + 'px';
+    }
+    function focusFirst() { fit(); const first = stops().find(el => el.tagName === 'BUTTON'); if (first) first.focus({preventScroll:true}); menu.scrollTop = 0; }
+    window.addEventListener('resize', fit, {passive:true});
+    menu.addEventListener('click', () => window.requestAnimationFrame(fit));
+    menu.addEventListener('keydown', event => {
+      if (event.altKey || event.metaKey || event.ctrlKey || event.isComposing || event.keyCode === 229) return;
+      const active = document.activeElement, track = active?.closest?.('.of-more-seg'), typing = active?.tagName === 'INPUT' && active.type !== 'checkbox';
+      if (track && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        const list = [...track.querySelectorAll('button')], next = list[list.indexOf(active) + (event.key === 'ArrowRight' ? 1 : -1)];
+        event.preventDefault(); if (next && !next.disabled) { next.focus(); next.click(); }
+        return;
+      }
+      if (typing && (event.key === 'Home' || event.key === 'End')) return;
+      const list = stops(), index = moreNavIndex(event.key, list.indexOf(track ? list.find(el => track.contains(el)) : active), list.length);
+      if (index < 0) return;
+      event.preventDefault(); list[index].focus(); list[index].scrollIntoView?.({block:'nearest'});
+    });
+    more.arrange = run; more.focusFirst = focusFirst;
+    run();
+    document.addEventListener('DOMContentLoaded', run, {once:true});
+  }
+  installMoreArrange();
   for (const prefix of ['of']) {
     const overlay = $(prefix + '-overlay'), body = $(prefix + '-dialog-body');
     const header = overlay?.querySelector('section > header');
