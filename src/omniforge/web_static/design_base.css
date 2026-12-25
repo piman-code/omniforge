@@ -42,7 +42,36 @@
 #of-draft .of-table tbody tr{transition:background-color .12s}
 #of-draft .of-table tbody tr:hover{background:var(--of-tint)}
 
-@media (prefers-reduced-motion:reduce){
+/* ── 뼈대(스타일만): 탭은 한 덩어리 알약, 탭 아래 띠는 제목+막대+다음 할 일, 닫힌 단계는 상자 없는 한 줄 ── */
+#of-draft .of-tabs>.of-tab-flow{gap:2px;padding:3px;border-radius:calc(var(--of-r) + 3px);background:var(--of-tint)}
+#of-draft .of-tabs>.of-tab-flow>button[role=tab]{min-height:32px;height:32px;padding:0 12px;border-radius:var(--of-r);color:var(--of-sub);font-weight:600;background:transparent}
+#of-draft .of-tabs>.of-tab-flow>button[role=tab]:hover:not([aria-selected=true]){color:var(--of-ink);background:var(--of-tint)}
+#of-draft .of-tabs>.of-tab-flow>button[role=tab][aria-selected=true]{color:var(--of-ink);background:var(--of-panel);box-shadow:var(--of-shadow-sm),inset 0 0 0 1px var(--of-line)}
+#of-draft .of-top{padding-top:10px;padding-bottom:10px}
+#of-draft .of-flow-step{padding:10px 18px}
+#of-draft .of-now-line{gap:var(--of-gap-xs) var(--of-gap-lg)}
+#of-draft .of-now-where>span{font-size:var(--of-fs-h3);font-weight:700;letter-spacing:-.01em}
+#of-draft .of-now-line .of-now-dots{gap:4px;align-items:center}
+#of-draft .of-now-line .of-now-dots>button{width:28px;height:20px;color:transparent;border:0;border-radius:var(--of-r-sm);background:transparent;position:relative}
+#of-draft .of-now-line .of-now-dots>button::before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;border-radius:var(--of-r-pill);background:var(--of-line);transition:background-color .2s,transform .2s var(--of-ease)}
+#of-draft .of-now-line .of-now-dots>button:hover::before{transform:scaleY(1.5)}
+#of-draft .of-now-line .of-now-dots>button[data-done=true]{background:transparent;color:transparent}
+#of-draft .of-now-line .of-now-dots>button[data-done=true]::before{background:var(--of-good)}
+#of-draft .of-now-line .of-now-dots>button[aria-current=step]{background:transparent;color:transparent}
+#of-draft .of-now-line .of-now-dots>button[aria-current=step]::before{background:var(--of-blue)}
+#of-draft .of-now-what{color:var(--of-sub)}
+#of-draft .of-step-card:not([data-state=now]):not(:has(>.of-step-body:not([hidden]))):not(:has(>.of-step-peek:not([hidden]))){border-color:transparent;background:transparent;box-shadow:none;padding-top:6px;padding-bottom:6px}
+#of-draft .of-step-card:not([data-state=now]) .of-step-num{border-width:1px;font-weight:600}
+#of-draft .of-step-card[data-state=now]{border-color:color-mix(in srgb,var(--of-blue) 55%,var(--of-line));padding:16px 18px}
+#of-draft .of-step-card[data-state=now]>.of-vault-dock{margin:10px -18px -16px}
+#of-draft .of-step-card[data-state=now]>.of-step-head>strong{font-size:var(--of-fs-h3)}
+#of-draft .of-step-head>.of-step-fix{border-color:transparent;color:var(--of-sub)}
+#of-draft .of-step-card .of-vault-folder:not([data-drop-over=true]){padding:14px 16px;border-radius:var(--of-r-lg)}
+#of-draft .of-vault-folder>div>strong,#of-draft .of-vault-folder>div>b{font-size:var(--of-fs-h3);font-weight:600}
+#of-draft .of-vault-folder .of-vault-path:not(.is-empty){padding:6px 8px;border-radius:var(--of-r-sm);background:var(--of-tint);color:var(--of-sub)}
+@media(max-width:1050px){#of-draft .of-tabs>.of-tab-flow>button[role=tab]{padding:0 6px}}
+@media(max-width:640px){#of-draft .of-flow-step{padding:6px 12px}}
+@media (prefers-reduced-motion:reduce){#of-draft .of-now-line .of-now-dots>button::before{transition:none}
 #of-draft button,#of-draft input,#of-draft select,#of-draft textarea,#of-draft summary,#of-draft .of-step-card,#of-draft .of-step-card>.of-step-head,#of-draft .of-table tbody tr{transition:none}
 #of-draft button:active:not(:disabled):not(.link):not(.of-file-name){transform:none}
 }

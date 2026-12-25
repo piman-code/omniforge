@@ -22,7 +22,13 @@ checks.push('type scale 12/14/16/22 through tokens');
 
 assert.match(body,/@media \(prefers-reduced-motion:reduce\)/,'motion can be turned off');
 assert.ok(!/word-break:(?!keep-all)/.test(body),'Korean keeps breaking by word');
-assert.ok(!/display:none|visibility:hidden|\[hidden\]/.test(body),'this sheet hides nothing');
+assert.ok(!/display:none|visibility:hidden|\[hidden\]/.test(body.replace(/:not\(\[hidden\]\)/g,'')),'this sheet hides nothing; it may only read whether a step body is open');
+assert.match(body,/\.of-tabs>\.of-tab-flow\{[^}]*padding:3px[^}]*background:var\(--of-tint\)/,'the three tabs sit in one pill');
+assert.match(body,/\.of-tab-flow>button\[role=tab\]\[aria-selected=true\]\{[^}]*background:var\(--of-panel\)/,'the chosen tab is the raised one');
+assert.match(body,/\.of-now-dots>button\{width:28px;height:20px;color:transparent;/,'step bars keep a 28x20 click area and do not draw the ✓ letter over the bar');
+assert.match(body,/\.of-step-card:not\(\[data-state=now\]\):not\(:has\(>\.of-step-body:not\(\[hidden\]\)\)\):not\(:has\(>\.of-step-peek:not\(\[hidden\]\)\)\)\{border-color:transparent;background:transparent/,'a closed step is a plain line; an opened one keeps its box');
+assert.match(body,/\[data-state=now\]>\.of-vault-dock\{margin:10px -18px -16px\}/,'the docked save row still reaches the edge of the wider card');
+assert.match(body,/@media\(max-width:1050px\)\{[^}]*button\[role=tab\]\{padding:0 6px\}/,'narrow windows keep tight tab padding');
 const selectors=body.replace(/@media[^{]*\{/g,'').replace(/@keyframes[^{]*\{[\s\S]*?\}\s*\}/g,'').split('}').map(r=>r.split('{')[0].trim()).filter(Boolean).flatMap(sel=>sel.split(/,(?![^(]*\))/).map(x=>x.trim()));
 assert.ok(selectors.length>20&&selectors.every(x=>x.startsWith('#of-draft')),'every selector stays inside #of-draft: '+selectors.filter(x=>!x.startsWith('#of-draft')));
 assert.ok(!/button:active[^{]*\{transform:scale/.test(body)||/button:active[^{]*:not\(\.of-more-row>button\)\{transform:scale/.test(body),'the press scale skips 더보기 rows, whose ::after click area would shrink with it');
