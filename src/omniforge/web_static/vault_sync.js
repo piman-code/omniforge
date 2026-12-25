@@ -354,7 +354,7 @@
   // ---- 화면 뼈대: 네 카드는 한 번만 만들고, 안쪽 내용만 다시 그린다.
   const wrap = n('div', undefined, 'of-vault-wrap of-steps'); wrap.id = 'of-vault-steps';
   const head = n('header', undefined, 'of-vault-head'), title = n('h2', '문서를 노트로 바꿔 볼트에 넣기');
-  head.append(title, n('p', '한글·PDF·오피스 문서를 노트(.md)로 바꿔 Obsidian 볼트에 새 파일로 넣고, 원본은 그대로 둬요. 원본 파일과 기존 노트는 바꾸지 않아요.', 'of-step-hint'));
+  head.append(title, n('p', '문서를 노트(.md)로 바꿔 볼트에 넣어요. 원본과 기존 노트는 그대로예요.', 'of-step-hint'));
   wrap.append(head);
   const cards = {};
   for (const [k, name] of [[1, '두 폴더 고르기'], [2, '폴더 연결 확인'], [3, '미리보기'], [4, '볼트에 저장'], [5, '볼트 정리하기']]) {

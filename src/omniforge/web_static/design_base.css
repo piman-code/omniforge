@@ -83,7 +83,7 @@
 #of-draft .of-empty-steps>li::before{content:counter(of-todo);display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:var(--of-r-pill);background:var(--of-tint);font-size:var(--of-fs-xs);font-weight:600;color:var(--of-sub)}
 /* ── ① 탭 좌우 두 칸(넓은 창): 왼쪽에 1·2·4·5단계, 오른쪽에 3단계(미리보기). 오른쪽 카드를 따로 스크롤·고정하지 않는다(바닥 고정 줄·크게 보기·위아래 화살표가 패널 스크롤을 기준으로 한다). DOM 순서는 그대로라 낭독 순서도 그대로다 ── */
 @media(min-width:1100px){
-#of-draft #of-vault-steps{display:grid;grid-template-columns:minmax(380px,440px) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:16px;align-items:start;max-width:none}
+#of-draft #of-vault-steps{display:grid;grid-template-columns:minmax(340px,400px) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:16px;row-gap:8px;align-items:start;max-width:none}
 #of-draft #of-vault-steps>*{grid-column:1;min-width:0}
 #of-draft #of-vault-steps>#of-vault-step-3{grid-column:2;grid-row:1/span 6;padding:16px 18px;border-color:var(--of-line);background:var(--of-panel);opacity:1}
 #of-draft #of-vault-steps>#of-vault-step-3[data-state=now]{border-color:color-mix(in srgb,var(--of-blue) 55%,var(--of-line))}
@@ -108,6 +108,40 @@
 #of-draft .of-step-body:not([hidden]){animation:of-rise .22s var(--of-ease)}
 #of-draft [role=tabpanel]:not([hidden]){animation:of-fade .18s ease-out}
 #of-draft .of-empty-guide{animation:of-rise .25s var(--of-ease)}
+/* ── 덜어내기(2026-12-26): 왼쪽 색 띠 없애기 · 기본 상태 칩은 평범한 글자 · 닫힌 단계 줄 전체 누르기 ── */
+#of-draft .of-step-state,#of-draft .of-step-confirm,#of-draft .of-vault-resume-warn,#of-draft .of-mask-carried,#of-draft .of-structure-note .of-note-added,#of-draft .of-step-tab .of-note-job-notice .of-tools-check{border-left:0}
+#of-draft .of-note-job-notice{border-left:1px solid var(--of-line)}
+#of-draft .of-structure-note .of-note-added{background:color-mix(in srgb,var(--of-good) 10%,var(--of-panel))}
+#of-draft .of-flow-step:not([data-tone=run]):not([data-tone=warn]):not([data-tone=good]) .of-now-line>.of-now-chip{padding:0;background:transparent;color:var(--of-sub);font-weight:600}
+#of-draft #of-vault-steps .of-step-card:not([data-state=now])>.of-step-head:has(>.of-step-fix:not([hidden]):not(:disabled)){cursor:pointer;border-radius:var(--of-r);transition:background-color .15s var(--of-ease),box-shadow .15s var(--of-ease)}
+#of-draft #of-vault-steps .of-step-card:not([data-state=now])>.of-step-head:has(>.of-step-fix:not([hidden]):not(:disabled)):hover{background:var(--of-tint);box-shadow:0 0 0 6px var(--of-tint)}
+@media(min-width:1100px){#of-draft #of-vault-steps>#of-vault-step-3{min-height:420px}}
+/* ── 글자 기호 대신 그린 꺾쇠·숫자 배지(design_parts.js가 끼운다) ── */
+#of-draft .of-caret,#of-draft .of-convert-advanced-mark::before{content:"";display:inline-block;flex:none;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transition:transform .18s var(--of-ease)}
+#of-draft .of-caret{margin-left:8px;transform:translateY(-2px) rotate(45deg)}
+#of-draft [aria-expanded=true]>.of-caret{transform:translateY(1px) rotate(225deg)}
+#of-draft .of-convert-advanced-mark::before{margin-right:4px;transform:rotate(-45deg)}
+#of-draft .of-convert-advanced[data-open=true] .of-convert-advanced-mark::before{content:"";transform:translateY(-2px) rotate(45deg)}
+#of-draft .of-tab-no{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;margin-right:6px;border-radius:var(--of-r-pill);background:var(--of-line);color:var(--of-ink);font-size:var(--of-fs-xs);font-weight:700;line-height:1;vertical-align:1px}
+#of-draft [role=tab][aria-selected=true]>.of-tab-no{background:var(--of-btn);color:var(--of-btnink)}
+/* ── ① 더 덜어내기: 지난 저장 상자의 닫기는 구석으로, 전체 경로는 바탕 없이, 폴더 연결의 보조 버튼은 조용히, 지금 단계는 굵은 테 대신 옅은 바탕 ── */
+#of-draft .of-vault-done{position:relative;padding-right:64px}
+#of-draft .of-vault-done>.of-vault-done-close{position:absolute;top:6px;right:6px;min-height:28px;padding:0 8px;font-size:var(--of-fs-xs)}
+#of-draft .of-vault-folder .of-path-short+.of-vault-slot .of-vault-path:not(.is-empty){padding:0;background:transparent}
+#of-draft .of-vault-pair>button:not(.of-vault-pair-use){border-color:transparent;background:transparent;color:var(--of-sub)}
+#of-draft .of-vault-pair:hover>button:not(.of-vault-pair-use),#of-draft .of-vault-pair>button:not(.of-vault-pair-use):focus-visible{color:var(--of-ink)}
+#of-draft .of-step-card[data-state=now]{box-shadow:none;background:color-mix(in srgb,var(--of-blue) 5%,var(--of-panel))}
+#of-draft .of-empty-steps>li.is-now{color:var(--of-ink);font-weight:600}
+/* ── ②③ 정돈: '지난번 설정' 상자는 글과 버튼을 한 줄로, 이 탭 초기화는 조용히, ③ 결과 칸은 줄 간격과 경로 모양을 ①에 맞춘다 ── */
+#of-draft .of-step-state.of-carried{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#of-draft .of-step-state.of-carried>p{flex:1 1 240px;min-width:0;margin:0}
+#of-draft .of-tab-head>.of-tab-reset{color:var(--of-sub);font-size:var(--of-fs-xs)}
+#of-draft .of-tab-head>.of-tab-reset:hover,#of-draft .of-tab-head>.of-tab-reset:focus-visible{color:var(--of-ink)}
+#of-draft .of-structure-options>strong{font-weight:400;color:var(--of-sub);font-size:var(--of-fs-xs)}
+#of-draft .of-note-job-summary,#of-draft .of-note-job-details .of-note-job-summary{margin-top:12px;padding:12px 14px;border-radius:var(--of-r);background:var(--of-tint)}
+#of-draft .of-note-job-summary>p{margin:4px 0;color:var(--of-sub);overflow-wrap:anywhere}
+#of-draft .of-note-job-summary>progress{margin-top:8px}
+#of-draft .of-note-candidates>p:not(.of-note-held){color:var(--of-sub)}
 @media(max-width:1050px){#of-draft .of-tabs>.of-tab-flow>button[role=tab]{padding:0 6px}}
 @media(max-width:640px){#of-draft .of-flow-step{padding:6px 12px}}
 @media (prefers-reduced-motion:reduce){#of-draft .of-step-body,#of-draft [role=tabpanel],#of-draft .of-empty-guide{animation:none}#of-draft .of-step-sum::after,#of-draft summary::before{transition:none}#of-draft .of-now-line .of-now-dots>button::before{transition:none}

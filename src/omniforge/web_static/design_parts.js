@@ -1,5 +1,6 @@
 /* design_parts.js — 그려진 화면 위에 덧입히는 꾸밈(2026-12-26).
  * 기존 요소·id·글자는 건드리지 않고 옆에 더하기만 한다: ① 폴더 칸의 아이콘과 짧은 경로, 빈 화면의 아이콘과 할 일 순서.
+ * 긴 안내문은 첫 문장만 보이게 접고, 미리보기 목록에서 제목과 같은 말인 줄은 숨기고, ① 닫힌 단계 줄은 줄 전체를 누를 수 있게 한다.
  * 할 일 순서의 글은 새로 짓지 않고 그 탭의 단계 카드 제목을 읽어 쓴다. 이 파일을 빼면 예전 모양으로 돌아간다. */
 (() => {
   'use strict';
@@ -14,6 +15,22 @@
   }
   // 첫 문장이 '…세요.'로 끝나는 글만 '기다리는 안내'로 본다. 확인 중(…)·결과·멈춤 문장에는 할 일 순서를 붙이지 않는다.
   function idleHint(text) { return new RegExp('^[^.…]*세요\\.').test(String(text == null ? '' : text).trim()); }
+  // 긴 안내문을 첫 문장과 나머지로 나눈다(vault_sync.js의 foldHint와 같은 규칙: 50자 넘고, '요.'·'다.' 뒤에서 자르고, 나머지가 10자 이상). 못 나누면 null.
+  function splitHint(text) {
+    const value = String(text == null ? '' : text), cut = value.search(/(요|다)\.\s/);
+    if (value.length <= 50 || cut < 0 || cut > value.length - 10) return null;
+    // 숨겨질 뒷부분에 주의·제한·범위를 알리는 말(않·못·막·바뀌·지우·삭제·모두·주의)이 있으면 접지 않는다. 그런 말은 늘 보여야 한다.
+    if (/않|못|막|바뀌|바뀝|지우|지워|삭제|모두|주의/.test(value.slice(cut + 2))) return null;
+    return [value.slice(0, cut + 2), value.slice(cut + 2)];
+  }
+  // 미리보기 목록의 '저장될 볼트 폴더'·'저장될 이름' 줄이 제목(폴더/이름)과 같은 말이면 true. 달라지면(이름 규칙 등) false라 그대로 보인다.
+  function sameAsTitle(title, line) {
+    const full = String(title == null ? '' : title).trim(), at = full.lastIndexOf('/'), dir = at < 0 ? '' : full.slice(0, at), name = full.slice(at + 1);
+    const folder = /^저장될 볼트 폴더: (.*)$/.exec(String(line == null ? '' : line).trim()), note = /^저장될 이름: (.*)$/.exec(String(line == null ? '' : line).trim());
+    if (folder) return dir ? folder[1] === dir : folder[1] === '(볼트 폴더 맨 위)';
+    if (note) return !!name && note[1] === name;
+    return false;
+  }
   // ---- dressing ----
   const root = document.getElementById('of-draft');
   if (!root) return;
@@ -69,10 +86,71 @@
     const line = guide.querySelector(':scope>span:not(.of-empty-ic)'), text = sum ? sum.textContent.trim() : '';
     if (line.textContent !== text) line.textContent = text;
     if (guide.hidden !== !want) guide.hidden = !want;
+    const cards = [...card.parentElement.querySelectorAll(':scope>.of-step-card')];
+    guide.querySelectorAll('.of-empty-steps>li').forEach((item, i) => { const now = cards[i]?.dataset.state === 'now'; if (item.classList.contains('is-now') !== now) item.classList.toggle('is-now', now); });
+  }
+  // 설명 글 접기: ① 단계 안내는 vault_sync.js가 이미 접는다. 여기서는 같은 모양으로 ②③·변환 화면의 안내만 접는다.
+  // 경고·결과·확인 문구, 버튼·링크·입력이 든 글, label 안의 글, 빈 화면 안내는 접지 않는다. 펼친 글은 다시 그려져도 펼쳐 둔다.
+  // 기존 JS가 글을 다시 쓰면 자식이 사라지므로 다시 접는다(표식을 남기지 않는다: 남기면 다시 쓴 글이 영영 안 접힌다).
+  const opened = new Set();
+  let foldCount = 0;
+  function foldNotes() {
+    for (const p of root.querySelectorAll('.of-step-hint, .of-note-hint, .of-convert-advanced-note, .of-rule-group>small')) {
+      if (p.children.length || p.classList.contains('of-empty-guide') || p.hasAttribute('role')) continue;
+      if (p.closest('#of-vault-steps') && !p.matches('.of-vault-done>.of-step-hint')) continue;   // ① 단계 안내는 vault_sync.js가 접는다. '지난 저장' 상자의 안내만 여기서 접는다.
+      if (p.closest('label, dialog, [role=alert], [role=status], [role=dialog], .of-step-state, .of-step-confirm, .of-empty-guide, .of-note-diffs, .of-note-recovery-record')) continue;
+      const full = p.textContent, parts = splitHint(full);
+      if (!parts) continue;
+      const rest = document.createElement('span'), more = document.createElement('button'), open = opened.has(full);
+      rest.className = 'of-hint-rest'; rest.textContent = parts[1]; rest.id = (p.id || 'of-fold-' + (++foldCount)) + '-rest'; rest.hidden = !open;
+      more.type = 'button'; more.className = 'link of-hint-more'; more.textContent = open ? '접기' : '자세히'; more.setAttribute('aria-expanded', String(open)); more.setAttribute('aria-controls', rest.id);
+      more.addEventListener('click', () => {
+        const show = more.getAttribute('aria-expanded') !== 'true';
+        more.setAttribute('aria-expanded', String(show)); more.textContent = show ? '접기' : '자세히'; rest.hidden = !show;
+        if (show) opened.add(full); else opened.delete(full);
+      });
+      p.replaceChildren(parts[0], rest, more);
+    }
+  }
+  // 미리보기 목록: 제목과 같은 말인 줄만 숨긴다. 글자는 그대로 두고 hidden만 건다.
+  function trimRows() {
+    for (const line of root.querySelectorAll('#of-vault-list small')) {
+      const title = line.parentElement.querySelector(':scope>strong');
+      if (!title) continue;
+      const same = sameAsTitle(title.textContent, line.textContent);
+      if (line.hidden !== same && (same || line.dataset.trimmed)) { line.hidden = same; line.dataset.trimmed = 'true'; }
+    }
+  }
+  // ① 닫힌 단계 줄: 줄 어디를 눌러도 그 줄의 [보기]/[고치기] 버튼을 누른 것과 같다. 버튼이 숨었거나 꺼져 있으면 아무 일도 없다.
+  // (②③·변환 화면의 단계 줄은 flow_steps.js가 이미 줄 전체를 받는다.)
+  root.addEventListener('click', event => {
+    const head = event.target.closest?.('#of-vault-steps .of-step-card:not([data-state=now])>.of-step-head');
+    if (!head || event.target.closest('button, a, input, select, textarea, label, summary')) return;
+    const fix = head.querySelector(':scope>.of-step-fix');
+    if (fix && !fix.hidden && !fix.disabled) fix.click();
+  });
+  // 글자 기호 바꿔 끼우기: 버튼 끝의 ' ▾'는 그린 꺾쇠로, 탭 앞의 ①②③은 숫자 배지로. 소스의 글자는 그대로이고(검사·다른 코드가 읽는다) 화면에 그려진 뒤에만 바꾼다.
+  // 기존 코드가 버튼 글자를 다시 쓰면 다시 끼운다. 이 버튼들의 글자를 읽어 판단하는 코드는 없다(2026-12-26 확인).
+  const MARKS = '①②③';
+  function swapGlyphs() {
+    for (const button of root.querySelectorAll('#of-more, .of-recent-toggle, #of-ruleset-open')) {
+      const last = button.lastChild;
+      if (!last || last.nodeType !== 3 || !last.textContent.endsWith(' ▾')) continue;
+      last.textContent = last.textContent.slice(0, -2);
+      const caret = document.createElement('span'); caret.className = 'of-caret'; caret.setAttribute('aria-hidden', 'true'); button.append(caret);
+    }
+    for (const tab of root.querySelectorAll('#of-tab-vault, #of-tab-mask, #of-tab-links')) {
+      const first = tab.firstChild, at = first && first.nodeType === 3 ? MARKS.indexOf(first.textContent.charAt(0)) : -1;
+      if (at < 0 || first.textContent.charAt(1) !== ' ') continue;
+      first.textContent = first.textContent.slice(2);
+      const no = document.createElement('span'); no.className = 'of-tab-no'; no.textContent = String(at + 1) + ' '; tab.prepend(no);   // 끝 공백은 화면에 안 보이고 낭독 이름('1 문서를…')에만 들어간다
+    }
+    const tagline = document.getElementById('of-tagline');   // 탭 이름 세 개와 같은 말이라 화면에서만 뺀다
+    if (tagline && !tagline.hidden) tagline.hidden = true;
   }
   // 관찰자는 변경을 묶어서 한 번 부른다. dress는 바꿀 것이 없으면 아무것도 건드리지 않으므로 자기 변경에 한 번 더 불린 뒤 멈춘다.
   // (requestAnimationFrame은 가려진 창에서 돌지 않아 쓰지 않는다.)
-  const dress = () => { dressFolders(); dressHints(); dressPane(); };
+  const dress = () => { dressFolders(); dressHints(); dressPane(); foldNotes(); trimRows(); swapGlyphs(); };
   new MutationObserver(dress).observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
   wide.addEventListener('change', dress);
   dress();
