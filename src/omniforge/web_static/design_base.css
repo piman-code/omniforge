@@ -1,0 +1,48 @@
+/* Design base (2026-12-25): one sheet laid over the feature sheets.
+   It owns the type scale, the three font weights, control edges and press feedback.
+   It changes no behaviour, hides nothing and adds no colour: tokens and color-mix only.
+   Taking its <link> out of workspace.html gives the earlier look back. */
+
+/* Type scale: 12 / 14 / 16 / 22. Body text stays 14. */
+#of-draft{--of-fs-title:22px;--of-fs-h2:16px;--of-fs-count:22px;--of-ease:cubic-bezier(.2,.8,.2,1);--of-tint:color-mix(in srgb,var(--of-ink) 5%,transparent)}
+#of-draft h1,#of-draft .of-vault-head h2,#of-draft .of-tab-head h2{font-size:var(--of-fs-title);font-weight:700;line-height:1.3;letter-spacing:-.02em}
+#of-draft h2{font-weight:700;letter-spacing:-.01em}
+#of-draft #of-result-title,#of-draft .of-summary h2{font-size:var(--of-fs-h3)}
+#of-draft .of-brand,#of-draft .of-top strong{letter-spacing:-.02em}
+
+/* Three weights: 400 text, 600 emphasis, 700 titles and the one strong button. */
+#of-draft th,#of-draft .of-table thead th,#of-draft .of-table th button,#of-draft .of-table button.of-file-name{font-weight:600}
+#of-draft .of-side[data-steps=true] button.of-primary:not([data-step-primary=true]),#of-draft #of-links-panel button.of-primary:not([data-step-primary=true]){font-weight:600}
+#of-draft .of-step-num,#of-draft .of-guide-num,#of-draft .of-count,#of-draft .of-summary .of-count{font-weight:700}
+#of-draft .of-count,#of-draft .of-summary .of-count,#of-draft .of-vault-count>strong{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* Buttons answer the pointer: a quiet lift on hover, a small press on click. */
+#of-draft button{transition:background-color .15s,border-color .15s,color .15s,box-shadow .2s,transform .12s var(--of-ease)}
+#of-draft button:hover:not(:disabled):not(.link):not(.of-file-name):not(.primary):not(.of-primary):not([data-step-primary=true]):not([data-flow-primary=true]):not([role=tab]):not([aria-pressed=true]):not([aria-expanded=true]):not(.of-fix-action){border-color:color-mix(in srgb,var(--of-ink) 32%,var(--of-line))}
+#of-draft button:active:not(:disabled):not(.link):not(.of-file-name):not(.of-more-row>button){transform:scale(.98)}
+#of-draft button:disabled{cursor:not-allowed}
+#of-draft button:focus-visible,#of-draft summary:focus-visible,#of-draft a:focus-visible{outline:2px solid var(--of-blue);outline-offset:2px}
+
+/* Fields: the same one-pixel edge on every side, one focus ring. */
+#of-draft input[type=text],#of-draft input[type=search],#of-draft input[type=date],#of-draft input[type=number],#of-draft input:not([type]),#of-draft select,#of-draft textarea{border:1px solid var(--of-line);border-radius:var(--of-r);background-color:var(--of-input);color:var(--of-ink);transition:border-color .15s,box-shadow .15s}
+#of-draft input[type=text]:hover:not(:disabled):not(:focus-visible),#of-draft input[type=search]:hover:not(:disabled):not(:focus-visible),#of-draft input[type=date]:hover:not(:disabled):not(:focus-visible),#of-draft input:not([type]):hover:not(:disabled):not(:focus-visible),#of-draft select:hover:not(:disabled):not(:focus-visible),#of-draft textarea:hover:not(:disabled):not(:focus-visible){border-color:color-mix(in srgb,var(--of-ink) 32%,var(--of-line))}
+#of-draft input[type=text]:focus-visible,#of-draft input[type=search]:focus-visible,#of-draft input[type=date]:focus-visible,#of-draft input[type=number]:focus-visible,#of-draft input:not([type]):focus-visible,#of-draft select:focus-visible,#of-draft textarea:focus-visible{outline:0;border-color:var(--of-blue);box-shadow:var(--of-ring-soft)}
+#of-draft input::placeholder,#of-draft textarea::placeholder{color:var(--of-sub)}
+#of-draft summary{cursor:pointer;transition:color .15s}
+#of-draft summary::marker{color:var(--of-sub);font-size:var(--of-fs-xs)}
+#of-draft summary:hover{color:var(--of-blue)}
+
+/* Fewer nested outlines: boxes inside a card are tinted, and only the step in hand is lifted. */
+#of-draft .of-step-card .of-vault-folder:not([data-drop-over=true]){border-color:transparent;background:var(--of-tint)}
+#of-draft .of-step-card{transition:border-color .25s,box-shadow .25s,opacity .25s}
+#of-draft .of-step-card:not([data-state=now]){border-color:color-mix(in srgb,var(--of-line) 55%,transparent)}
+#of-draft .of-step-card[data-state=now]{box-shadow:var(--of-ring-soft),var(--of-shadow-sm)}
+#of-draft .of-step-card[data-peekable=true]>.of-step-head{transition:background-color .15s}
+#of-draft .of-step-card[data-peekable=true]>.of-step-head:hover{background:var(--of-tint)}
+#of-draft .of-table tbody tr{transition:background-color .12s}
+#of-draft .of-table tbody tr:hover{background:var(--of-tint)}
+
+@media (prefers-reduced-motion:reduce){
+#of-draft button,#of-draft input,#of-draft select,#of-draft textarea,#of-draft summary,#of-draft .of-step-card,#of-draft .of-step-card>.of-step-head,#of-draft .of-table tbody tr{transition:none}
+#of-draft button:active:not(:disabled):not(.link):not(.of-file-name){transform:none}
+}

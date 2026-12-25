@@ -1,0 +1,40 @@
+// design_base.css: the last-loaded sheet that sets the shared type scale, button kinds and press feedback.
+// Wiring and style rules are checked as text; real layout is checked by hand in the preview.
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const base=path.resolve(process.argv[2]||path.join(__dirname,'..','src','omniforge','web_static'));
+const css=fs.readFileSync(path.join(base,'design_base.css'),'utf8');
+const html=fs.readFileSync(path.join(base,'workspace.html'),'utf8');
+const web=fs.readFileSync(path.join(base,'..','web.py'),'utf8');
+const checks=[];
+const body=css.replace(/\/\*[\s\S]*?\*\//g,'');
+
+assert.ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|light-dark\(/.test(body),'no new colour values: tokens and color-mix only');
+checks.push('colours come from the existing --of-* tokens');
+
+const weights=[...new Set([...body.matchAll(/font-weight:\s*([^;}!]+)/g)].map(m=>m[1].trim()))].sort();
+assert.ok(weights.length>0&&weights.every(w=>['400','600','700'].includes(w)),'weights are 400/600/700 only: '+weights);
+checks.push('three font weights');
+
+const sizes=[...new Set([...body.matchAll(/font-size:\s*([^;}!]+)/g)].map(m=>m[1].trim()))];
+assert.ok(sizes.every(s=>/^var\(--of-fs-(xs|sm|md|base|h3|title)\)$/.test(s)),'sizes use the scale tokens: '+sizes);
+assert.match(body,/--of-fs-title:22px/);
+checks.push('type scale 12/14/16/22 through tokens');
+
+assert.match(body,/@media \(prefers-reduced-motion:reduce\)/,'motion can be turned off');
+assert.ok(!/word-break:(?!keep-all)/.test(body),'Korean keeps breaking by word');
+assert.ok(!/display:none|visibility:hidden|\[hidden\]/.test(body),'this sheet hides nothing');
+const selectors=body.replace(/@media[^{]*\{/g,'').replace(/@keyframes[^{]*\{[\s\S]*?\}\s*\}/g,'').split('}').map(r=>r.split('{')[0].trim()).filter(Boolean).flatMap(sel=>sel.split(/,(?![^(]*\))/).map(x=>x.trim()));
+assert.ok(selectors.length>20&&selectors.every(x=>x.startsWith('#of-draft')),'every selector stays inside #of-draft: '+selectors.filter(x=>!x.startsWith('#of-draft')));
+assert.ok(!/button:active[^{]*\{transform:scale/.test(body)||/button:active[^{]*:not\(\.of-more-row>button\)\{transform:scale/.test(body),'the press scale skips 더보기 rows, whose ::after click area would shrink with it');
+assert.ok([...body.matchAll(/([^{}]*):hover:not\(:disabled\)([^{},]*)[,{]/g)].filter(m=>/input|select|textarea/.test(m[1])).every(m=>m[2].includes(':not(:focus-visible)')),'a hovered field keeps its focus edge');
+assert.match(body,/\.of-vault-folder:not\(\[data-drop-over=true\]\)\{/,'the drop target keeps its own background');
+assert.match(body,/:not\(\[aria-pressed=true\]\):not\(\[aria-expanded=true\]\):not\(\.of-fix-action\)\{border-color/,'pressed, open and fix buttons keep their own edge on hover');
+assert.match(body,/::placeholder\{color:var\(--of-sub\)\}/,'placeholder text uses the audited secondary colour');
+checks.push('reduced motion, keep-all, nothing hidden, scoped to #of-draft');
+
+assert.ok(html.includes('<script src="/engine_updates.js" defer></script><link rel="stylesheet" href="/design_base.css"><script src="/list_expand.js" defer></script><script src="/vault_sync.js" defer></script><link rel="stylesheet" href="/scroll_jump.css">'),'loaded after every feature sheet; only the scroll buttons\' own sheet follows');
+assert.equal(html.split('/design_base.css').length,2,'linked once');
+assert.ok(web.includes('"/engine_updates.css", "/design_base.css"):'),'static allow-list');
+checks.push('workspace.html loads it after the feature sheets; web.py serves it');
+
+console.log(JSON.stringify({passed:true,checks,scope:'style rules and wiring as text; layout checked in the preview, not here'}));
