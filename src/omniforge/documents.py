@@ -20,7 +20,7 @@ from .quality import check_assets, markdown_body, normalized, text_metrics
 from .source_formats import detect_source_format
 from .png_regions import validate_ocr_mode
 
-EXTENSIONS = frozenset({'.pdf', '.hwp', '.hwpx', '.ppt', '.pptx', '.xls', '.xlsx', '.png', '.doc', '.docx', '.txt', '.rtf', '.odt', '.ods', '.odp', '.epub', '.csv', '.md', '.markdown'})
+EXTENSIONS = frozenset({'.pdf', '.hwp', '.hwpx', '.ppt', '.pptx', '.xls', '.xlsx', '.png', '.doc', '.docx', '.txt', '.rtf', '.odt', '.ods', '.odp', '.epub', '.csv', '.md', '.markdown', '.html', '.htm'})
 OFFICE = frozenset({'.doc', '.docx', '.ppt', '.pptx', '.xlsx'})
 RESULT_SCHEMA = 'omniforge.document.v1'
 
@@ -37,6 +37,9 @@ def _runtime(source, detection=None):
     if detected=='md':
         return {'id':'local-md','name':'Local Markdown preservation adapter','version':'1','path':str(core.PROJECT),
                 'executables':[{'path':sys.executable}],'adapter':'markdown-passthrough','python_version':sys.version.split()[0]}
+    if detected=='html':
+        return {'id':'local-html','name':'Local HTML adapter','version':'1','path':str(core.PROJECT),
+                'executables':[{'path':sys.executable}],'adapter':'html-markdown','python_version':sys.version.split()[0]}
     if detected=='txt':
         return {'id':'local-txt','name':'Local strict text adapter','version':'1','path':str(core.PROJECT),
                 'executables':[{'path':sys.executable}],'adapter':'strict-text','python_version':sys.version.split()[0]}
@@ -87,9 +90,10 @@ def conversion_profile(source, *, detection=None, ocr_mode='basic', markdown_wit
         modules += ['hwpx_source_order.py', 'hwpx_headers.mjs', 'hwp_tables.mjs']
     if detection['detected_format'] == 'hwp':
         modules += ['hwp_reference.py', 'hwp_tables.mjs', 'hwp_headers.mjs', 'hwp_equations.mjs']
-    if detection['detected_format'] in {'txt','md'}:
+    if detection['detected_format'] in {'txt','md','html'}:
         modules += ['local_document_worker.py']
         if detection['detected_format']=='md':modules += ['markdown_passthrough.py','markdown_links.py']
+        if detection['detected_format']=='html':modules += ['html_markdown.py']
     elif detection['detected_format'] == 'png':
         modules += ['png_ocr.py', 'png_regions.py', 'local_document_worker.py']
     elif detection['detected_format'] in {'ppt', 'xls'}:
@@ -109,6 +113,7 @@ def conversion_profile(source, *, detection=None, ocr_mode='basic', markdown_wit
                         'presentation_revision': 'canonical-grid-assets-bounded-v2',
                         'markdown_with_html': markdown_with_html,
                         **({'text_encoding_policy':'strict-bom-utf8-korean-v1','literal_text_preserved':True} if detection['detected_format']=='txt' else {}),
+                        **({'html_policy':'no-fetch-no-script-v2','remote_resources_fetched':False} if detection['detected_format']=='html' else {}),
                         **markdown_options,
                         **({'ocr_mode': ocr_mode} if detection['detected_format'] == 'png' else {})},
             'implementation_sha256': {name: core.digest(core.PROJECT / 'omniforge' / name) for name in modules}}
@@ -215,6 +220,10 @@ def source_reference(path, *, detected_format=None):
         text,info=decode_text_source(path.read_bytes())
         return {'method':'strict_local_decoded_text','fragments':[{'part':'original.txt','locator':'whole_text','text':text}],
                 'cells':[],'images':[],'tables':[],'limitations':info['review_reasons']+['text_encoding_semantics_not_independently_approved']}
+    if extension in {'.html','.htm'}:
+        # The network-denied worker reads the file and returns the reference with its result.
+        return {'method':'local_html_reference_supplied_by_worker','fragments':[],'cells':[],'images':[],'tables':[],
+                'limitations':['source_content_independent_check_not_available']}
     if extension not in {'.hwpx', '.docx', '.pptx', '.xlsx'}:
         return {'method': 'not_available_for_legacy_container', 'fragments': [], 'cells': [], 'images': [], 'limitations': ['source_content_independent_check_not_available']}
     if not zipfile.is_zipfile(path):
@@ -690,7 +699,7 @@ def convert(source, root, timeout=120, *, cancelled=None, on_started=None,
         from .bounded_output import write_json_new
         write_json_new(payload / 'source-reference.local.json', reference)
         runtime = Path(receipt['path']) / 'runtime'
-        if detection['detected_format'] in {'png', 'ppt', 'xls', 'txt','md'}:
+        if detection['detected_format'] in {'png', 'ppt', 'xls', 'txt','md','html'}:
             node = receipt.get('launch_command', [sys.executable])[0]
             command = [sys.executable] + (['-I'] if tools.PORTABLE_RECEIPTS is not None else []) + ['-B', str(core.PROJECT / 'omniforge/local_document_worker.py'),
                        str(copy), str(payload), detection['detected_format'], str(runtime), str(node), str(timeout)]

@@ -28,15 +28,16 @@ from urllib.parse import quote, unquote, urlsplit
 
 SCHEMA = 'omniforge.vault-sync.v1'
 SUPPORTED = ('pdf', 'hwp', 'hwpx', 'ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx', 'txt',
-             'png', 'csv', 'md', 'markdown', 'rtf', 'odt', 'ods', 'odp', 'epub')
+             'png', 'csv', 'md', 'markdown', 'rtf', 'odt', 'ods', 'odp', 'epub', 'html', 'htm')
 # Since 2026-11-03 Markdown and CSV sources are converted by default (PNG stays off: OCR is slow and uneven).
 # A folder pair saved earlier keeps its own extension list; only a pair without one gets this default.
+# HTML (since 2026-12-25) is supported but off by default: folders often hold saved web pages and their fragments.
 DEFAULT_EXTENSIONS = ('pdf', 'hwp', 'hwpx', 'ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'md', 'markdown', 'csv')
 # Note file name: same as the source, or with _omniforge / _<date the note was made> appended.
 NAMING = ('same', 'omniforge', 'date')
 CODE_EXTENSIONS = frozenset({'py', 'pyc', 'pyi', 'pyd', 'ipynb', 'java', 'c', 'h', 'cpp', 'ino', 'js', 'ts'})
 IMAGE_EXTENSIONS = frozenset({'.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.tif', '.tiff', '.bmp'})
-TEXT_IN_CODE = frozenset({'txt', 'csv', 'md', 'markdown'})
+TEXT_IN_CODE = frozenset({'txt', 'csv', 'md', 'markdown', 'html', 'htm'})
 WILDCARDS = '○*'
 MAX_SOURCE_ENTRIES = 50000
 MAX_VAULT_ENTRIES = 50000

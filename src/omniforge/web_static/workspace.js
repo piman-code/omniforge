@@ -384,7 +384,7 @@
   function documentRequest(item,action){const body={document_id:item.document_id||item.id,action};if(conversion.queue?.id)body.queue_id=conversion.queue.id;else if(conversion.library?.id)body.library_id=conversion.library.id;return body;}
   function dialogContext(){return {dialog:dialogEpoch,tab:state.tabEpoch,conversion:conversion.epoch};}
   function dialogCurrent(context,body){return context.dialog===dialogEpoch&&context.tab===state.tabEpoch&&context.conversion===conversion.epoch&&!$('of-overlay').hidden&&body.isConnected;}
-  const engineNames={'kordoc':'Kordoc','opendataloader-pdf':'OpenDataLoader PDF','anydoc':'AnyDoc','local-txt':'내장 텍스트 변환','local-md':'MD 원문·첨부 보존','local-png':'원문 이미지 보존'};
+  const engineNames={'kordoc':'Kordoc','opendataloader-pdf':'OpenDataLoader PDF','anydoc':'AnyDoc','local-txt':'내장 텍스트 변환','local-md':'MD 원문·첨부 보존','local-html':'내장 HTML 변환','local-png':'원문 이미지 보존'};
   function engineText(provenance){if(!provenance)return '변환 엔진 기록 없음';if(provenance.verified===false)return '변환 엔진 확인되지 않음';const id=provenance.engine||provenance.id||provenance.name;return [engineNames[id]||provenance.name||id||'변환 엔진 기록 없음',provenance.version||provenance.engine_version||''].filter(Boolean).join(' ');}
   function completedDocument(item){return ['completed','reused'].includes(item.state);}
   function noteViewUrl(item,variant,offset,pin){const qid=conversion.queue?.id,job=item.id;if(!ID.test(qid||'')||!/^(?:PDF|DOC)[0-9]{6}$/.test(job||''))throw Error('WORKSPACE_DOCUMENT_NOT_FOUND');return `/api/library-queues/${qid}/jobs/${job}/note-view/${variant}/${offset}${pin?'/'+pin:''}`;}

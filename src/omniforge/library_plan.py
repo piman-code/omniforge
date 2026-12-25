@@ -11,7 +11,7 @@ ORDERS = ('auto', 'list', 'engine', 'small', 'large', 'folder')
 SCHEMA = 'omniforge.library-order.v1'
 ENGINES = {'pdf': 'opendataloader-pdf', 'hwp': 'kordoc', 'hwpx': 'kordoc',
            'xls': 'kordoc', 'doc': 'anydoc', 'docx': 'anydoc', 'pptx': 'anydoc',
-           'xlsx': 'anydoc', 'ppt': 'legacy-ppt-records', 'txt': 'local-txt', 'md':'local-md', 'markdown':'local-md', 'png': 'tesseract'}
+           'xlsx': 'anydoc', 'ppt': 'legacy-ppt-records', 'txt': 'local-txt', 'md':'local-md', 'markdown':'local-md', 'html':'local-html', 'htm':'local-html', 'png': 'tesseract'}
 
 ENGINES.update({kind:'anydoc' for kind in ('rtf','odt','ods','odp','epub','csv')})
 
@@ -78,7 +78,7 @@ def plan_page(db, generation, order='auto', offset=0, limit=100):
     if not scan or latest!=generation: raise ValueError('LIBRARY_SCAN_STALE')
     db.create_function('plan_folder',1,lambda value:str(Path(value).parent) if '/' in value else '',deterministic=True)
     db.create_function('plan_name',1,lambda value:Path(value).name,deterministic=True)
-    ranks={name:index for index,name in enumerate(('opendataloader-pdf','kordoc','anydoc','legacy-ppt-records','local-txt','local-md','tesseract','unsupported'))}
+    ranks={name:index for index,name in enumerate(('opendataloader-pdf','kordoc','anydoc','legacy-ppt-records','local-txt','local-md','local-html','tesseract','unsupported'))}
     db.create_function('plan_engine_rank',1,lambda value:ranks[ENGINES.get(value,'unsupported')],deterministic=True)
     sorting={'list':'relative_path','small':'bytes,relative_path','large':'bytes DESC,relative_path',
              'folder':'plan_folder(relative_path),plan_name(relative_path),relative_path',
@@ -99,7 +99,7 @@ def freeze(db, queue, config):
         row['bytes'] = json.loads(row.pop('snapshot_json'))[2]
         row['format'] = Path(row['relative_path']).suffix.lower().lstrip('.')
     effective = config['effective']
-    ranks = {name: index for index, name in enumerate(('opendataloader-pdf', 'kordoc', 'anydoc', 'legacy-ppt-records', 'local-txt', 'local-md', 'tesseract', 'unsupported'))}
+    ranks = {name: index for index, name in enumerate(('opendataloader-pdf', 'kordoc', 'anydoc', 'legacy-ppt-records', 'local-txt', 'local-md', 'local-html', 'tesseract', 'unsupported'))}
     def sort_key(row):
         path, size = row['relative_path'], row['bytes']
         if effective == 'small': return (size, path)

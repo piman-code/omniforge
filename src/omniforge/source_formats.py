@@ -210,10 +210,16 @@ def detect_source_format(source):
         _,info=decode_text_source(data)
         detected,container=('md' if original in {'md','markdown'} else 'txt'),'plain-text'
         evidence=['Strict local text decoding',info['encoding_policy'],info['encoding'],info['encoding_basis']]
+    elif original in {'html','htm'}:
+        from .html_markdown import MAX_BYTES, POLICY, decode
+        if path.stat().st_size>MAX_BYTES:raise ValueError('HTML_INPUT_RESOURCE_LIMIT')
+        _,info=decode(path.read_bytes())
+        detected,container='html','html-text'
+        evidence=['Strict local HTML decoding',POLICY,info['encoding'],info['encoding_basis']]
     else:
         raise ValueError('SOURCE_FORMAT_UNKNOWN')
-    mismatch = not encrypted and original != detected and not (original == 'hwp' and detected == 'hwp3') and not (original=='markdown' and detected=='md')
-    engine = ('local-md' if detected == 'md' else 'local-txt' if detected == 'txt' else 'opendataloader-pdf' if detected == 'pdf' else 'tesseract' if detected == 'png' else
+    mismatch = not encrypted and original != detected and not (original == 'hwp' and detected == 'hwp3') and not (original=='markdown' and detected=='md') and not (original=='htm' and detected=='html')
+    engine = ('local-md' if detected == 'md' else 'local-html' if detected == 'html' else 'local-txt' if detected == 'txt' else 'opendataloader-pdf' if detected == 'pdf' else 'tesseract' if detected == 'png' else
               'kordoc' if detected in {'hwp', 'hwpx', 'hwp3', 'xls'} else
               'legacy-ppt-records' if detected == 'ppt' else 'anydoc')
     return {'original_extension': '.' + original, 'detected_format': detected, 'container': container,

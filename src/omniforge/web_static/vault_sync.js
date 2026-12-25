@@ -128,6 +128,7 @@
     // 2026-11-16: 실데이터 실패 기록에서 문장이 없던 코드(documents.py·source_formats.py·png_ocr.py·library.py)
     malformed:{text:'변환기가 문서 안의 구조를 읽지 못했어요(파일 일부가 손상됐거나 변환기가 모르는 방식으로 저장됨). 원래 프로그램(PowerPoint·한글·Word 등)에서 열어 새 이름으로 저장한 사본을 원본 폴더에 넣으면 변환될 수 있어요.', advice:'skip'},
     emptyout:{text:'변환은 됐지만 읽어 낸 글자가 없어요(그림만 있거나 스캔이거나 빈 문서). 건너뛰기를 권해요.', advice:'skip'},
+    html:{text:'웹 문서(.html)가 너무 크거나 태그가 너무 깊게 겹쳐 있거나 글자 인코딩을 알 수 없어 바꾸지 못했어요. 필요한 부분만 UTF-8로 따로 저장한 사본을 원본 폴더에 넣으면 변환할 수 있어요.', advice:'skip'},
     text:{text:'글 파일(.txt) 안에 글자가 아닌 데이터가 섞여 있거나 글자 인코딩을 알 수 없어요. 메모장 등에서 UTF-8로 다시 저장한 사본을 원본 폴더에 넣으면 변환할 수 있어요.', advice:'skip'},
     image:{text:'그림 크기(가로×세로 픽셀)가 한도를 넘어요. 그림을 줄인 사본을 원본 폴더에 넣으면 변환할 수 있어요.', advice:'skip'},
     source:{text:l => '원본 파일이 한도' + limitNote(mb(l.source_bytes)) + '보다 커요. 나누거나 그림을 줄인 사본을 원본 폴더에 넣으면 변환할 수 있어요.', advice:'skip'},
@@ -148,6 +149,7 @@
     BUNDLE_LINK_ASSET_MISSING:'internal', BUNDLE_COMPACT_REFERENCE_UNSUPPORTED:'internal', SOURCE_HANCOM_INVENTORY_BINDING_MISMATCH:'internal',
     ANYDOC_MALFORMED_DOCUMENT:'malformed', EMPTY_MARKDOWN:'emptyout', PDF_JVM_MEMORY_LIMIT:'large', CONVERTER_NONZERO_EXIT:'crash',
     TXT_BINARY_CONTROL_CHARACTER:'text', TXT_BINARY_OR_UNMARKED_WIDE_ENCODING:'text', TXT_ENCODING_UNKNOWN:'text',
+    HTML_BINARY_OR_UNMARKED_WIDE_ENCODING:'html', HTML_ENCODING_UNKNOWN:'html', HTML_INPUT_RESOURCE_LIMIT:'html', HTML_NESTING_LIMIT:'html', HTML_RESOURCE_LIMIT:'html', HTML_TABLE_RESOURCE_LIMIT:'html',
     PDF_CHUNK_OUTPUT_LIMIT:'package', PAGE_RECOVERY_PACKAGE_LIMIT:'package', PNG_DECODE_FAILED:'format', PNG_PIXEL_RESOURCE_LIMIT:'image',
     LIBRARY_SOURCE_SIZE_LIMIT:'source', SELECTED_DOCUMENT_CHANGED:'changed', PDF_CHUNK_SOURCE_PAGE_CHANGED:'changed',
     LIBRARY_RSS_MONITOR_UNAVAILABLE:'transient', XLSX_FORMULA_GROUP_RESOURCE_LIMIT:'table',

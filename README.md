@@ -22,7 +22,7 @@ PDF·한글(HWP/HWPX)·워드·파워포인트·엑셀 같은 문서를 MD로 �
 | ② 개인정보 가리기 | 이름·전화번호 같은 개인정보를 찾아 가명으로 바꾼 사본을 만듭니다. 바꾸기 전에 미리 보고 고를 수 있습니다. |
 | ③ 노트끼리 잇기 | 노트 사이의 링크를 찾아 이어 줍니다. |
 
-지원 형식: PDF, HWP, HWPX, DOC, DOCX, PPT, PPTX, XLS, XLSX, ODT, ODS, ODP, RTF, EPUB, TXT, CSV, MD, PNG
+지원 형식: PDF, HWP, HWPX, DOC, DOCX, PPT, PPTX, XLS, XLSX, ODT, ODS, ODP, RTF, EPUB, HTML, TXT, CSV, MD, PNG
 
 ## 이런 흐름으로 쓸 수 있습니다
 

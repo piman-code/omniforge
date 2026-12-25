@@ -12,11 +12,25 @@ def main():
     source, output = map(Path, sys.argv[1:3])
     kind, runtime, node, timeout = sys.argv[3:7]
     from omniforge.source_formats import detect_source_format
-    if kind not in {'png', 'xls', 'ppt', 'txt','md'} or detect_source_format(source)['detected_format'] != kind:
+    if kind not in {'png', 'xls', 'ppt', 'txt','md','html'} or detect_source_format(source)['detected_format'] != kind:
         raise ValueError('SOURCE_FORMAT_MISMATCH')
     if kind=='md':
         from omniforge.markdown_passthrough import preserve
         preserve(source,output,sys.argv[7],sys.argv[8],sys.argv[9])
+    elif kind=='html':
+        import hashlib
+        from omniforge import convert as core
+        from omniforge.html_markdown import convert as html_to_markdown
+        data=source.read_bytes();markdown,evidence,reference=html_to_markdown(data)
+        evidence['source_sha256']=hashlib.sha256(data).hexdigest()
+        core.write_new(output/'source.md',markdown)
+        core.write_new(output/'source.json',{'engine':'local-html','format':'html','blocks':[],
+            'adapter_metadata':{'actual_engine':'local-html','adapter':'html-markdown','ocr_used':False,'intermediate_conversion':False,
+                'review_reasons':evidence['review_reasons'],'reference':reference,'html':evidence,
+                'support_limits':{'content':'visible text and structure from the saved HTML file; nothing fetched, no script run',
+                    'formatting':'headings, lists, tables, links and code only; page layout and styles are not kept',
+                    'images':'not copied: remote images become links, local and inline images a line of text',
+                    'hidden':'elements hidden by their own attributes are removed; hiding done by a stylesheet is not evaluated'}}})
     elif kind=='txt':
         import hashlib
         from omniforge import convert as core

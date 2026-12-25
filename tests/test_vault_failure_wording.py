@@ -20,7 +20,7 @@ SEEN = ['PDF_SOURCE_ADMISSION_PAGE_LIMIT', 'PDF_SOURCE_CONTAINER_BYTE_LIMIT', 'L
         'PDF_SOURCE_EMBEDDED_IMAGE_FORMAT_UNVERIFIED', 'LIBRARY_FILE_TIMEOUT']
 # Causes that fail the same way again (password, scan, limits, broken structure) recommend [건너뛰기]; the rest retry.
 LASTING = ('secret', 'scan', 'sparse', 'large', 'pages', 'bytes', 'package', 'heavypage', 'table', 'slides', 'format', 'pptx', 'ppt', 'empty',
-           'malformed', 'emptyout', 'text', 'image', 'source', 'pdfimage')
+           'malformed', 'emptyout', 'text', 'image', 'source', 'pdfimage', 'html')
 RETRY = ('transient', 'internal', 'crowded', 'long', 'changed', 'timeout', 'crash')
 
 
