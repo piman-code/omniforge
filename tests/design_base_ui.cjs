@@ -22,7 +22,7 @@ checks.push('type scale 12/14/16/22 through tokens');
 
 assert.match(body,/@media \(prefers-reduced-motion:reduce\)/,'motion can be turned off');
 assert.ok(!/word-break:(?!keep-all)/.test(body),'Korean keeps breaking by word');
-assert.ok(!/display:none|visibility:hidden|\[hidden\]/.test(body.replace(/:not\(\[hidden\]\)/g,'')),'this sheet hides nothing; it may only read whether a step body is open');
+assert.ok(!/display:none|visibility:hidden|\[hidden\]/.test(body.replace(/:not\(\[hidden\]\)/g,'').replace('#of-draft summary::-webkit-details-marker{display:none}','')),'this sheet hides nothing; it may only read whether a step body is open');
 assert.match(body,/\.of-tabs>\.of-tab-flow\{[^}]*padding:3px[^}]*background:var\(--of-tint\)/,'the three tabs sit in one pill');
 assert.match(body,/\.of-tab-flow>button\[role=tab\]\[aria-selected=true\]\{[^}]*background:var\(--of-panel\)/,'the chosen tab is the raised one');
 assert.match(body,/\.of-now-dots>button\{width:28px;height:20px;color:transparent;/,'step bars keep a 28x20 click area and do not draw the ✓ letter over the bar');
@@ -38,9 +38,16 @@ assert.match(body,/:not\(\[aria-pressed=true\]\):not\(\[aria-expanded=true\]\):n
 assert.match(body,/::placeholder\{color:var\(--of-sub\)\}/,'placeholder text uses the audited secondary colour');
 checks.push('reduced motion, keep-all, nothing hidden, scoped to #of-draft');
 
-assert.ok(html.includes('<script src="/engine_updates.js" defer></script><link rel="stylesheet" href="/design_base.css"><script src="/list_expand.js" defer></script><script src="/vault_sync.js" defer></script><link rel="stylesheet" href="/scroll_jump.css">'),'loaded after every feature sheet; only the scroll buttons\' own sheet follows');
+assert.ok(html.includes('<script src="/engine_updates.js" defer></script><link rel="stylesheet" href="/design_base.css"><script src="/design_parts.js" defer></script><script src="/list_expand.js" defer></script><script src="/vault_sync.js" defer></script><link rel="stylesheet" href="/scroll_jump.css">'),'loaded after every feature sheet; only the scroll buttons\' own sheet follows');
 assert.equal(html.split('/design_base.css').length,2,'linked once');
-assert.ok(web.includes('"/engine_updates.css", "/design_base.css"):'),'static allow-list');
+assert.ok(web.includes('"/engine_updates.css", "/design_base.css", "/design_parts.js"):'),'static allow-list');
 checks.push('workspace.html loads it after the feature sheets; web.py serves it');
 
+assert.match(body,/@media\(min-width:1100px\)\{\s*#of-draft #of-vault-steps\{display:grid;grid-template-columns:minmax\(380px,440px\) minmax\(0,1fr\)/,'① is two columns only on a wide window');
+assert.match(body,/#of-vault-steps>#of-vault-step-3\{grid-column:2;grid-row:1\/span 6;/,'the preview step is the right column; DOM order is untouched');
+assert.ok(!/#of-vault-step-3\{[^}]*(position:sticky|overflow-y|max-height)/.test(body),'the preview card is not its own scroller: the save dock, the expanded list and the jump arrows all rely on the panel scroll');
+assert.ok(!/\border:/.test(body),'no visual reordering by order:, so reading order stays 1 to 5');
+assert.match(body,/\.of-step-sum::after,[^{]*summary::before\{content:"";/,'drawn chevrons replace the letter arrows');
+assert.match(body,/details\[open\]>summary::before\{transform:rotate\(45deg\)\}/,'the chevron turns when open');
+assert.match(body,/@media \(prefers-reduced-motion:reduce\)\{#of-draft \.of-step-body,#of-draft \[role=tabpanel\],#of-draft \.of-empty-guide\{animation:none\}/,'the new motion is off under reduced motion');
 console.log(JSON.stringify({passed:true,checks,scope:'style rules and wiring as text; layout checked in the preview, not here'}));

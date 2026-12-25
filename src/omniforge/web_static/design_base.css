@@ -69,9 +69,48 @@
 #of-draft .of-step-card .of-vault-folder:not([data-drop-over=true]){padding:14px 16px;border-radius:var(--of-r-lg)}
 #of-draft .of-vault-folder>div>strong,#of-draft .of-vault-folder>div>b{font-size:var(--of-fs-h3);font-weight:600}
 #of-draft .of-vault-folder .of-vault-path:not(.is-empty){padding:6px 8px;border-radius:var(--of-r-sm);background:var(--of-tint);color:var(--of-sub)}
+/* ── design_parts.js가 더하는 것: 폴더 아이콘·짧은 경로, 빈 화면 안내 ── */
+#of-draft .of-folder-ic{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:8px;border-radius:var(--of-r);background:var(--of-tint);color:var(--of-sub);vertical-align:middle}
+#of-draft .of-folder-ic>svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#of-draft .of-path-short{margin-top:6px;font-size:var(--of-fs-h3);font-weight:600;color:var(--of-ink);overflow-wrap:anywhere;word-break:keep-all}
+#of-draft .of-vault-folder .of-path-short+.of-vault-slot .of-vault-path:not(.is-empty){font-size:var(--of-fs-xs)}
+#of-draft .of-empty-guide{display:grid;justify-items:center;align-content:center;gap:12px;padding:24px 16px;text-align:center;font-size:var(--of-fs-h3);font-weight:600;line-height:1.5;color:var(--of-ink);word-break:keep-all}
+#of-draft p.of-empty-guide,#of-draft #of-local-links-results p.of-empty-guide{display:grid;min-height:260px;margin:0;color:var(--of-ink);font-size:var(--of-fs-base)}
+#of-draft .of-empty-ic{display:grid;place-items:center;width:56px;height:56px;border-radius:var(--of-r-lg);background:var(--of-active);color:var(--of-blue)}
+#of-draft .of-empty-ic>svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#of-draft .of-empty-steps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px;justify-items:start;counter-reset:of-todo;font-size:var(--of-fs-sm);font-weight:400;color:var(--of-sub);text-align:left}
+#of-draft .of-empty-steps>li{display:flex;gap:8px;align-items:center;counter-increment:of-todo}
+#of-draft .of-empty-steps>li::before{content:counter(of-todo);display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:var(--of-r-pill);background:var(--of-tint);font-size:var(--of-fs-xs);font-weight:600;color:var(--of-sub)}
+/* ── ① 탭 좌우 두 칸(넓은 창): 왼쪽에 1·2·4·5단계, 오른쪽에 3단계(미리보기). 오른쪽 카드를 따로 스크롤·고정하지 않는다(바닥 고정 줄·크게 보기·위아래 화살표가 패널 스크롤을 기준으로 한다). DOM 순서는 그대로라 낭독 순서도 그대로다 ── */
+@media(min-width:1100px){
+#of-draft #of-vault-steps{display:grid;grid-template-columns:minmax(380px,440px) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:16px;align-items:start;max-width:none}
+#of-draft #of-vault-steps>*{grid-column:1;min-width:0}
+#of-draft #of-vault-steps>#of-vault-step-3{grid-column:2;grid-row:1/span 6;padding:16px 18px;border-color:var(--of-line);background:var(--of-panel);opacity:1}
+#of-draft #of-vault-steps>#of-vault-step-3[data-state=now]{border-color:color-mix(in srgb,var(--of-blue) 55%,var(--of-line))}
+#of-draft #of-vault-steps>#of-vault-step-3>.of-vault-dock{margin:10px -18px -16px}
+#of-draft #of-vault-steps #of-vault-step-1-content{grid-template-columns:minmax(0,1fr)}
+}
+#of-draft .of-pane-guide{min-height:320px;color:var(--of-sub);font-weight:400}
+/* ── 글 정돈: 내용은 그대로 두고 무게만 낮춘다 ── */
+#of-draft .of-vault-done{border-color:transparent;background:var(--of-tint)}
+#of-draft .of-convert-advanced-note,#of-draft .of-vault-folder>div>small{color:var(--of-sub)}
+#of-draft .of-vault-head .of-step-hint{margin-top:4px}
+/* ── 화살표: 글자(▸ ▾ ▶) 대신 CSS로 그린 꺾쇠. 펼치면 돈다 ── */
+#of-draft .of-step-card[data-peekable=true]>.of-step-head>.of-step-sum::after,#of-draft .of-step-card[data-peekable=true]>.of-step-head[aria-expanded=true]>.of-step-sum::after,#of-draft summary::before{content:"";display:inline-block;flex:none;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;color:var(--of-sub);transform:rotate(-45deg);transition:transform .18s var(--of-ease);vertical-align:2px}
+#of-draft .of-step-card[data-peekable=true]>.of-step-head>.of-step-sum::after{margin-left:8px;margin-right:2px}
+#of-draft .of-step-card[data-peekable=true]>.of-step-head[aria-expanded=true]>.of-step-sum::after,#of-draft details[open]>summary::before{transform:rotate(45deg)}
+#of-draft summary{list-style:none}
+#of-draft summary::-webkit-details-marker{display:none}
+#of-draft summary::before{margin-right:9px;margin-left:2px}
+/* ── 움직임: hidden만 바뀌는 요소에만 건다(통째로 다시 그리는 목록에는 걸지 않는다) ── */
+@keyframes of-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes of-fade{from{opacity:0}to{opacity:1}}
+#of-draft .of-step-body:not([hidden]){animation:of-rise .22s var(--of-ease)}
+#of-draft [role=tabpanel]:not([hidden]){animation:of-fade .18s ease-out}
+#of-draft .of-empty-guide{animation:of-rise .25s var(--of-ease)}
 @media(max-width:1050px){#of-draft .of-tabs>.of-tab-flow>button[role=tab]{padding:0 6px}}
 @media(max-width:640px){#of-draft .of-flow-step{padding:6px 12px}}
-@media (prefers-reduced-motion:reduce){#of-draft .of-now-line .of-now-dots>button::before{transition:none}
+@media (prefers-reduced-motion:reduce){#of-draft .of-step-body,#of-draft [role=tabpanel],#of-draft .of-empty-guide{animation:none}#of-draft .of-step-sum::after,#of-draft summary::before{transition:none}#of-draft .of-now-line .of-now-dots>button::before{transition:none}
 #of-draft button,#of-draft input,#of-draft select,#of-draft textarea,#of-draft summary,#of-draft .of-step-card,#of-draft .of-step-card>.of-step-head,#of-draft .of-table tbody tr{transition:none}
 #of-draft button:active:not(:disabled):not(.link):not(.of-file-name){transform:none}
 }
