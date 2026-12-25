@@ -340,5 +340,31 @@ class DamageTests(Case):
         self.assertEqual(set(updates.load(self.root)['problems']), set(approvals.ENGINES))
 
 
+class ClosedPackagesTests(unittest.TestCase):
+    """Which package.json files name packages whose dependencies must be pinned."""
+    def runtime(self, files):
+        self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
+        runtime = Path(self.temp.name).resolve() / 'runtime'
+        for name, data in files.items():
+            (runtime / name).parent.mkdir(parents=True, exist_ok=True)
+            (runtime / name).write_text(json.dumps(data))
+        return runtime
+
+    def test_package_json_in_a_folder_inside_a_package_is_not_a_package(self):
+        updates._closed(self.runtime({'node_modules/kordoc/package.json': {'name': 'kordoc'},
+            'node_modules/kordoc/benchmark/package.json': {'dependencies': {'not-pinned': '1.0.0'}},
+            'node_modules/kordoc/examples/deep/package.json': {'dependencies': {'not-pinned': '1.0.0'}}}))
+
+    def test_scoped_and_nested_packages_need_their_dependencies(self):
+        for path in ('node_modules/@scope/part/package.json', 'node_modules/kordoc/node_modules/inner/package.json',
+                     'node_modules/kordoc/node_modules/@scope/part/package.json'):
+            with self.assertRaises(ValueError) as raised:
+                updates._closed(self.runtime({'node_modules/kordoc/package.json': {'name': 'kordoc'},
+                                              path: {'dependencies': {'not-pinned': '1.0.0'}}}))
+            self.assertEqual(str(raised.exception), 'ENGINE_UPDATE_DEPENDENCY_NOT_PINNED')
+        updates._closed(self.runtime({'node_modules/@scope/part/package.json': {'dependencies': {'kordoc': '1.0.0'}},
+                                      'node_modules/kordoc/package.json': {'name': 'kordoc'}}))
+
+
 if __name__ == '__main__':
     unittest.main()

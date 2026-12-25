@@ -5,6 +5,10 @@ Run with --output src/.local-runs/GROUP/run-NNN (must not already exist): src/ h
 run_omniforge.py and omniforge/, which project_scope requires of its data root.
 A hash-checked candidate copy enables the existing explicit project_scope guard;
 it never weakens or patches the engine's path/RSS protections.
+
+--engine-updates ROOT (used by approve_engine.py) runs the same conversions with the engines selected in ROOT,
+an engine_updates folder, in place of the bundled ones. That run writes ENGINE-QUALITY-RESULT.json under its own
+schema, so it can never stand in for the product gate's QUALITY-RESULT.json.
 """
 import argparse
 import hashlib
@@ -30,7 +34,7 @@ def pins(root):
 def write(path,value):path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
 
 
-def worker(output):
+def worker(output,updates_root=None):
     candidate=output/'candidate'
     sys.path.insert(0,str(candidate))
     from omniforge import documents,convert as core,tools,portable
@@ -40,6 +44,17 @@ def worker(output):
     portable.verify_files(RESOURCES,manifest)
     tools.PORTABLE_RECEIPTS=portable.bindings(RESOURCES,manifest)
     tools.JAVA=portable.resource_file(RESOURCES,manifest['java'])
+    if updates_root is not None:
+        # As portable.engine_scope does in the installed app: each selected engine, checked file by file, replaces the bundled one.
+        from omniforge import engine_approvals,engine_updates
+        loaded=engine_updates.load(updates_root)
+        assert loaded['engines'] and not loaded['problems'],'QUALITY_ENGINE_UPDATE_UNUSABLE: '+json.dumps(loaded['problems'])
+        runtimes=portable.update_runtimes(RESOURCES,manifest)
+        for engine,record in loaded['engines'].items():
+            tools.PORTABLE_RECEIPTS[engine]=portable.engine_receipt(engine,record['version'],Path(record['path']),updates_root,
+                record['artifacts'],record['source_url'],record['package_hash'],py=runtimes['python'],node=runtimes['node'],java=runtimes['java'])
+        engine_approvals.use_fetched(loaded['list'])
+        write(output/'ENGINES.json',{engine:tools.active(engine)['version'] for engine in sorted(tools.TARGETS)})
     core.load_installed_runtime()
     baseline=json.loads((FIXTURES/'baseline.json').read_text());results=[]
     with run_omniforge.project_scope(str(REPO)):
@@ -72,13 +87,15 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--worker',action='store_true',help=argparse.SUPPRESS)
+    parser.add_argument('--engine-updates',type=Path,help='engine_updates folder whose selected engines replace the bundled ones (approval check only)')
     args=parser.parse_args();output=args.output.absolute()
+    updates_root=args.engine_updates.absolute() if args.engine_updates else None
     try:relative=output.relative_to(REPO)
     except ValueError:raise SystemExit('QUALITY_OUTPUT_OUTSIDE_PROJECT')
     if len(relative.parts)!=3 or relative.parts[0]!='.local-runs' or not re.fullmatch(r'run-\d{3,}',relative.parts[2]):
         raise SystemExit('QUALITY_OUTPUT_EXPECTED_LOCAL_RUN')
     if any(p.is_symlink() for p in (output,*output.parents)):raise SystemExit('QUALITY_OUTPUT_SYMLINK')
-    if args.worker:return worker(output)
+    if args.worker:return worker(output,updates_root)
     baseline=json.loads((FIXTURES/'baseline.json').read_text())
     for name,expected in baseline['fixtures'].items():
         if digest(FIXTURES/name)!=expected:raise SystemExit('QUALITY_FIXTURE_CHANGED: '+name)
@@ -89,7 +106,8 @@ def main():
     if pins(candidate)!=source:raise SystemExit('QUALITY_CANDIDATE_COPY_CHANGED')
     python=RESOURCES/'runtime/python/bin/python3'
     with (output/'worker.log').open('w') as log:
-        proc=subprocess.run([str(python),'-B',str(Path(__file__).resolve()),'--worker','--output',str(output)],stdout=log,stderr=subprocess.STDOUT,timeout=900)
+        proc=subprocess.run([str(python),'-B',str(Path(__file__).resolve()),'--worker','--output',str(output),
+                             *(['--engine-updates',str(updates_root)] if updates_root else [])],stdout=log,stderr=subprocess.STDOUT,timeout=900)
     observations=json.loads((output/'OBSERVED.json').read_text()) if (output/'OBSERVED.json').is_file() else []
     rows={x['format']:x for x in observations}
     checks=[compare_result(rows.get(row['format'],{}),row) for row in baseline['results']]
@@ -102,8 +120,13 @@ def main():
             'worker_exit_code':proc.returncode,'source_unchanged':unchanged,
             'checks':checks,'corrupt_rejected':corrupt,'limitations':baseline['limitations'],
             'passed':proc.returncode==0 and unchanged and corrupt['passed'] and all(r['passed'] for r in checks)}
-    write(output/'QUALITY-RESULT.json',report)
-    print(json.dumps({'report':str(output/'QUALITY-RESULT.json'),'passed':report['passed']},ensure_ascii=False))
+    name='QUALITY-RESULT.json'
+    if updates_root:
+        report.update(schema='omniforge.engine-approval-quality.v1',engine_updates=str(updates_root),
+                      engines=json.loads((output/'ENGINES.json').read_text()) if (output/'ENGINES.json').is_file() else None)
+        name='ENGINE-QUALITY-RESULT.json'
+    write(output/name,report)
+    print(json.dumps({'report':str(output/name),'passed':report['passed']},ensure_ascii=False))
     return 0 if report['passed'] else 1
 
 if __name__=='__main__':raise SystemExit(main())

@@ -25,6 +25,12 @@
         "version": "0.2.4",
         "source_url": "https://pypi.org/pypi/firecrawl-anydoc/0.2.4/json",
         "package_hash": "b2a01eecaa0b99f99ff6749a098f8c7a5250d41db9c53673eb93536ad575bfed"
+      },
+      {
+        "version": "0.2.5",
+        "source_url": "https://pypi.org/pypi/firecrawl-anydoc/0.2.5/json",
+        "package_hash": "ae64ddc76da8a715949fd0bac229a5b72b5ffcf4ff171f1ee2e79b6dfeb98b55",
+        "tree_sha256": "05408792dfd4d83e903b6b440c4e5050be288e9ca2f957663e20ae0ff3fd087c"
       }
     ]
   }

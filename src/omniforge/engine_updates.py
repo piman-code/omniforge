@@ -149,7 +149,9 @@ def _closed(runtime):
     """
     for manifest in sorted(runtime.rglob('package.json')):
         folder = manifest.parent
-        if folder.parent.name != 'node_modules' and folder.parent.parent.name != 'node_modules': continue
+        # A package is node_modules/<name> or node_modules/@<scope>/<name>. A package.json deeper inside one (a
+        # benchmark or example folder) is not a package, and what it names is not needed to run the engine.
+        if folder.parent.name != 'node_modules' and not (folder.parent.name.startswith('@') and folder.parent.parent.name == 'node_modules'): continue
         try: needed = json.loads(manifest.read_bytes().decode('utf-8')).get('dependencies') or {}
         except (UnicodeError, ValueError, RecursionError, AttributeError): _fail('PACKAGE_MANIFEST_INVALID')
         if not isinstance(needed, dict): _fail('PACKAGE_MANIFEST_INVALID')
