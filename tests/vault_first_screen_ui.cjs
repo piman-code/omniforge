@@ -65,8 +65,9 @@ const measure=page=>page.evaluate(()=>{
    assert.deepEqual(v.toggles,['','보기','보기','보기','보기']);assert.deepEqual(v.sums,['폴더를 고르면 자동으로 맞춰요','폴더를 고르면 자동으로 만들어요','미리보기에서 고른 문서를 넣어요','저장과 따로 쓸 수 있어요']);
    assert.deepEqual(v.primary,['of-vault-open-preview'],name+': one strong button on the first screen');assert.equal(await page.locator('#of-vault-open').count(),0,'no separate [열기]');
    assert.ok(v.controls<=14,name+': the first screen keeps few things to press: '+v.controls);counts[name]=v.controls;fits(v,'first');
-   if(width>=1055)assert.ok(v.folders.length===2&&v.folders[0][1]===v.folders[1][1]&&v.folders[0][2]<=v.folders[1][0],name+': the two folder boxes sit side by side '+JSON.stringify(v.folders));
-   else assert.ok(v.folders[0][3]<=v.folders[1][1],name+': the two folder boxes stack on a phone '+JSON.stringify(v.folders));
+   // 2026-12-26(파이맨 결정): 1100px부터 ①은 좌우 두 칸이고 왼쪽 칸이 좁아 두 폴더 상자는 위아래로 쌓인다. 그 사이(1055~1099px)에서만 나란히 선다.
+   if(width>=1055&&width<1100)assert.ok(v.folders.length===2&&v.folders[0][1]===v.folders[1][1]&&v.folders[0][2]<=v.folders[1][0],name+': the two folder boxes sit side by side '+JSON.stringify(v.folders));
+   else assert.ok(v.folders.length===2&&v.folders[0][3]<=v.folders[1][1],name+': the two folder boxes stack in the narrow left column and on a phone '+JSON.stringify(v.folders));
    // ⑤는 폴더를 고르기 전에도 [보기]로 펼쳐진다(저장과 따로 쓰는 칸)
    await page.locator('#of-vault-step-5-fix').click();await wait(200);v=await measure(page);assert.equal(v.bodies[4],true,name+': ⑤ opens on its own');assert.equal(v.toggles[4],'접기');
    await page.locator('#of-vault-step-5-fix').click();await wait(200);
