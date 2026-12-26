@@ -97,7 +97,7 @@ def conversion_profile(source=None, *, markdown_with_html=False, split_pdf=False
                            'ocr':False,'jvm_calls':0,'resource_admission':admission,
                            'source_image_preservation':preservation, **selected_options},
                 'implementation_sha256':{name:digest(PROJECT/'omniforge'/name) for name in modules}}
-    modules = ("convert.py", "conversion_options.py", "pdf_html_tables.py", "quality.py", "layout.py", "tables.py", "evidence.py", "list_markers.py", "pdf_page_recovery.py", "note_package.py", "obsidian_export.py", "markdown_privacy.py", "source_image.py", "word_boundaries.py", "pdf_image_fragments.py")
+    modules = ("convert.py", "conversion_options.py", "pdf_scan_ocr.py", "pdf_scan_ocr_worker.py", "vision_text.py", "pdf_html_tables.py", "quality.py", "layout.py", "tables.py", "evidence.py", "list_markers.py", "pdf_page_recovery.py", "note_package.py", "obsidian_export.py", "markdown_privacy.py", "source_image.py", "word_boundaries.py", "pdf_image_fragments.py")
     return {"schema": RESULT_SCHEMA,
             "engine": {"name": "OpenDataLoader PDF", "version": version,
                        "jar_sha256": digest(JAR), "java_sha256": digest(JAVA)},
@@ -235,7 +235,7 @@ def is_complete(run):
 
 def convert(source, root, timeout=120, *, cancelled=None, on_started=None,
             lock_fd=None, expected_source_hash=None, source_root=None, markdown_with_html=False,
-            split_pdf=False, pdf_chunk_pages=40, split_small=False):
+            split_pdf=False, pdf_chunk_pages=40, split_small=False, page_range_child=False):
     from .process import Cancelled, run_process
 
     def checkpoint():
@@ -302,7 +302,37 @@ def convert(source, root, timeout=120, *, cancelled=None, on_started=None,
         # have dropped that text. Ordinary converter admission stays unchanged.
         if (not any(text.strip() for text in pages)
                 and profile['options'].get('resource_admission',{}).get('route')!='bounded_source_text_and_image'):
-            raise ValueError("OCR_REQUIRED_NO_EXTRACTABLE_TEXT")
+            # A scan: no page has a text layer. It used to be refused here (OCR_REQUIRED_NO_EXTRACTABLE_TEXT).
+            # Its pages are now read on this Mac, as a result that always needs review. A PDF with a text
+            # layer on any page never takes this branch, so its conversion is unchanged.
+            from . import pdf_scan_ocr
+            if len(pages)>pdf_scan_ocr.MAX_PAGES:raise ValueError("OCR_REQUIRED_NO_EXTRACTABLE_TEXT")
+            quality,recognition=pdf_scan_ocr.convert_scanned(copy,payload,run,page_count=len(pages),
+                timeout=timeout,cancelled=cancelled,lock_fd=lock_fd,allow_unrecognized=page_range_child)
+            record.update(quality=quality,reference={**reference,'reference_text_policy':'none: source has no text layer'},
+                          result_kind='scanned_page_text_recognition',
+                          source_unchanged=digest(source)==source_hash,
+                          copy_unchanged=digest(copy)==source_hash)
+            record['format_detection']['engine']='apple-vision-text-recognition'
+            record['processing'].update(actual_engine='Apple Vision on-device text recognition',ocr_used=True,
+                opendataloader_calls=0,jvm_calls=0,scan_text_recognition=recognition,
+                implementation_sha256={name:digest(PROJECT/'omniforge'/name) for name in pdf_scan_ocr.modules()},
+                support_limits={'content':'recognized text of scanned pages; candidate only, original comparison required',
+                                'formatting':'reading order and table rows by position; headings and cells not reconstructed',
+                                'images':'page images not included'})
+            if not record['source_unchanged'] or not record['copy_unchanged']:raise ValueError('INPUT_CHANGED')
+            write_new(payload/'quality.json',quality)
+            record['artifacts']=[{'path':str(p.relative_to(payload)),'bytes':p.stat().st_size,'sha256':digest(p)}
+                                 for p in sorted(payload.rglob('*')) if p.is_file()]
+            record.update(status='converted',result_directory='results',markdown='source.md')
+            write_new(payload/'manifest.json',record)
+            checkpoint()
+            publish(payload,run/'results')
+            write_new(run/'completed.json',{'status':'completed','quality_status':'needs_review',
+                'result_kind':'scanned_page_text_recognition',
+                'manifest_sha256':digest(run/'results/manifest.json')})
+            if not is_complete(run):raise ValueError('COMPLETION_READBACK_FAILED')
+            return run,record
         if profile['options'].get('resource_admission',{}).get('route')=='bounded_source_text_and_image':
             from .source_image import preserve_complex_pdf
             _,quality,preservation=preserve_complex_pdf(copy,payload,pages,

@@ -842,7 +842,7 @@ class LongPdf(unittest.TestCase):
                              "INSERT INTO jobs VALUES('PDF000001','failed','LIBRARY_FILE_TIMEOUT');"
                              "INSERT INTO jobs VALUES('PDF000002','failed','PDF_CHUNK_PARTIAL');"
                              "INSERT INTO jobs VALUES('PDF000003','failed','LIBRARY_FILE_TIMEOUT');"   # no ledger: not a split PDF
-                             "INSERT INTO jobs VALUES('PDF000004','failed','DOCUMENT_MEMORY_BUDGET_EXCEEDED');"
+                             "INSERT INTO jobs VALUES('PDF000004','failed','LIBRARY_OUTPUT_PACKAGE_LIMIT');"   # smaller ranges do not shrink the result
                              "INSERT INTO jobs VALUES('PDF000005','completed',NULL);")
         self.receipt('PDF000001', 1, 40, 'completed')
         self.receipt('PDF000001', 41, 80, 'failed')

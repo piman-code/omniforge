@@ -177,9 +177,9 @@ def convert_png(source, destination, *, timeout=120, cancelled=None, lock_fd=Non
         ocr['error'] = probe['reason']
     else:
         command = [probe['executable'], str(prepared_path), str(work / 'recognized'),
-                   '-l', 'kor+eng', '--psm', '3', '--dpi', '300', 'txt']
+                   '-l', 'kor+eng', '--psm', '3', '--dpi', '300', '-c', 'tessedit_create_txt=1']
         if mode == 'precise':
-            command.append('tsv')
+            command += ['-c', 'tessedit_create_tsv=1']
         write_new(work / 'command.json', command)
         limited = False
 
@@ -334,7 +334,7 @@ def _precise(canvas, work, destination, probe, baseline, ocr, deadline, dimensio
             prepared=prepared.resize((canvas.width*scale,canvas.height*scale),Image.Resampling.LANCZOS)
         path=work/'precise.png'
         with path.open('xb') as handle:prepared.save(handle,format='PNG')
-        command=[probe['executable'],str(path),str(work/'precise'),'-l','kor+eng','--psm','11','--dpi','300','txt','tsv']
+        command=[probe['executable'],str(path),str(work/'precise'),'-l','kor+eng','--psm','11','--dpi','300','-c','tessedit_create_txt=1','-c','tessedit_create_tsv=1']
         write_new(work/'precise-command.json',command)
         stage=time.monotonic()
         if deadline-stage<=0:raise subprocess.TimeoutExpired(command,0)

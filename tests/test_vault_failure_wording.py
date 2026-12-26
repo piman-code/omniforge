@@ -21,7 +21,8 @@ SEEN = ['PDF_SOURCE_ADMISSION_PAGE_LIMIT', 'PDF_SOURCE_CONTAINER_BYTE_LIMIT', 'L
 # Causes that fail the same way again (password, scan, limits, broken structure) recommend [건너뛰기]; the rest retry.
 LASTING = ('secret', 'scan', 'sparse', 'large', 'pages', 'bytes', 'package', 'heavypage', 'table', 'slides', 'format', 'pptx', 'ppt', 'empty',
            'malformed', 'emptyout', 'text', 'image', 'source', 'pdfimage', 'html')
-RETRY = ('transient', 'internal', 'crowded', 'long', 'changed', 'timeout', 'crash')
+RETRY = ('transient', 'internal', 'crowded', 'long', 'changed', 'timeout', 'crash',
+         'scanold')   # a scan an earlier version refused: text recognition reads it now
 
 
 class VaultFailureWordingTests(unittest.TestCase):

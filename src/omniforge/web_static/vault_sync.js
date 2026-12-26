@@ -105,7 +105,8 @@
   const limitNote = value => value ? '(' + value + ')' : '';
   const FAILURE_CAUSES = {
     secret:{text:'암호가 걸린 문서예요. 암호를 푼 사본을 원본 폴더에 넣으면 변환할 수 있어요.', advice:'skip'},
-    scan:{text:'글자가 없는 스캔 PDF예요. 지금은 글자 인식(OCR)을 지원하지 않아요. 건너뛰기를 권해요.', advice:'skip'},
+    scan:{text:'글자가 없는 스캔 PDF예요. 이 Mac 안에서 글자 인식(OCR)을 해 봤지만 읽을 수 있는 글자를 찾지 못했어요. 손글씨만 있거나 아주 흐린 스캔일 수 있어요. 건너뛰기를 권해요.', advice:'skip'},
+    scanold:{text:'글자가 없는 스캔 PDF라서 예전에는 변환하지 못했어요. 이제는 이 Mac 안에서 글자 인식(OCR)으로 읽을 수 있으니 다시 시도해 보세요.', advice:'retry'},
     sparse:{text:'글자를 거의 읽어 내지 못한 PDF예요(스캔이거나 글꼴이 깨짐). 지금은 글자 인식(OCR)을 지원하지 않아요. 글자가 있는 PDF로 다시 저장한 사본을 원본 폴더에 넣거나 건너뛰어 주세요.', advice:'skip'},
     large:{text:'문서가 너무 커서 변환하지 못했어요. PDF는 [다시 시도]를 고르면 앱이 쪽을 잘게 나눠서 바꿔요. 그래도 안 되거나 다른 형식이면 쪽을 나눈 사본을 원본 폴더에 넣어 주세요.', advice:'skip'},
     pages:{text:l => '쪽수가 한도' + limitNote(l.pdf_pages ? l.pdf_pages + '쪽' : '') + '를 넘어요. 쪽을 나눈 사본을 원본 폴더에 넣으면 변환할 수 있어요.', advice:'skip'},
@@ -138,7 +139,7 @@
     crash:{text:'변환기가 이 문서를 바꾸다가 오류로 멈췄어요. 다시 시도해 보고, 또 실패하면 원래 프로그램에서 새 이름으로 저장한 사본을 원본 폴더에 넣거나 건너뛰어 주세요.', advice:'retry'},
     pdfimage:{text:'PDF 안에 이 앱이 다루지 못하는 형식의 그림이 들어 있어요. 미리보기 앱 등에서 PDF로 다시 내보낸 사본을 원본 폴더에 넣으면 변환될 수 있어요.', advice:'skip'}};
   const FAILURE_REASON_CAUSE = {PASSWORD_REQUIRED:'secret', DOCUMENT_ENCRYPTED:'secret', ANYDOC_ENCRYPTED_DOCUMENT:'secret',
-    OCR_REQUIRED_NO_EXTRACTABLE_TEXT:'scan', DOCUMENT_MEMORY_BUDGET_EXCEEDED:'large', LIBRARY_MEMORY_BUDGET_EXCEEDED:'crowded',
+    OCR_REQUIRED_NO_EXTRACTABLE_TEXT:'scanold', SCAN_TEXT_NOT_RECOGNIZED:'scan', DOCUMENT_MEMORY_BUDGET_EXCEEDED:'large', LIBRARY_MEMORY_BUDGET_EXCEEDED:'crowded',
     EXISTING_CONVERTER_MISSING:'transient', LIBRARY_FILE_TIMEOUT:'timeout', LIBRARY_FILE_CANCELLED:'transient',
     SOURCE_FORMAT_UNKNOWN:'format', DOCUMENT_FORMAT_UNKNOWN:'format', DOCUMENT_UNSUPPORTED:'format', DOCUMENT_CORRUPT:'format', SOURCE_EMPTY:'empty',
     SOURCE_CONTAINER_INVALID:'format', NATIVE_INSPECTION_DOCUMENT_FAILED:'format', SOURCE_CONTAINER_RESOURCE_LIMIT:'large',

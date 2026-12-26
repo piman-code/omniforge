@@ -25,11 +25,15 @@ MAX_FILES = 12000
 MAX_NODES = 250000
 
 
+STORE_RELEASE_BYTES = 64 * 1024**2
+
+
 def _verify_page_range(original, derived, first, last):
     """Bind every selected page's semantic text and visible pixels to its source."""
     import pymupdf
     if len(derived) != last-first+1 or derived.needs_pass:
         raise ValueError('PDF_CHUNK_COPY_CHANGED')
+    decoded = 0
     for index in range(len(derived)):
         before, after = original[first+index-1], derived[index]
         check = None
@@ -41,6 +45,15 @@ def _verify_page_range(original, derived, first, last):
             if (a.width,a.height,a.samples) != (b.width,b.height,b.samples):
                 check = 'pixels'
             del a, b
+        # Decoded page images stay in MuPDF's store: a range of image-heavy pages (a scan) then holds every
+        # page at once and meets the per-document memory budget before any converter runs. The store is
+        # emptied once enough image data has gone through, not on every page: emptying it also drops the
+        # fonts, and a text PDF that reloads its fonts on each page is checked about ten times slower.
+        decoded += 2*sum(image[2]*image[3]*4 for image in before.get_images())
+        del before, after
+        if decoded > STORE_RELEASE_BYTES:
+            pymupdf.TOOLS.store_shrink(100)
+            decoded = 0
         if check:
             exc = ValueError('PDF_CHUNK_SOURCE_PAGE_CHANGED')
             exc.document_context = {'first_page':first,'last_page':last,
@@ -375,6 +388,7 @@ def merge_parts(parts, payload, *, source_hash, profile, page_total, source=None
         if core.digest(working_input)!=part['copy_sha256']:
             raise ValueError('PDF_CHUNK_COPY_CHANGED')
         document = _json(root / 'source.json')
+        recognized = isinstance(document,dict) and document.get('text_origin') == 'on_device_text_recognition'
         if (isinstance(document,dict) and document.get('schema') == 'omniforge.pdf-source-text.v1'
                 and isinstance(document.get('pages'),list)):
             raw_pages=document['pages']
@@ -384,11 +398,15 @@ def merge_parts(parts, payload, *, source_hash, profile, page_total, source=None
             # never represent these as inferred editable tables.
             document={'number of pages':len(raw_pages),'kids':[
                 {'type':'source text','id':index,'page number':page['page'],
-                 'content':page['text'],'source_route':'bounded_source_text',
+                 'content':page['text'],'source_route':'on_device_text_recognition' if recognized else 'bounded_source_text',
                  'text_sha256':page['text_sha256']} for index,page in enumerate(raw_pages)]}
         if not isinstance(document, dict) or document.get('number of pages') != last-first+1 or not isinstance(document.get('kids'), list):
             raise ValueError('PDF_CHUNK_STRUCTURE_INVALID')
         markdown = (root / 'source.md').read_text()
+        if recognized:
+            from .pdf_scan_ocr import NOTICE
+            if not markdown.startswith(NOTICE+'\n\n'):raise ValueError('PDF_CHUNK_STRUCTURE_INVALID')
+            markdown = markdown[len(NOTICE)+2:]
         if [int(match.group(1)) for match in PAGE_PATTERN.finditer(markdown)] != list(range(1,last-first+2)):
             raise ValueError('PDF_CHUNK_PAGE_MARKERS_INVALID')
         asset_map = {}
@@ -438,7 +456,9 @@ def merge_parts(parts, payload, *, source_hash, profile, page_total, source=None
         child_quality.append({'first_page':first,'last_page':last,'quality':manifest.get('quality',{})})
         actual_routes.append({'first_page':first,'last_page':last,
             'actual_engine':manifest.get('processing',{}).get('actual_engine') or manifest.get('engine',{}).get('name','unknown'),
-            'source_text_preservation_route':manifest.get('result_kind')=='bounded_source_text_and_partial_images'})
+            'source_text_preservation_route':manifest.get('result_kind')=='bounded_source_text_and_partial_images',
+            'text_recognition_route':recognized,
+            'pages_without_recognized_text':len(manifest.get('quality',{}).get('dimensions',{}).get('text_integrity',{}).get('pages_without_recognized_text',[])) if recognized else 0})
         evidence_parts.append({'first_page':first,'last_page':last,'prefix':prefix,
             'input_path':working_input.relative_to(run_root).as_posix(),
             'copy_sha256':part['copy_sha256'],'manifest_sha256':part['manifest_sha256'],
@@ -446,6 +466,16 @@ def merge_parts(parts, payload, *, source_hash, profile, page_total, source=None
             'id_map':[{'original_id':key,'derived_id':value} for key,value in id_map.items()]})
     if cursor != page_total+1:
         raise ValueError('PDF_CHUNK_COVERAGE_INVALID')
+    read = [row for row in actual_routes if row['text_recognition_route']]
+    if read:
+        from .pdf_scan_ocr import NOTICE, PARTIAL_NOTICE
+        if len(read) == len(actual_routes):
+            # Each range passes its unread pages on; a document nothing was read from is still a failure.
+            if sum(row['pages_without_recognized_text'] for row in read) == page_total:
+                raise ValueError('SCAN_TEXT_NOT_RECOGNIZED')
+            blocks.insert(0, NOTICE)
+        else:
+            blocks.insert(0, PARTIAL_NOTICE % ', '.join('%d~%d쪽' % (row['first_page'], row['last_page']) for row in read[:40]))
     result = '\n\n'.join(blocks)
     put(payload / 'source.md',result.encode())
     put(payload / 'source.json',(json.dumps(merged,ensure_ascii=False,indent=2)+'\n').encode())
@@ -722,7 +752,8 @@ def convert(source, root, timeout=120, *, cancelled=None, on_started=None, lock_
         routes=quality.get('actual_engine_by_range',[])
         actual_engines=sorted({row['actual_engine'] for row in routes})
         record['processing'].update(actual_engine=actual_engines[0] if len(actual_engines)==1 else 'mixed PDF engines',
-            actual_engine_by_range=routes,actual_engines=actual_engines)
+            actual_engine_by_range=routes,actual_engines=actual_engines,
+            ocr_used=any(row.get('text_recognition_route') for row in routes))
         record.update(status='converted',quality=quality,reference={'pages':count,'reference_engine':'bounded child references'},
                       source_unchanged=core.digest(source)==source_hash,
                       copy_unchanged=core.digest(ledger/'source.pdf')==source_hash and core.digest(run/'input/source.pdf')==source_hash,
@@ -791,7 +822,8 @@ def _inspect_main(work):
                                 lambda:stopped[0],document_source=source):
                             child_run,child=core.convert(source,target,request['deadline_seconds'],
                                 source_root=source.parent,cancelled=lambda:stopped[0],lock_fd=inherited_lock,
-                                expected_source_hash=request['source_sha256'],markdown_with_html=request['markdown_with_html'])
+                                expected_source_hash=request['source_sha256'],markdown_with_html=request['markdown_with_html'],
+                                page_range_child=True)
                         if not core.is_complete(child_run):raise ValueError('PDF_CHUNK_COMPLETION_FAILED')
                         outcome.update(status='completed',run=str(child_run),manifest_sha256=core.digest(child_run/'results/manifest.json'))
                     elif operation=='merge':

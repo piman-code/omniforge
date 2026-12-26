@@ -478,7 +478,7 @@ const result=(blocked=[])=>({fingerprint:'f',settings_version:3,counts:{new:3,ex
   const expect={
    '수업/암호.pdf':['암호가 걸린 문서예요. 암호를 푼 사본을 원본 폴더에 넣으면 변환할 수 있어요.','skip'],
    '수업/잠김.pdf':['암호가 걸린 문서예요. 암호를 푼 사본을 원본 폴더에 넣으면 변환할 수 있어요.','skip'],
-   '수업/스캔.pdf':['글자가 없는 스캔 PDF예요. 지금은 글자 인식(OCR)을 지원하지 않아요.','skip'],
+   '수업/스캔.pdf':['글자가 없는 스캔 PDF라서 예전에는 변환하지 못했어요. 이제는 이 Mac 안에서 글자 인식(OCR)으로 읽을 수 있으니 다시 시도해 보세요.','retry'],
    '수업/큰문서.pdf':['문서가 너무 커서 변환하지 못했어요.','skip'],
    '수업/도구.pdf':['일시적인 문제일 수 있어요. 다시 시도해 보세요.','retry'],
    '수업/시간.pdf':['문서 하나에 정해진 시간 안에 변환을 끝내지 못했어요. 긴 PDF는 앱이 쪽을 나눠 끝난 부분부터 이어서 바꾸고, 더 진전이 없을 때만 여기에 남아요. 다시 시도해 볼 수 있고, 쪽을 나눈 사본을 원본 폴더에 넣으면 더 확실해요.','retry'],
@@ -493,16 +493,16 @@ const result=(blocked=[])=>({fingerprint:'f',settings_version:3,counts:{new:3,ex
    assert.equal(retry(rel).parentElement.textContent,advice==='retry'?'다시 시도 (권장)':'다시 시도',rel);
    assert.equal(skipBtn(rel).textContent,advice==='skip'?'건너뛰기로 표시 (권장)':'건너뛰기로 표시',rel);
   }
-  assert.equal(s.text('of-vault-start'),'선택한 5개 볼트에 저장');
+  assert.equal(s.text('of-vault-start'),'선택한 6개 볼트에 저장');
   checks.push('each library cause reads as its own sentence; transient and unknown/old-record failures start checked with [다시 시도 (권장)], lasting ones start unchecked with [건너뛰기로 표시 (권장)]');
-  const RETRIED=['수업/도구.pdf','수업/모름.pdf','수업/시간.pdf','수업/옛기록.pdf','수업/취소.pdf'];
+  const RETRIED=['수업/도구.pdf','수업/모름.pdf','수업/스캔.pdf','수업/시간.pdf','수업/옛기록.pdf','수업/취소.pdf'];
   s.g('of-vault-select-none').click();s.g('of-vault-select-all').click();
   assert.deepEqual(inputs().filter(b=>b.dataset.rel&&b.checked).map(b=>b.dataset.rel).sort(),RETRIED);
-  assert.match(s.text('of-vault-start-detail'),/그중 다시 시도 5개/);s.g('of-vault-start').click();assert.equal(s.dialog(),null);await tick(30);
+  assert.match(s.text('of-vault-start-detail'),/그중 다시 시도 6개/);s.g('of-vault-start').click();assert.equal(s.dialog(),null);await tick(30);
   const sb=s.calls.find(c=>c.action==='start').body;assert.deepEqual([...sb.retry].sort(),RETRIED);assert.deepEqual([...sb.selected].sort(),RETRIED);
   checks.push('[이 칸 모두 고르기] adds transient and unknown failures but not lasting ones; they go to start as retry');
   const job=s.text('of-vault-job');
-  assert.match(job,/수업\/시간\.pdf · 문서 하나에 정해진 시간 안에 변환을 끝내지 못했어요/);assert.match(job,/수업\/스캔\.pdf · 글자가 없는 스캔 PDF예요/);
+  assert.match(job,/수업\/시간\.pdf · 문서 하나에 정해진 시간 안에 변환을 끝내지 못했어요/);assert.match(job,/수업\/스캔\.pdf · 글자가 없는 스캔 PDF라서 예전에는 변환하지 못했어요/);
   assert.match(job,/수업\/취소\.pdf · 변환하지 못했어요\. 다음 미리보기에서/);
   assert.equal(s.window.OmniForgeVaultSync.failureText('VAULT_SYNC_CONVERSION_FAILED','PASSWORD_REQUIRED'),'암호가 걸린 문서예요. 암호를 푼 사본을 원본 폴더에 넣으면 변환할 수 있어요.');
   assert.equal(s.window.OmniForgeVaultSync.failureText('VAULT_SYNC_CONVERSION_FAILED',undefined),PLAIN);

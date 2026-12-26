@@ -196,7 +196,7 @@ def create_candidate(source,destination,*,source_root,selected_pages,timeout=360
             for page in rendered['pages']:
                 check();_engine_unchanged(engine);number=page['page'];base=output/'ocr'/('page-%06d'%number)
                 base.parent.mkdir(exist_ok=True,mode=0o700)
-                command=[engine['executable'],str(output/page['path']),str(base),'-l','kor+eng','--psm','3','--dpi',str(DPI),'txt','tsv']
+                command=[engine['executable'],str(output/page['path']),str(base),'-l','kor+eng','--psm','3','--dpi',str(DPI),'-c','tessedit_create_txt=1','-c','tessedit_create_tsv=1']
                 core.write_new(run/'logs'/('page-%06d.command.json'%number),command)
                 def bounded():
                     check()

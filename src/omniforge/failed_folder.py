@@ -34,9 +34,10 @@ _pages = lambda value: f'({value}쪽)' if isinstance(value, int) and value > 0 e
 # 원인별 문장. 화면(web_static/vault_sync.js FAILURE_CAUSES)과 같은 원인 이름을 쓰고, 노트에 맞게 줄였다.
 CAUSES = {
     'secret': lambda l: '암호가 걸린 문서예요. 암호를 푼 사본을 원본 폴더에 넣으면 다음 저장에서 변환할 수 있어요.',
-    'scan': lambda l: '글자가 없는 스캔 PDF예요. 지금은 글자 인식(OCR)을 지원하지 않아요.',
+    'scan': lambda l: '글자가 없는 스캔 PDF예요. 이 Mac 안에서 글자 인식(OCR)을 해 봤지만 읽을 수 있는 글자를 찾지 못했어요. 손글씨만 있거나 아주 흐린 스캔일 수 있어요.',
+    'scanold': lambda l: '글자가 없는 스캔 PDF라서 예전에는 변환하지 못했어요. 이제는 이 Mac 안에서 글자 인식(OCR)으로 읽을 수 있으니 다시 시도해 보세요.',
     'sparse': lambda l: '글자를 거의 읽어 내지 못한 PDF예요(스캔이거나 글꼴이 깨짐). 글자가 있는 PDF로 다시 저장한 사본이 필요해요.',
-    'large': lambda l: '문서가 너무 커서 변환하지 못했어요. 쪽을 나눈 사본을 원본 폴더에 넣어 주세요.',
+    'large': lambda l: '문서가 너무 커서, 앱이 쪽을 잘게 나눠 다시 해 봤지만 변환하지 못했어요. 쪽을 나눈 사본을 원본 폴더에 넣어 주세요.',
     'pages': lambda l: f"쪽수가 한도{_pages(l.get('pdf_pages'))}를 넘어요. 쪽을 나눈 사본이 필요해요.",
     'long': lambda l: '쪽을 나눠 이어서 바꿨지만 끝내 바꾸지 못한 쪽이 있어요. 그 쪽을 뺀 사본을 원본 폴더에 넣으면 더 확실해요.',
     'bytes': lambda l: f"PDF 파일이 한도{_mb(l.get('pdf_bytes'))}를 넘어요. 그림을 줄인 사본이 필요해요.",
@@ -64,7 +65,7 @@ CAUSES = {
 # 변환기 코드(library jobs.error) → 원인. 화면의 FAILURE_REASON_CAUSE와 같아야 한다(test_vault_failed_folder가 맞춰 본다).
 REASON_CAUSE = {
     'PASSWORD_REQUIRED': 'secret', 'DOCUMENT_ENCRYPTED': 'secret', 'ANYDOC_ENCRYPTED_DOCUMENT': 'secret',
-    'OCR_REQUIRED_NO_EXTRACTABLE_TEXT': 'scan', 'DOCUMENT_MEMORY_BUDGET_EXCEEDED': 'large',
+    'OCR_REQUIRED_NO_EXTRACTABLE_TEXT': 'scanold', 'SCAN_TEXT_NOT_RECOGNIZED': 'scan', 'DOCUMENT_MEMORY_BUDGET_EXCEEDED': 'large',
     'LIBRARY_MEMORY_BUDGET_EXCEEDED': 'crowded', 'EXISTING_CONVERTER_MISSING': 'transient',
     'LIBRARY_FILE_TIMEOUT': 'timeout', 'LIBRARY_FILE_CANCELLED': 'transient',
     'SOURCE_FORMAT_UNKNOWN': 'format', 'DOCUMENT_FORMAT_UNKNOWN': 'format', 'DOCUMENT_UNSUPPORTED': 'format',

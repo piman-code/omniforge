@@ -1994,7 +1994,8 @@ class VaultSync:
             job['conversion'] = {'state': state.get('state'), 'counts': counts,
                                  'active': active, 'preparing': preparing, 'failed': failed}
             if state.get('state') in TERMINAL and not state.get('worker_active') and (
-                    self._retry_once(job) or self._split_small(job, state) or self._continue_long(job, state)):
+                    self._retry_once(job) or self._retry_deferred(job, state) or self._split_small(job, state)
+                    or self._continue_long(job, state)):
                 return self._job_view(job)
             if state.get('state') in TERMINAL and not state.get('worker_active'):
                 if state.get('state') == 'stopped' and not job.get('stop_requested'):
@@ -2038,6 +2039,31 @@ class VaultSync:
                 self.app.start_library(job['queue_id'], 'retry', {})
                 return True
             except Exception as exc:  # A retry that cannot start must not stall saving the rest.
+                job['retry_error'] = _error(exc) if not hasattr(exc, 'code') else exc.code
+                return False
+
+    def _retry_deferred(self, job, state):
+        """A PDF this run skipped because the same version failed before for its size, memory or time, and
+        was never tried in small page ranges, is converted in small ranges now without being asked for.
+        So is a scan an earlier version refused for having no text: it is read with text recognition now.
+        Once per saving run; a document that already failed in small ranges waits for the user as before."""
+        with self.lock:
+            if job.get('deferred_tried') or job.get('stop_requested') or state.get('state') == 'stopped':
+                return False
+            job['deferred_tried'] = True
+            try:
+                queue = self.app.queue(job['queue_id'])
+                split = sorted(job_id for job_id, _ in _small_split_candidates(queue, ('deferred_failed',))
+                               if not _split_tried_before(queue, job_id))
+                targets = sorted(set(split) | set(_refused_scans(queue)))
+                if not targets:
+                    return False
+                for job_id in split:
+                    request_small_split(queue, job_id)
+                self.app.start_library(job['queue_id'], 'retry', {}, only_jobs=targets)
+                job['split_small'] = job.get('split_small', 0) + len(targets)
+                return True
+            except Exception as exc:  # Must not stall saving the rest.
                 job['retry_error'] = _error(exc) if not hasattr(exc, 'code') else exc.code
                 return False
 
@@ -2340,6 +2366,41 @@ def request_small_split(queue, job_id):
     return record(queue, job_id)
 
 
+def _refused_scans(queue):
+    """PDFs this run skipped because an earlier version refused them for having no text layer. Read-only."""
+    import sqlite3
+    try:
+        with sqlite3.connect((Path(queue) / 'queue.sqlite').as_uri() + '?mode=ro', uri=True, timeout=1) as db:
+            rows = db.execute("SELECT j.id, i.relative_path FROM jobs j JOIN library_items i ON i.job_id=j.id "
+                              "WHERE j.state='deferred_failed' AND j.error='OCR_REQUIRED_NO_EXTRACTABLE_TEXT' ORDER BY j.id").fetchall()
+    except (OSError, sqlite3.Error):
+        return []
+    return [job_id for job_id, rel in rows if isinstance(rel, str) and rel.lower().endswith('.pdf')
+            and re.fullmatch(r'[A-Za-z0-9_-]{1,80}', str(job_id))]
+
+
+def _split_tried_before(queue, job_id):
+    """Whether the earlier failure this queue item was skipped for came from a run that had already been asked
+    to convert the document in small page ranges. True also when that cannot be read: then nothing is retried
+    unasked. Read-only."""
+    import sqlite3
+    try:
+        with sqlite3.connect((Path(queue) / 'queue.sqlite').as_uri() + '?mode=ro', uri=True, timeout=1) as db:
+            row = db.execute('SELECT reference_json FROM prior_failures WHERE job_id=?', (job_id,)).fetchone()
+        ref = json.loads(row[0])
+        earlier, attempt = Path(ref['queue_path']), ref['attempt_id']
+        if (not earlier.is_absolute() or type(attempt) is not int or earlier.parent != Path(queue).parent
+                or earlier.is_symlink()):
+            return True
+        with sqlite3.connect((earlier / 'queue.sqlite').as_uri() + '?mode=ro', uri=True, timeout=1) as db:
+            found = db.execute('SELECT job_id FROM attempts WHERE id=?', (attempt,)).fetchone()
+        if not found or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', str(found[0])):
+            return True
+        return (earlier / 'split-requests' / (str(found[0]) + '.json')).is_file()
+    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+        return True
+
+
 def _small_split_candidates(queue, states=('failed',)):
     """[(job id, relative path)] of PDFs in this queue that failed whole with a size, memory or time code and
     were neither converted in page ranges nor asked to be yet. Read-only."""
@@ -2358,7 +2419,9 @@ def _small_split_candidates(queue, states=('failed',)):
 # A runaway guard only: a round goes on from the finished ranges for as long as it gets somewhere.
 LONG_PDF_ROUNDS = 48
 LONG_PDF_MERGE_ROUNDS = 2
-LONG_PDF_CUT = ('LIBRARY_FILE_TIMEOUT', 'PDF_CHUNK_PARTIAL')
+# The memory code: a range that met the per-document memory budget is recorded as failed in the ledger, and
+# the next round converts it as two halves (pdf_chunks.convert), so a retry gets somewhere.
+LONG_PDF_CUT = ('LIBRARY_FILE_TIMEOUT', 'PDF_CHUNK_PARTIAL', 'DOCUMENT_MEMORY_BUDGET_EXCEEDED')
 
 
 def _long_pdf_progress(queue):
@@ -2369,7 +2432,8 @@ def _long_pdf_progress(queue):
     import sqlite3
     queue = Path(queue)
     with sqlite3.connect((queue / 'queue.sqlite').as_uri() + '?mode=ro', uri=True, timeout=1) as db:
-        rows = db.execute("SELECT id FROM jobs WHERE state='failed' AND error IN (?,?)", LONG_PDF_CUT).fetchall()
+        rows = db.execute(f"SELECT id FROM jobs WHERE state='failed' AND error IN ({','.join('?' * len(LONG_PDF_CUT))})",
+                          LONG_PDF_CUT).fetchall()
     found = {}
     for (job_id,) in rows:
         done = tried = pages = total = 0

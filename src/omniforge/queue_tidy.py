@@ -49,7 +49,7 @@ KINDS = ('ledger', 'staging', 'tmp', 'work', 'structure')
 # Scratch folders inside a run. Each is only ever handed to a worker as the place to allocate a new
 # run-NNN folder while the document converts; no later read (reuse, open, download, proofs) names them.
 WORK = ('page-recovery', 'source-render-work', 'source-render-work-supervision', 'merge-workers',
-        'merge-inspections', 'read-only-inspections')
+        'merge-inspections', 'read-only-inspections', 'scan-text-recognition')
 # Every document has ended: no [이어하기] in 문서 변환 can pick the queue up again.
 FINAL = frozenset({'completed', 'reused', 'skipped', 'failed', 'deferred_failed', 'failure_blocked'})
 # The automatic pass moves a ledger only when its document needs no further conversion.

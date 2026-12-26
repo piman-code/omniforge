@@ -18,6 +18,9 @@ REASON_GUIDANCE = {
     'ocr_text_requires_original_comparison': 'OCR 한글·숫자·소수점·부호·단위는 원본 이미지와 대조하세요. OCR 성공은 내용 정확성 승인이 아닙니다.',
     'png_ocr_candidates_disagree_check_original_positions': 'OCR 후보끼리 값이 다릅니다. 후보 차이와 원본 위치에서 숫자·소수점을 확인하세요.',
     'png_precise_new_numeric_regions_are_unverified': '정밀 OCR에서 추가한 숫자 영역은 정확성이 미검증입니다. 원본 영역에서 값을 확인하세요.',
+    'scanned_page_text_recognized_requires_original_comparison': '글자 정보가 없는 스캔본을 이 Mac 안에서 글자 인식(OCR)으로 읽었습니다. 숫자·이름·날짜·표를 원본과 대조하세요. 손글씨와 흐린 글씨는 빠지거나 다르게 읽혔을 수 있습니다.',
+    'scanned_page_without_recognized_text': '글자를 인식하지 못한 쪽이 있습니다. 그 쪽의 내용은 원본에서 확인하세요.',
+    'pdf_chunk_boundaries_require_original_review': '쪽을 나눠 변환한 뒤 합친 문서입니다. 나눈 경계에서 쪽을 넘는 표·문장이 끊겼을 수 있으니 경계 앞뒤 쪽을 원본과 대조하세요.',
     'formula_table_and_diagram_relationships_not_reconstructed': '수식·표·도형의 관계는 복원하지 않았습니다. 이미지와 원본 배치를 확인하세요.',
 }
 
@@ -103,6 +106,11 @@ def present(quality=None, processing=None, state='completed'):
     limits=[x for x in limits if isinstance(x,str)] if isinstance(limits,list) else []
     checks=[]
     checks.extend(dict.fromkeys(REASON_GUIDANCE[x] for x in reasons if x in REASON_GUIDANCE))
+    boundaries=[row.get('last_page') for row in q.get('boundary_review',[]) if isinstance(row,dict)] if isinstance(q.get('boundary_review'),list) else []
+    boundaries=[n for n in boundaries if type(n) is int and 0<n<=8192]
+    if boundaries and 'pdf_chunk_boundaries_require_original_review' in reasons:
+        shown=', '.join('%d~%d쪽'%(n,n+1) for n in boundaries[:20])
+        checks.append('나눈 경계: '+shown+(' 외 %d곳'%(len(boundaries)-20) if len(boundaries)>20 else '')+'.')
     if reasons and not checks:checks.append('자동 검사에서 제한 또는 미검증 신호가 있습니다. 자세한 검사 코드와 원본을 확인하세요.')
     if isinstance(ocr.get('status'),str) and ocr.get('status') in {'failed','empty','timeout','unavailable'}:checks.append('OCR 텍스트가 없거나 불완전합니다. 이미지 보존을 OCR 성공으로 집계하지 않습니다.')
     if ocr:checks.append('OCR 검색 텍스트는 숫자·소수점·부호·단위를 원본 이미지와 대조하세요. confidence는 정답 확률이 아닙니다.')

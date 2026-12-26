@@ -335,7 +335,7 @@ def _validate_targets(queue,request):
         if item['document_id']!=target['document_id'] or item['relative_path']!=target['relative_path']:raise ValueError('LIBRARY_RETRY_OWNER_CHANGED')
         if progress not in ('pending','running'):continue
         source=core.safe_path(Path(binding['config']['input_root'])/target['relative_path'],Path(binding['config']['input_root']))
-        if lib.snapshot(source)!=json.loads(item['snapshot_json']) or lib.source_digest(source,lambda:False)!=target['source_hash'] or batch.source_profile(source,**({'source_root':Path(binding['config']['input_root'])} if source.suffix.lower() in {'.md','.markdown'} else {}),**binding.get('conversion_options',{}))!=target['profile']:
+        if lib.snapshot(source)!=json.loads(item['snapshot_json']) or lib.source_digest(source,lambda:False)!=target['source_hash'] or batch.source_profile(source,**({'source_root':Path(binding['config']['input_root'])} if source.suffix.lower() in {'.md','.markdown'} else {}),**_item_options(queue,target['job_id'],binding.get('conversion_options',{})))!=target['profile']:
             raise ValueError('LIBRARY_RETRY_SOURCE_PROFILE_CHANGED')
         verify_reference(manager,binding['library_id'],target['prior_failure'])
 
