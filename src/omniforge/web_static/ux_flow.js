@@ -85,7 +85,7 @@
     if (settings.watcher_active === false) return '알림 감시가 꺼져 있어 지금은 알림이 오지 않아요. 앱을 다시 켜 보세요.';
     return settings.enabled ? num(settings.min_seconds) + '초 넘게 걸린 작업이 끝나거나 멈추면 알려요. 직접 멈춘 작업은 알리지 않아요.' : '알림이 꺼져 있어요.';
   }
-  const TEST_NOTE = '시험 알림을 보냈어요. 화면 위에 보이지 않으면 시스템 설정 → 알림에서 ‘스크립트 편집기’ 알림을 허용하세요.';
+  const TEST_NOTE = '시험 알림을 보냈어요. 화면 위에 보이지 않으면 시스템 설정 → 알림에서 ‘OmniForge’ 알림을 허용하세요. 목록에 OmniForge가 없으면 ‘스크립트 편집기’를 허용하세요.';
 
   // ---- 3. rule sets: loading replaces the current rules, never merges ----
   const RULE_KIND = {md:'찾기·바꾸기', mask:'가리기', mixed:'찾기·가리기 섞임'};

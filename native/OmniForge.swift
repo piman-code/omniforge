@@ -3,6 +3,7 @@ import WebKit
 import Foundation
 import Darwin
 import CryptoKit
+import UserNotifications
 
 struct NativeCandidateWork {
     static func isActive(_ payload: [String: Any]) -> Bool {
@@ -854,6 +855,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if c.user_folder_selection == true { process.arguments?.append("--native-user-folders") }
         var env = ProcessInfo.processInfo.environment; env["PYTHONDONTWRITEBYTECODE"] = "1"; process.environment = env
         if c.portable { process.environment=portableEnvironment() }
+        // The backend shows work-end notices through this same app (see --notify below), so macOS puts the app's icon on them.
+        if let own=Bundle.main.executablePath { process.environment?["OMNIFORGE_NOTIFIER"]=own }
         if let dir = evidence {
             let log = dir.appendingPathComponent("NATIVE-BACKEND.log")
             if !FileManager.default.fileExists(atPath: log.path) { _ = FileManager.default.createFile(atPath: log.path, contents: nil) }
@@ -1494,6 +1497,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.status.menu?.performActionForItem(at: 0); self.record("native-status-menu-reopen", ["sameWindow": true]); self.snapshot("NATIVE-PREP-REOPEN") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.quit() } } }
         }
     }
+}
+// `OmniForge --notify <title> <text>`: shows one local notice as this app, so macOS puts the app's own icon on it.
+// Nothing leaves the Mac. Exit 0 only when macOS accepted the notice; any other exit lets the caller use its older path.
+final class NoticeHelper: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
+    private let lock=NSLock(); private var value:Int32?
+    var code:Int32? { lock.lock(); defer { lock.unlock() }; return value }
+    func finish(_ code:Int32) { lock.lock(); if value == nil { value=code }; lock.unlock() }
+    // Without this answer macOS keeps the banner hidden while OmniForge itself is the front app.
+    func userNotificationCenter(_ center:UNUserNotificationCenter,willPresent notification:UNNotification,withCompletionHandler done:@escaping (UNNotificationPresentationOptions)->Void) { done([.banner,.list,.sound]) }
+}
+if CommandLine.arguments.count > 1, CommandLine.arguments[1] == "--notify" {
+    guard CommandLine.arguments.count == 4, Bundle.main.bundleIdentifier != nil else { exit(3) }
+    let helper=NoticeHelper(),center=UNUserNotificationCenter.current()
+    center.delegate=helper
+    let title=String(CommandLine.arguments[2].prefix(80)),text=String(CommandLine.arguments[3].prefix(400))
+    center.getNotificationSettings { settings in
+        // Already refused in System Settings: answer at once instead of waiting, so the caller's older path is not delayed.
+        guard settings.authorizationStatus != .denied else { helper.finish(4); return }
+        center.requestAuthorization(options:[.alert,.sound]) { granted,_ in
+            guard granted else { helper.finish(4); return }
+            let content=UNMutableNotificationContent(); content.title=title; content.body=text; content.sound = .default
+            center.add(UNNotificationRequest(identifier:UUID().uuidString,content:content,trigger:nil)) { error in helper.finish(error == nil ? 0 : 5) }
+        }
+    }
+    // The first run waits here while macOS asks the person to allow notices; no answer in time counts as not shown.
+    let deadline=Date().addingTimeInterval(8)
+    while helper.code == nil && Date() < deadline { RunLoop.main.run(mode:.default,before:Date().addingTimeInterval(0.05)) }
+    if helper.code == 0 { RunLoop.main.run(until:Date().addingTimeInterval(1)) } // stay long enough to answer willPresent
+    exit(helper.code ?? 3)
 }
 if let index=CommandLine.arguments.firstIndex(of:"--native-identity-check"),index+2<CommandLine.arguments.count {
     do {

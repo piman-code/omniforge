@@ -282,6 +282,30 @@ class NoticeTests(Base):
         path.write_text(json.dumps({'schema': 'other'}))
         self.assertTrue(notices.settings(self.app)['damaged'])
 
+    def test_native_app_notifier_is_tried_first_and_osascript_is_the_fallback(self):
+        import sys
+        with patch.dict(os.environ, {'OMNIFORGE_NOTIFIER': sys.executable}):
+            self.assertIsNone(notices.native_notifier(self.app), 'only when the native app started this process')
+            self.app.native_owner = 'n' * 32
+            self.assertEqual(notices.deliver(self.app, 'T', '--notify x'), (True, None))
+            self.assertEqual([c[0] for c in self.runner.calls], [[sys.executable, '--notify', 'T', '--notify x']])
+            self.assertEqual(self.call('notify/settings')['method'], 'app_notification_then_osascript')
+            calls = []
+            def refused(argv, **kwargs):
+                calls.append(argv); return SimpleNamespace(returncode=4 if argv[1] == '--notify' else 0)
+            self.app._notice_runner = refused
+            self.assertEqual(notices.deliver(self.app, 'T', 'm'), (True, None))
+            self.assertEqual([c[:2] for c in calls], [[sys.executable, '--notify'], notices.OSASCRIPT[:2]])
+            def slow(argv, **kwargs):
+                if argv[1] == '--notify': raise notices.subprocess.TimeoutExpired(argv, 11)
+                return SimpleNamespace(returncode=1)
+            self.app._notice_runner = slow
+            self.assertEqual(notices.deliver(self.app, 'T', 'm'), (False, 'NOTIFY_FAILED'))
+        for bad in ('', 'relative/OmniForge', str(self.app.root)):
+            with patch.dict(os.environ, {'OMNIFORGE_NOTIFIER': bad}):
+                self.assertIsNone(notices.native_notifier(self.app))
+        self.assertEqual(self.call('notify/settings')['method'], 'osascript_display_notification')
+
     def test_text_is_cleaned_and_failed_delivery_is_recorded(self):
         self.app._notice_runner = Runner(code=1)
         value = self.call('notify/test'); self.assertFalse(value['delivered']); self.assertEqual(value['delivery_error'], 'NOTIFY_FAILED')

@@ -2,8 +2,10 @@
 
 A watcher thread reads only this process's own running jobs. When one it saw
 running for at least the configured time stops, a Korean notice is shown with
-/usr/bin/osascript. Title and text travel as run-handler arguments, never as
-script source, so no wording can become AppleScript or shell code. Notices
+the app's own notifier when the native app started this process (so macOS puts
+the OmniForge icon on it), and otherwise, or when that is refused, with
+/usr/bin/osascript. Title and text travel as arguments, never as script
+source, so no wording can become AppleScript or shell code. Notices
 carry no folder or file names. Recent notices are also kept in memory for the
 screen, in case the OS does not show them.
 """
@@ -127,6 +129,14 @@ def _vault_jobs(app):
     return dict(sync.jobs) if sync is not None else {}  # a copy; the watcher never takes the sync lock
 
 
+def native_notifier(app):
+    """The native app's own executable, only when that app started this process and named it."""
+    if not getattr(app, 'native_owner', None):
+        return None
+    path = os.environ.get('OMNIFORGE_NOTIFIER', '')
+    return path if os.path.isabs(path) and os.path.isfile(path) and os.access(path, os.X_OK) else None
+
+
 def deliver(app, title, text):
     """Show one macOS notice. Returns (delivered, error_code)."""
     title, text = _clean(title), _clean(text)
@@ -135,6 +145,14 @@ def deliver(app, title, text):
         if sys.platform != 'darwin':
             return False, 'NOTIFY_UNAVAILABLE'
         runner = subprocess.run
+    notifier = native_notifier(app)
+    if notifier:
+        try:
+            # The app waits up to 8 seconds for the first "allow notices?" answer, then stays 1 more to show the banner.
+            if runner([notifier, '--notify', title, text], capture_output=True, timeout=11, check=False).returncode == 0:
+                return True, None
+        except (subprocess.TimeoutExpired, OSError):
+            pass  # refused, not allowed or too slow: fall through to the older path so the notice is not lost
     try:
         result = runner([*OSASCRIPT, title, text], capture_output=True, timeout=10, check=False)
     except subprocess.TimeoutExpired:
@@ -236,7 +254,8 @@ def operation(app, action, body):
         value = settings(app)
         thread = getattr(app, 'notice_thread', None)
         return {**value, 'watcher_active': bool(thread and thread.is_alive()), 'watcher_error': _state(app)['last_error'],
-                'method': 'osascript_display_notification', 'os_permission_checked': False}
+                'method': 'app_notification_then_osascript' if native_notifier(app) else 'osascript_display_notification',
+                'os_permission_checked': False}
     if action == 'notify/settings-save':
         return save_settings(app, body)
     if action == 'notify/recent':

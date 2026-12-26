@@ -31,7 +31,7 @@ ok('1 notices: in-app line, honest when macOS did not deliver',()=>{
  assert.deepEqual(M.noticeView({state:'completed',message:'개인정보 가리기 작업이 끝났습니다 (10/10).',delivered:true}),{tone:'good',text:'개인정보 가리기 작업이 끝났습니다 (10/10).',extra:''});
  assert.match(M.noticeView({state:'failed',message:'x',delivered:false,delivery_error:'NOTIFY_FAILED'}).extra,/앱 안에만/);
  assert.match(M.notifyStatus({enabled:true,min_seconds:30,watcher_active:true}),/30초/);assert.match(M.notifyStatus({enabled:false,watcher_active:true}),/꺼져/);
- assert.match(M.notifyStatus({enabled:true,watcher_active:false}),/감시가 꺼져/);assert.match(M.notifyStatus({damaged:true}),/손상/);assert.match(M.TEST_NOTE,/스크립트 편집기/);
+ assert.match(M.notifyStatus({enabled:true,watcher_active:false}),/감시가 꺼져/);assert.match(M.notifyStatus({damaged:true}),/손상/);assert.match(M.TEST_NOTE,/‘OmniForge’ 알림을 허용/);assert.match(M.TEST_NOTE,/스크립트 편집기/);
 });
 ok('3 rule sets: loading names the replacement, kinds match their tab',()=>{
  assert.equal(M.ruleSetFits('md','md'),true);assert.equal(M.ruleSetFits('md','mask'),false);assert.equal(M.ruleSetFits('mask','mask'),true);assert.equal(M.ruleSetFits('mask','mixed'),true,'4단위: ② loads mixed sets');assert.equal(M.ruleSetFits('mask','md'),true,'4단위: ② loads the old MD sets');assert.equal(M.ruleSetFits('convert','md'),false);

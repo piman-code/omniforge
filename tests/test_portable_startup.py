@@ -311,6 +311,16 @@ class EntrypointAndShellTest(unittest.TestCase):
         self.assertEqual((src / 'run_omniforge.py').read_text().count('native_manifest_sha256=native_manifest)'), 1)
         self.assertEqual((src / 'omniforge/portable.py').read_text().count('native_verified(resources, native_manifest_sha256)'), 2)
 
+    def test_notice_mode_ends_before_any_other_mode_or_the_app_can_start(self):
+        source = (PRODUCT / 'native/OmniForge.swift').read_text()
+        start = source.index('if CommandLine.arguments.count > 1, CommandLine.arguments[1] == "--notify" {')
+        block = source[start:source.index('if let index=CommandLine.arguments.firstIndex(of:"--native-identity-check")')]
+        self.assertIn('guard CommandLine.arguments.count == 4, Bundle.main.bundleIdentifier != nil else { exit(3) }', block)
+        self.assertTrue(block.rstrip().endswith('exit(helper.code ?? 3)\n}'), 'every path through the notice mode exits')
+        self.assertLess(start, source.index('let application = NSApplication.shared'))
+        backend = source[source.index('func startBackend()'):source.index('func scheduleStatusPolling')]
+        self.assertLess(backend.index('process.environment=portableEnvironment()'), backend.index('process.environment?["OMNIFORGE_NOTIFIER"]=own'))
+
     def test_shell_passes_pin_to_backend_only_after_preparation(self):
         source = (PRODUCT / 'native/OmniForge.swift').read_text()
         backend = source[source.index('func startBackend()'):source.index('func scheduleStatusPolling')]
