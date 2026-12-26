@@ -177,7 +177,7 @@
     decided_pair:'전에 이 노트와 같은 문서라고 정했어요', decided_new:'전에 새 문서로 처리하기로 정했어요', origin_path:'같은 원본 위치에서 만든 노트가 있어요',
     legacy_ambiguous:'맞을 수 있는 노트가 여러 개예요', legacy_shared:'한 노트를 여러 원본이 가리켜요', no_match:'맞는 노트가 없어요', name_elsewhere:'다른 폴더에 같은 이름 노트가 있어요',
     same_name:'이름이 같은 노트가 있어 건너뛰어요 (내용은 비교하지 않았어요)', same_name_ambiguous:'이름이 같은 노트가 여러 개예요', same_name_other_format:'이름은 같지만 다른 형식의 원본에서 만든 노트예요'};
-  const REASONS = {unsupported:'변환할 수 없는 형식', not_selected:'허용 형식에서 꺼 둔 형식', empty:'빈 파일', code_folder:'프로그램 폴더 안 텍스트', office_temp:'오피스 임시 파일', web_page_parts:'저장한 웹페이지의 부속 파일(…_files 폴더)', user_skipped:'건너뛰기로 표시함'};
+  const REASONS = {earlier_result:'앱이 예전에 만든 변환 결과 폴더의 파일', unsupported:'변환할 수 없는 형식', not_selected:'허용 형식에서 꺼 둔 형식', empty:'빈 파일', code_folder:'프로그램 폴더 안 텍스트', office_temp:'오피스 임시 파일', web_page_parts:'저장한 웹페이지의 부속 파일(…_files 폴더)', user_skipped:'건너뛰기로 표시함'};
   const FOLDER_STATUS = {same:'같은 이름', auto:'비슷한 이름', saved:'전에 저장한 연결', review:'확인 필요', new:'볼트에 없음 · 새 폴더'};
   const VIEWS = [['new', '새 문서'], ['exists', '이미 있음'], ['changed', '원본이 바뀜'], ['review', '확인 필요'], ['excluded', '제외(문서 아님)']];
   const JOB_STATE = {converting:'문서를 MD로 바꾸는 중이에요', publishing:'볼트에 저장하는 중이에요', finished:'저장을 마쳤어요', failed:'저장하지 못했어요',

@@ -376,13 +376,33 @@ def _scope_starts(source, scope):
     return starts + sorted(files.items())
 
 
-def scan_source(source, extensions, cancelled=None, scope=None):
+def _folder_identity(path):
+    info = os.stat(path, follow_symlinks=False)
+    return (info.st_dev, info.st_ino)
+
+
+def scan_source(source, extensions, cancelled=None, scope=None, result_folders=()):
     """Walk the source tree read-only; return (documents, excluded, directories).
-    scope (validate_scope): only the picked folders and files below source are read."""
+    scope (validate_scope): only the picked folders and files below source are read.
+    result_folders: (st_dev, st_ino) of folders the app itself wrote earlier results into. The conversion scan
+    leaves those out, so their files are listed as excluded ('earlier_result') instead of offered as documents:
+    a document offered here that conversion will not take could never be saved (2026-12-26)."""
     allowed = set(extensions)
     documents, excluded, code_dirs, directories = [], [], set(), set()
     pending, seen = ([(source, None)] if scope is None else _scope_starts(source, scope)), 0
     chosen = {directory for directory, _ in pending}
+    results, in_result = frozenset(tuple(pin) for pin in result_folders), set()
+    if results:
+        for directory in chosen:  # a picked folder or file may itself sit inside a result folder
+            folder = directory
+            while folder != source and folder != folder.parent:
+                try:
+                    if _folder_identity(folder) in results:
+                        in_result.add(directory)
+                        break
+                except OSError:
+                    break
+                folder = folder.parent
     while pending:
         directory, only = pending.pop()
         _stop_if(cancelled)  # [그만두기] is heard between folders, and every 256 entries of one big folder
@@ -410,6 +430,12 @@ def scan_source(source, extensions, cancelled=None, scope=None):
             if entry.name.startswith('.'):
                 continue
             if entry.is_dir(follow_symlinks=False):
+                if results:
+                    try:
+                        if directory in in_result or _folder_identity(entry.path) in results:
+                            in_result.add(Path(entry.path))
+                    except OSError:
+                        pass
                 pending.append((Path(entry.path), None))
                 continue
             if not entry.is_file(follow_symlinks=False):
@@ -421,7 +447,9 @@ def scan_source(source, extensions, cancelled=None, scope=None):
             info = entry.stat(follow_symlinks=False)
             row = {'rel': rel, 'ext': ext, 'bytes': info.st_size,
                    'stamp': [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns]}
-            if entry.name.startswith('~$'):
+            if directory in in_result:
+                excluded.append({**row, 'reason': 'earlier_result'})
+            elif entry.name.startswith('~$'):
                 excluded.append({**row, 'reason': 'office_temp'})
             elif ext not in allowed:
                 excluded.append({**row, 'reason': 'unsupported' if ext not in SUPPORTED else 'not_selected'})
@@ -1371,9 +1399,21 @@ class VaultSync:
         pair = pair_id(source, target)
         return source, target, pair, Store(self.app.root, pair)
 
+    def _result_folders(self, source, target):
+        """Folders below the source that the app wrote earlier results into, by the conversion scan's own rule
+        (LibraryManager._generated_output_roots: registrations and verified receipts, never a folder name)."""
+        try:
+            roots = self.app.libraries._generated_output_roots(
+                {'input_root': str(source), 'output_root': str(staging_root(self.app) / pair_id(source, target))})
+            return frozenset(_folder_identity(root) for root in roots if Path(root).is_dir())
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return frozenset()  # unknown: the walk offers them as before and the start still refuses a mismatch
+
     def _scan(self, source, target, store, cancelled=None, scope=None):
         version, settings = store.load()
-        docs, excluded, directories = scan_source(source, settings['extensions'], cancelled, scope)
+        results = self._result_folders(source, target)  # named only when there are any: most sources have none
+        docs, excluded, directories = scan_source(source, settings['extensions'], cancelled, scope,
+                                                  **({'result_folders': results} if results else {}))
         index = index_vault(target, cancelled)
         folders = propose_folders(directories, source, index['folders'], settings['folders'],
                                   settings['mask_names'])
