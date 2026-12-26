@@ -381,17 +381,22 @@ def _folder_identity(path):
     return (info.st_dev, info.st_ino)
 
 
-def scan_source(source, extensions, cancelled=None, scope=None, result_folders=()):
+def scan_source(source, extensions, cancelled=None, scope=None, result_folders=(), result_parts=None):
     """Walk the source tree read-only; return (documents, excluded, directories).
     scope (validate_scope): only the picked folders and files below source are read.
     result_folders: (st_dev, st_ino) of folders the app itself wrote earlier results into. The conversion scan
     leaves those out, so their files are listed as excluded ('earlier_result') instead of offered as documents:
-    a document offered here that conversion will not take could never be saved (2026-12-26)."""
+    a document offered here that conversion will not take could never be saved (2026-12-26).
+    result_parts: {NFC relative path: {(st_dev, st_ino, st_size, st_mtime_ns, st_ctime_ns)}} of files the app
+    wrote beside its notes (library_export.authenticated_generated_assets). When the source is such a result
+    folder the conversion scan leaves a file out while it still is exactly that file, so it is listed as
+    excluded ('earlier_result_part') here too; an edited or replaced one stays a document on both sides."""
     allowed = set(extensions)
     documents, excluded, code_dirs, directories = [], [], set(), set()
     pending, seen = ([(source, None)] if scope is None else _scope_starts(source, scope)), 0
     chosen = {directory for directory, _ in pending}
     results, in_result = frozenset(tuple(pin) for pin in result_folders), set()
+    parts = result_parts or {}
     if results:
         for directory in chosen:  # a picked folder or file may itself sit inside a result folder
             folder = directory
@@ -449,6 +454,8 @@ def scan_source(source, extensions, cancelled=None, scope=None, result_folders=(
                    'stamp': [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns]}
             if directory in in_result:
                 excluded.append({**row, 'reason': 'earlier_result'})
+            elif parts and tuple(row['stamp']) in parts.get(nfc(rel), ()):
+                excluded.append({**row, 'reason': 'earlier_result_part'})
             elif entry.name.startswith('~$'):
                 excluded.append({**row, 'reason': 'office_temp'})
             elif ext not in allowed:
@@ -1409,11 +1416,21 @@ class VaultSync:
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             return frozenset()  # unknown: the walk offers them as before and the start still refuses a mismatch
 
+    def _result_parts(self, source):
+        """Files the app wrote beside its notes, when the source is (inside) a folder of earlier results: the
+        conversion scan's own answer, so the preview and the save leave out the same files."""
+        try:
+            from .library_export import authenticated_generated_assets
+            return authenticated_generated_assets(self.app.libraries.state, source)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return {}  # unknown: offered as before, and the start still refuses a mismatch
+
     def _scan(self, source, target, store, cancelled=None, scope=None):
         version, settings = store.load()
-        results = self._result_folders(source, target)  # named only when there are any: most sources have none
-        docs, excluded, directories = scan_source(source, settings['extensions'], cancelled, scope,
-                                                  **({'result_folders': results} if results else {}))
+        # Named only when there are any: most sources hold no earlier results.
+        results, parts = self._result_folders(source, target), self._result_parts(source)
+        known = {**({'result_folders': results} if results else {}), **({'result_parts': parts} if parts else {})}
+        docs, excluded, directories = scan_source(source, settings['extensions'], cancelled, scope, **known)
         index = index_vault(target, cancelled)
         folders = propose_folders(directories, source, index['folders'], settings['folders'],
                                   settings['mask_names'])
