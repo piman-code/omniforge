@@ -43,7 +43,7 @@ assert.equal(html.split('/design_base.css').length,2,'linked once');
 assert.ok(web.includes('"/engine_updates.css", "/design_base.css", "/design_parts.js"):'),'static allow-list');
 checks.push('workspace.html loads it after the feature sheets; web.py serves it');
 
-assert.match(body,/@media\(min-width:1100px\)\{\s*#of-draft #of-vault-steps\{display:grid;grid-template-columns:minmax\(340px,400px\) minmax\(0,1fr\)/,'① is two columns only on a wide window');
+assert.match(body,/@media\(min-width:1100px\)\{\s*#of-draft #of-vault-steps\{display:grid;grid-template-columns:minmax\(360px,420px\) minmax\(0,1fr\)/,'① is two columns only on a wide window');
 assert.match(body,/#of-vault-steps>#of-vault-step-3\{grid-column:2;grid-row:1\/span 6;/,'the preview step is the right column; DOM order is untouched');
 assert.ok(!/#of-vault-step-3\{[^}]*(position:sticky|overflow-y|max-height)/.test(body),'the preview card is not its own scroller: the save dock, the expanded list and the jump arrows all rely on the panel scroll');
 assert.ok(!/\border:/.test(body),'no visual reordering by order:, so reading order stays 1 to 5');
@@ -60,4 +60,8 @@ assert.match(body,/\.of-vault-done>\.of-vault-done-close\{position:absolute;top:
 assert.match(body,/\.of-step-state\.of-carried\{flex-direction:row;flex-wrap:wrap/,'the carried-settings box is one row that wraps');
 assert.match(body,/\.of-note-candidates>p:not\(\.of-note-held\)\{color:var\(--of-sub\)\}/,'held warnings keep their warning colour');
 assert.match(body,/#of-draft \.of-note-job-summary,#of-draft \.of-note-job-details \.of-note-job-summary\{margin-top:12px;padding:12px 14px;/,'the job summary box gets its padding inside and outside the details');
+assert.match(body,/#of-vault-step-3\{min-height:420px;align-self:stretch;display:flex;flex-direction:column\}/,'the preview card ends where the left column ends');
+assert.match(body,/#of-draft \[role=tabpanel\]\{word-break:keep-all\}/,'panel text breaks by word');
+assert.match(body,/#of-vault-steps \.of-step-head>strong\{flex:none;white-space:nowrap\}/,'a step title is never split');
+assert.match(body,/#of-vault-steps \.of-step-head button\{flex:none;white-space:nowrap\}/,'head buttons keep one line');
 console.log(JSON.stringify({passed:true,checks,scope:'style rules and wiring as text; layout checked in the preview, not here'}));

@@ -317,7 +317,8 @@ class Settings(unittest.TestCase):
             fresh = vs.Store(Path(temp), 'n' * 32)
             self.assertEqual(fresh.load(), (0, {**vs.DEFAULT_SETTINGS, 'extensions': list(vs.DEFAULT_EXTENSIONS)}))
             self.assertEqual(fresh.load()[1]['naming'], 'same')
-            # A pair saved before (no naming key, its own short extension list) keeps that list.
+            # A pair saved before (no naming key, its own short extension list) keeps that list; a file from before
+            # web documents were on by default gets html and htm once (2026-12-26, see test_vault_html_default).
             store = vs.Store(Path(temp), 'o' * 32)
             old = {'folders': {}, 'pairs': {}, 'extensions': ['pdf', 'hwp']}
             store.save(0, vs.validate_settings(old))
@@ -325,7 +326,7 @@ class Settings(unittest.TestCase):
             saved.pop('naming')  # as a file written before the setting existed
             (store.folder / 'settings-0002.json').write_text(json.dumps({'schema': vs.SCHEMA, 'settings': saved}))
             version, settings = store.load()
-            self.assertEqual((version, settings['extensions'], settings['naming']), (2, ['pdf', 'hwp'], 'same'))
+            self.assertEqual((version, settings['extensions'], settings['naming']), (2, ['pdf', 'hwp', 'html', 'htm'], 'same'))
             for naming in ('brand', 'plain', '', None, 1):
                 with self.assertRaises(vs.SyncError) as caught:
                     vs.validate_settings({**old, 'naming': naming})

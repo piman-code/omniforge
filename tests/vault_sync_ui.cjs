@@ -859,5 +859,15 @@ const result=(blocked=[])=>({fingerprint:'f',settings_version:3,counts:{new:3,ex
   answer={parent:S,items:[]};s.g('of-vault-pick-source').click();await tick(30);
   assert.equal('scope' in opens().at(-1).body,false,'one whole folder sends no scope');assert.equal(s.g('of-vault-source-scope').hidden,true);
   checks.push('M several picked folders and files travel as scope; a refused or unusable pick changes nothing; one whole folder sends none');}
+ {const M=setup({}).window.OmniForgeVaultSync.model,J=v=>JSON.parse(JSON.stringify(v));
+  const saving=()=>M.cardStates(4,0,true,null,0,new Set([4]),0,null),three=s=>J(s[2]);
+  assert.deepEqual([three(saving()).open,three(saving()).view],[false,true],'while a save runs ③ is folded and can be viewed');
+  assert.deepEqual(three(M.pinPreview(saving(),true,true,true)),{...three(saving()),open:true,seen:true,pinned:true},'wide + saving + a preview: ③ stays open, view-only');
+  for(const [wide,active,has] of [[false,true,true],[true,false,true],[true,true,false]])assert.deepEqual(three(M.pinPreview(saving(),wide,active,has)),three(saving()),'narrow, not saving or no preview: ③ stays folded '+[wide,active,has]);
+  const seen=M.cardStates(4,0,true,null,3,new Set([4]),0,null);assert.equal(three(M.pinPreview(seen,true,true,true)).pinned,undefined,'a ③ already opened with [보기] is left as it is');
+  const idle=M.cardStates(4,0,false,null,0,new Set([4]),0,null);assert.equal(three(M.pinPreview(idle,true,true,true)).open,false,'a finished ③ that is not locked is not pinned');
+  assert.match(src,/pinPreview\(states, !!twoColumns\?\.matches, jobActive\(\), !!ready\(\)\);\n\s*\/\/[^\n]*\n\s*if \(!states\[2\]\.open && expander\?\.expanded\(\)\) expander\.collapse\(\);/,'the pin follows the window, the job and the preview; a folded ③ closes [크게 보기]');
+  assert.match(src,/if \(s\.pinned\) c\.fix\.hidden = true;/,'a pinned ③ needs no [보기] button');
+  checks.push('wide window: ③ stays open view-only while a save with a preview runs; folded otherwise, and folding closes the expanded list');}
  console.log(JSON.stringify({passed:checks.length,checks,scope:'actual vault_sync.js with synthetic DOM/API; no browser or server'}));
 })().catch(e=>{console.error(String(e.stack||e).slice(0,3000));process.exit(1);});

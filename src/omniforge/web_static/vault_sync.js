@@ -177,7 +177,7 @@
     decided_pair:'전에 이 노트와 같은 문서라고 정했어요', decided_new:'전에 새 문서로 처리하기로 정했어요', origin_path:'같은 원본 위치에서 만든 노트가 있어요',
     legacy_ambiguous:'맞을 수 있는 노트가 여러 개예요', legacy_shared:'한 노트를 여러 원본이 가리켜요', no_match:'맞는 노트가 없어요', name_elsewhere:'다른 폴더에 같은 이름 노트가 있어요',
     same_name:'이름이 같은 노트가 있어 건너뛰어요 (내용은 비교하지 않았어요)', same_name_ambiguous:'이름이 같은 노트가 여러 개예요', same_name_other_format:'이름은 같지만 다른 형식의 원본에서 만든 노트예요'};
-  const REASONS = {unsupported:'변환할 수 없는 형식', not_selected:'허용 형식에서 꺼 둔 형식', empty:'빈 파일', code_folder:'프로그램 폴더 안 텍스트', office_temp:'오피스 임시 파일', user_skipped:'건너뛰기로 표시함'};
+  const REASONS = {unsupported:'변환할 수 없는 형식', not_selected:'허용 형식에서 꺼 둔 형식', empty:'빈 파일', code_folder:'프로그램 폴더 안 텍스트', office_temp:'오피스 임시 파일', web_page_parts:'저장한 웹페이지의 부속 파일(…_files 폴더)', user_skipped:'건너뛰기로 표시함'};
   const FOLDER_STATUS = {same:'같은 이름', auto:'비슷한 이름', saved:'전에 저장한 연결', review:'확인 필요', new:'볼트에 없음 · 새 폴더'};
   const VIEWS = [['new', '새 문서'], ['exists', '이미 있음'], ['changed', '원본이 바뀜'], ['review', '확인 필요'], ['excluded', '제외(문서 아님)']];
   const JOB_STATE = {converting:'문서를 MD로 바꾸는 중이에요', publishing:'볼트에 저장하는 중이에요', finished:'저장을 마쳤어요', failed:'저장하지 못했어요',
@@ -207,6 +207,14 @@
   // viewing(2026-11-17): 작업 중(locked)에는 고칠 수 없지만 끝난 카드를 [보기]로 펼쳐 볼 수는 있다. 지금 단계는 그대로이고 안의 버튼·입력은 잠겨 있다.
   // 덜어낸 첫 화면(2026-12-03): 아직 차례가 아닌(later) 카드도 접는다. 다음에 누를 버튼이 든 카드는 keep으로 펼쳐 두고, 접힌 later 카드는 [보기]로 펼쳐 볼 수 있다(peek).
   // undone(2026-12-06): 앱을 다시 켜 지난 멈춘 저장만 보이는 동안에는 앞 카드를 이번에 끝낸 적이 없다. ✓ 대신 숫자로 두고 [보기]로 펼친다.
+  const twoColumns = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width:1100px)') : null;
+  // 넓은 두 칸에서 저장이 도는 동안에는 ③ 미리보기를 보기 전용으로 펼쳐 둔다(2026-12-26): 오른쪽 칸이 제목 한 줄만 남아 비지 않게.
+  // 저장 작업이 실제로 돌고(active) 보여 줄 미리보기가 있을 때(hasPreview)만이다. 창을 다시 열어 미리보기가 없으면 접어 두고, 그때는 안내가 칸을 채운다.
+  function pinPreview(states, wide, active, hasPreview) {
+    const three = states[2];
+    if (wide && active && hasPreview && three.view && !three.open) Object.assign(three, {open:true, seen:true, pinned:true});
+    return states;
+  }
   function cardStates(current, fixing, locked, alerts, viewing, keep, peek, undone) {
     const step = fixing > 0 && fixing < current ? fixing : current;
     return [1, 2, 3, 4].map(k => {
@@ -1752,6 +1760,10 @@
     const keep = new Set(next === 'preview' ? [3] : next === 'start' || next === 'resume' || S.job || S.last ? [4] : []);
     const undone = !S.job && S.last && !S.opened ? new Set([1, 2, 3].filter(k => k > 1 || !(S.source && S.target))) : null;
     const states = cardStates(current, S.fixing, locked(), alerts, S.viewing, keep, S.peek, undone);
+    // 안의 체크·버튼은 [보기] 때와 같이 잠긴다(locked 기준). 좁은 창(한 칸)과 창 크기를 모르는 곳에서는 예전처럼 접힌다.
+    pinPreview(states, !!twoColumns?.matches, jobActive(), !!ready());
+    // ③이 접히는 순간 [크게 보기]가 켜져 있으면 함께 닫는다: 숨은 목록이 화면 스크롤을 잠근 채 남지 않게.
+    if (!states[2].open && expander?.expanded()) expander.collapse();
     S.stepNow = {now:(states.find(s => s.state === 'now') || {k:current}).k, done:states.filter(s => s.state === 'done').map(s => s.k)};
     for (const s of states) {
       const c = cards[s.k];
@@ -1759,6 +1771,7 @@
       if (s.state !== 'done') delete c.num.dataset.justDone; else if (S.cardsPainted && c.card.dataset.state !== 'done') { c.num.dataset.justDone = 'true'; c.num.onanimationend = () => { delete c.num.dataset.justDone; }; }
       c.card.dataset.state = s.state; c.body.hidden = !s.open; c.num.textContent = s.state === 'done' ? '✓' : String(s.k);
       c.fix.hidden = !(s.fix || s.back || s.view || s.peek); c.fix.textContent = s.back || s.seen || s.peeked ? '접기' : s.view || s.peek ? '보기' : '고치기';
+      if (s.pinned) c.fix.hidden = true;   // 이미 펼쳐 둔 칸에는 [보기]/[접기]가 필요 없다
       c.viewNote.hidden = !s.seen; c.fix.setAttribute('aria-expanded', String(s.open)); c.fix.setAttribute('aria-controls', c.body.id);
       if (s.state === 'later' && !c.sum.textContent) c.sum.textContent = LATER_SUMS[s.k] || '';
     }
@@ -1825,6 +1838,7 @@
     if (reset) { if (tab === 'vault') { reset.disabled = true; reset.title = '이 탭은 [다른 원본 폴더 고르기]로 새로 시작해요.'; } else if (previous === 'vault') { reset.disabled = false; reset.title = ''; } }
     if (tab === 'vault') render();
   });
+  twoColumns?.addEventListener?.('change', () => render());   // 창이 넓어지거나 좁아지면 ③의 펼침을 다시 정한다
   foldHints(); render();
   // 처음 열 때 한 번: 진행 중인 저장이 있으면 다시 따라가고, 멈춘 저장이 있으면 [이어하기]를 보여 준다.
   (async () => {
@@ -1846,5 +1860,5 @@
   window.OmniForgeVaultSync = Object.freeze({readable, failureText, failureAdvice, state:() => S, stop:() => stopJob(), resume:() => resume(),
     go:k => goStep(Number(k)), next:() => pressNext(), tidyCancel:() => tidyCancel(), previewCancel:() => previewCancel(),
     drop:Object.freeze({allowed:() => !locked(), epoch:() => S.epoch, hover:(active, point) => dropHover(active, point), where:point => dropWhere(point), folder:(path, point) => dropFolder(path, point)}),
-    pairs:Object.freeze({folderName, pairLabel, cleanPairs, visibleRecent}), model:Object.freeze({cardStates, nextAction, splitFailed, failureAdvice})});
+    pairs:Object.freeze({folderName, pairLabel, cleanPairs, visibleRecent}), model:Object.freeze({cardStates, pinPreview, nextAction, splitFailed, failureAdvice})});
 })();

@@ -69,7 +69,7 @@ assert.ok(!/innerHTML|insertAdjacentHTML|\.style\./.test(js),'no HTML strings an
 assert.match(js,/setAttribute\('aria-hidden',\s*'true'\)/,'icons are hidden from screen readers');
 assert.match(js,/!card\.hidden && !card\.closest\('\.of-steps\[hidden\]'\)/,'steps of another tab sharing the pane are left out; a hidden whole panel is not a reason to skip');
 assert.match(css,/#of-draft #of-local-links-results p\.of-empty-guide\{display:grid/,'the ③ hint beats its two-id base rule');
-assert.match(js,/wide\.matches && card\.dataset\.state === 'later' && \(!body \|\| body\.hidden\)/,'the ① right-pane hint shows only while the preview step is still waiting, on a wide window');
+assert.match(js,/card\.dataset\.state === 'later' \? own : \(nowSum && nowSum\.textContent\.trim\(\)\) \|\| own/,'the ① right-pane hint says its own line while waiting and the current step\'s line afterwards');
 assert.match(js,/if \(guide\.hidden !== !want\) guide\.hidden = !want;/,'and it is hidden, not removed, once the preview exists');
 assert.match(js,/new MutationObserver/);
 checks.push('dressing adds beside existing content and is idempotent');
@@ -81,4 +81,8 @@ for(const cls of ['of-path-short','of-folder-ic','of-empty-guide','of-empty-ic',
 checks.push('wired into workspace.html, web.py and design_base.css');
 
 assert.match(js,/no\.textContent = String\(at \+ 1\) \+ ' ';/,'the tab number and the tab name are read as two words');
+assert.match(js,/const running = wide\.matches && card\.dataset\.state === 'done' && !!body && !body\.hidden && !!band && band\.dataset\.tone === 'run' && !!saving && saving\.dataset\.state === 'now';/,'the live line shows only while a save runs in the two-column layout');
+assert.match(js,/live\.className = 'of-pane-live'; live\.setAttribute\('aria-hidden', 'true'\)/,'the live line repeats the band, so it is not read twice');
+assert.match(js,/if \(live\.textContent !== text\) live\.textContent = text;/,'the live line is rewritten only when it changes');
+assert.match(js,/const want = wide\.matches && \(!body \|\| body\.hidden\);/,'the pane guide fills the right column whenever its body is folded, before and after a save');
 console.log(JSON.stringify({passed:true,checks,scope:'pure rules and source wiring; rendering is a browser check'}));

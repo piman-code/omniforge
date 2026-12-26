@@ -156,8 +156,8 @@ class HtmlConversion(unittest.TestCase):
         self.assertLessEqual({'.html', '.htm'}, documents.EXTENSIONS)
         self.assertEqual((library_plan.ENGINES['html'], library_plan.ENGINES['htm']), ('local-html', 'local-html'))
         self.assertLessEqual({'html', 'htm'}, set(vault_sync.SUPPORTED))
-        # Off by default in the vault screen: folders often hold saved web pages and their fragments.
-        self.assertFalse({'html', 'htm'} & set(vault_sync.DEFAULT_EXTENSIONS))
+        # On by default in the vault screen (2026-12-26); a saved page's own pieces are left out by the scan.
+        self.assertTrue({'html', 'htm'} <= set(vault_sync.DEFAULT_EXTENSIONS))
         self.assertLessEqual({'html', 'htm'}, vault_sync.TEXT_IN_CODE)
         self.assertIn("'local-html':'내장 HTML 변환'", (SRC / 'web_static/workspace.js').read_text(encoding='utf-8'))
         readme = (SRC.parent.parent / 'README.md').read_text(encoding='utf-8')

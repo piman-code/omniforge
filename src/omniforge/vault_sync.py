@@ -31,8 +31,15 @@ SUPPORTED = ('pdf', 'hwp', 'hwpx', 'ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx', 
              'png', 'csv', 'md', 'markdown', 'rtf', 'odt', 'ods', 'odp', 'epub', 'html', 'htm')
 # Since 2026-11-03 Markdown and CSV sources are converted by default (PNG stays off: OCR is slow and uneven).
 # A folder pair saved earlier keeps its own extension list; only a pair without one gets this default.
-# HTML (since 2026-12-25) is supported but off by default: folders often hold saved web pages and their fragments.
-DEFAULT_EXTENSIONS = ('pdf', 'hwp', 'hwpx', 'ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'md', 'markdown', 'csv')
+# HTML is on by default since 2026-12-26; the pieces a saved web page keeps in its '_files' folder are left out by the scan.
+DEFAULT_EXTENSIONS = ('pdf', 'hwp', 'hwpx', 'ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'md', 'markdown', 'csv', 'html', 'htm')
+# A browser's "save page as" leaves the page's own pieces (frames, ads) in a folder next to it: 'name_files' or 'name.files'.
+# Web documents in there are parts of a page, not documents, so the scan lists them as excluded instead of making notes of them.
+WEB_DOCUMENTS = frozenset({'html', 'htm'})
+
+
+def _in_saved_page_folder(parent):
+    return any(part.endswith(('_files', '.files')) for part in parent.split('/') if part)
 # Note file name: same as the source, or with _omniforge / _<date the note was made> appended.
 NAMING = ('same', 'omniforge', 'date')
 CODE_EXTENSIONS = frozenset({'py', 'pyc', 'pyi', 'pyd', 'ipynb', 'java', 'c', 'h', 'cpp', 'ino', 'js', 'ts'})
@@ -418,6 +425,8 @@ def scan_source(source, extensions, cancelled=None, scope=None):
                 excluded.append({**row, 'reason': 'office_temp'})
             elif ext not in allowed:
                 excluded.append({**row, 'reason': 'unsupported' if ext not in SUPPORTED else 'not_selected'})
+            elif ext in WEB_DOCUMENTS and _in_saved_page_folder(parent):
+                excluded.append({**row, 'reason': 'web_page_parts'})
             elif info.st_size == 0:
                 excluded.append({**row, 'reason': 'empty'})
             else:
@@ -826,7 +835,12 @@ class Store:
         if data.get('schema') != SCHEMA:
             raise SyncError('VAULT_SYNC_SETTINGS_INVALID')
         # Settings saved before name masking existed keep working with its defaults.
-        return versions[-1], {**json.loads(json.dumps(DEFAULT_SETTINGS)), **data['settings']}
+        settings = {**json.loads(json.dumps(DEFAULT_SETTINGS)), **data['settings']}
+        # Settings saved before web documents were on by default get them once. A later save carries the mark,
+        # so switching them off afterwards stays off.
+        if not data.get('html_offered') and isinstance(settings.get('extensions'), list):
+            settings['extensions'] = settings['extensions'] + [e for e in ('html', 'htm') if e not in settings['extensions']]
+        return versions[-1], settings
 
     def save(self, expected, settings):
         from . import convert as core
@@ -837,7 +851,7 @@ class Store:
         if version > 9999:
             raise SyncError('VAULT_SYNC_SETTINGS_LIMIT')
         core.write_new(self.folder / f'settings-{version:04d}.json',
-                       {'schema': SCHEMA, 'version': version, 'saved_at': _now(), 'settings': settings})
+                       {'schema': SCHEMA, 'version': version, 'saved_at': _now(), 'html_offered': True, 'settings': settings})
         return version
 
     def published(self, key):

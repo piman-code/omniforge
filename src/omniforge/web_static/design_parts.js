@@ -74,7 +74,8 @@
     const card = document.getElementById('of-vault-step-3');
     if (!card) return;
     const body = card.querySelector(':scope>.of-step-body'), sum = card.querySelector('.of-step-sum');
-    const want = wide.matches && card.dataset.state === 'later' && (!body || body.hidden);
+    // 넓은 창에서 본문이 접혀 있으면(아직 전이든, 저장을 마친 뒤든) 오른쪽 칸이 제목 한 줄만 남지 않게 안내를 둔다.
+    const want = wide.matches && (!body || body.hidden);
     let guide = card.querySelector(':scope>.of-pane-guide');
     if (!guide) {
       if (!want) return;
@@ -83,7 +84,8 @@
       for (const head of card.parentElement.querySelectorAll('.of-step-card>.of-step-head>strong')) { const item = document.createElement('li'); item.textContent = head.textContent.trim(); list.append(item); }
       guide.append(icon('doc', 'of-empty-ic'), line, list); card.append(guide);
     }
-    const line = guide.querySelector(':scope>span:not(.of-empty-ic)'), text = sum ? sum.textContent.trim() : '';
+    const own = sum ? sum.textContent.trim() : '', nowSum = card.parentElement.querySelector(':scope>.of-step-card[data-state=now]>.of-step-head>.of-step-sum');
+    const line = guide.querySelector(':scope>span:not(.of-empty-ic)'), text = card.dataset.state === 'later' ? own : (nowSum && nowSum.textContent.trim()) || own;
     if (line.textContent !== text) line.textContent = text;
     if (guide.hidden !== !want) guide.hidden = !want;
     const cards = [...card.parentElement.querySelectorAll(':scope>.of-step-card')];
@@ -129,6 +131,24 @@
     const fix = head.querySelector(':scope>.of-step-fix');
     if (fix && !fix.hidden && !fix.disabled) fix.click();
   });
+  // 저장 중 진행 한 줄: 넓은 두 칸에서 저장이 도는 동안 오른쪽 미리보기 카드 머리 아래에, 위 띠가 말하는 진행 글을 그대로 옮겨 적는다.
+  // 띠와 같은 말이라 낭독에서는 뺀다(aria-hidden). 띠의 글이 바뀔 때마다 관찰자가 다시 부른다.
+  function dressLive() {
+    const card = document.getElementById('of-vault-step-3'), head = card && card.querySelector(':scope>.of-step-head');
+    if (!head) return;
+    const band = document.getElementById('of-flow-step'), saving = document.getElementById('of-vault-step-4');
+    const body = card.querySelector(':scope>.of-step-body');   // 펼쳐 둔 것은 볼트 저장이 돌 때뿐이라, 다른 작업의 띠 글은 옮기지 않는다
+    const running = wide.matches && card.dataset.state === 'done' && !!body && !body.hidden && !!band && band.dataset.tone === 'run' && !!saving && saving.dataset.state === 'now';
+    let live = card.querySelector(':scope>.of-pane-live');
+    if (!live) {
+      if (!running) return;
+      live = document.createElement('p'); live.className = 'of-pane-live'; live.setAttribute('aria-hidden', 'true'); head.after(live);
+    }
+    const parts = running ? ['of-now-what', 'of-now-detail'].map(id => document.getElementById(id)).filter(el => el && !el.hidden).map(el => el.textContent.trim()).filter(Boolean) : [];
+    const text = parts.join(' · ');
+    if (live.textContent !== text) live.textContent = text;
+    if (live.hidden !== !running) live.hidden = !running;
+  }
   // 글자 기호 바꿔 끼우기: 버튼 끝의 ' ▾'는 그린 꺾쇠로, 탭 앞의 ①②③은 숫자 배지로. 소스의 글자는 그대로이고(검사·다른 코드가 읽는다) 화면에 그려진 뒤에만 바꾼다.
   // 기존 코드가 버튼 글자를 다시 쓰면 다시 끼운다. 이 버튼들의 글자를 읽어 판단하는 코드는 없다(2026-12-26 확인).
   const MARKS = '①②③';
@@ -150,7 +170,7 @@
   }
   // 관찰자는 변경을 묶어서 한 번 부른다. dress는 바꿀 것이 없으면 아무것도 건드리지 않으므로 자기 변경에 한 번 더 불린 뒤 멈춘다.
   // (requestAnimationFrame은 가려진 창에서 돌지 않아 쓰지 않는다.)
-  const dress = () => { dressFolders(); dressHints(); dressPane(); foldNotes(); trimRows(); swapGlyphs(); };
+  const dress = () => { dressFolders(); dressHints(); dressPane(); dressLive(); foldNotes(); trimRows(); swapGlyphs(); };
   new MutationObserver(dress).observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
   wide.addEventListener('change', dress);
   dress();
