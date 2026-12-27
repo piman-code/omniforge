@@ -94,6 +94,19 @@ class ConvertScanned(unittest.TestCase):
         self.assertEqual(failed_folder.REASON_CAUSE['SCAN_TEXT_NOT_RECOGNIZED'], 'scan')
         self.assertIn('글자 인식(OCR)을 해 봤지만', failed_folder.CAUSES['scan']({}))
 
+    def test_the_worker_keeps_the_account_home(self):
+        # 조립된 앱에서 작업 프로세스는 데이터 폴더를 계정 홈과 대조한다. HOME을 작업 폴더로 주면 그 대조가 깨진다.
+        seen = {}
+        def run(command, **options):
+            seen.update(options); return 1
+        def allocate(path):
+            path.mkdir(parents=True); return path
+        with patch('omniforge.convert.allocate_run', allocate), patch('omniforge.process.run_process', run), \
+                self.assertRaisesRegex(ValueError, '^PDF_SCAN_OCR_FAILED$'):
+            pdf_scan_ocr._recognize(self.copy, self.run, 60, None, None)
+        self.assertNotIn('HOME', seen['env'])
+        self.assertTrue(seen['deny_network'])
+
     def test_a_result_that_does_not_match_the_document_is_refused(self):
         for change in ({'page_count': 3}, {'pages': self.result([[line('가', .1, .1)]])['pages'] * 2}):
             with self.assertRaisesRegex(ValueError, '^PDF_SCAN_OCR_PROOF_CHANGED$'):

@@ -105,7 +105,9 @@ def _recognize(copy,run,timeout,cancelled,lock_fd):
              'worker_sha256':core.digest(worker),'recognizer_sha256':core.digest(Path(vision_text.__file__)),
              'state_project_root':str(core.STATE_PROJECT_ROOT) if getattr(core,'STATE_PROJECT_ROOT',None) else None}
     core.write_new(work/'request.json',request);pin=core.digest(work/'request.json')
-    environment={'PATH':'/usr/bin:/bin','LANG':'en_US.UTF-8','HOME':str(work),'TMPDIR':str(work)}
+    # No HOME: in the assembled app the worker's project_scope checks the data folder against the account's
+    # home (portable.data_root); a scratch HOME made that check fail with PORTABLE_DATA_ROOT_INVALID.
+    environment={'PATH':'/usr/bin:/bin','LANG':'en_US.UTF-8','TMPDIR':str(work)}
     with (work/'stdout.txt').open('xb') as out,(work/'stderr.txt').open('xb') as err:
         code=run_process([sys.executable,'-I','-B',str(worker),str(work)],cwd=work,env=environment,
             stdout=out,stderr=err,timeout=max(.01,timeout),cancelled=cancelled,lock_fd=lock_fd,deny_network=True)
