@@ -205,6 +205,66 @@ class RangeCheckMemory(unittest.TestCase):
         self.assertEqual((str(caught.exception), caught.exception.document_context['check']), ('PDF_CHUNK_SOURCE_PAGE_CHANGED', 'text'))
 
 
+class SameCauseEndsTheDocument(unittest.TestCase):
+    """쪽 범위가 전부 같은, 크기와 무관한 까닭으로 실패하면 반씩 줄이며 더 돌지 않고 그 까닭으로 끝낸다."""
+    def test_three_ranges_with_one_cause_end_with_that_cause(self):
+        from omniforge.pdf_chunks import shared_cause
+        self.assertEqual(shared_cause(['PORTABLE_DATA_ROOT_INVALID'] * 3, 0), 'PORTABLE_DATA_ROOT_INVALID')
+        self.assertEqual(shared_cause(['PORTABLE_DATA_ROOT_INVALID'] * 5, 0), 'PORTABLE_DATA_ROOT_INVALID')
+
+    def test_fewer_ranges_or_different_causes_go_on(self):
+        from omniforge.pdf_chunks import shared_cause
+        self.assertIsNone(shared_cause(['PORTABLE_DATA_ROOT_INVALID'] * 2, 0))
+        self.assertIsNone(shared_cause(['PORTABLE_DATA_ROOT_INVALID', 'PORTABLE_DATA_ROOT_INVALID', 'PASSWORD_REQUIRED'], 0))
+        self.assertIsNone(shared_cause([None, None, None], 0))
+
+    def test_a_size_cause_is_left_to_smaller_ranges(self):
+        from omniforge.pdf_chunks import shared_cause
+        for code in ('DOCUMENT_MEMORY_BUDGET_EXCEEDED', 'LIBRARY_FILE_TIMEOUT', 'LIBRARY_OUTPUT_PACKAGE_LIMIT', 'PDF_SCAN_OCR_PIXEL_LIMIT'):
+            self.assertIsNone(shared_cause([code] * 4, 0), code)
+
+    def test_once_a_range_has_finished_the_rest_go_on(self):
+        from omniforge.pdf_chunks import shared_cause
+        self.assertIsNone(shared_cause(['PORTABLE_DATA_ROOT_INVALID'] * 3, 1))
+
+    def test_a_converter_that_died_is_left_to_smaller_ranges(self):
+        from omniforge.pdf_chunks import shared_cause
+        self.assertIsNone(shared_cause(['CONVERTER_NONZERO_EXIT'] * 3, 0))
+
+    def test_a_code_the_queue_stops_on_never_becomes_the_documents_failure(self):
+        # library_parallel._failure는 이 코드들을 다시 던져 대기열 전체를 멈춘다. 쪽 범위의 실패가 그 코드로 문서 실패가 되면 안 된다.
+        import ast
+        from omniforge.pdf_chunks import shared_cause
+        source = (Path(__file__).resolve().parents[1] / 'src/omniforge/library_parallel.py').read_text()
+        function = next(n for n in ast.walk(ast.parse(source)) if isinstance(n, ast.FunctionDef) and n.name == '_failure')
+        codes = next(ast.literal_eval(n.value) for n in ast.walk(function) if isinstance(n, ast.Assign)
+                     and getattr(n.targets[0], 'id', '') == 'integrity')
+        self.assertGreater(len(codes), 20)
+        for code in (*codes, 'LIBRARY_RSS_MONITOR_UNAVAILABLE', 'LIBRARY_ANYTHING', 'BUNDLE_RESULT_X', 'PROCESS_X'):
+            self.assertIsNone(shared_cause([code] * 3, 0), code)
+
+    def test_a_range_that_failed_for_another_cause_is_not_halved(self):
+        from omniforge.pdf_chunks import halves_help
+        self.assertFalse(halves_help({'status': 'failed', 'reason': 'PORTABLE_DATA_ROOT_INVALID'}))
+        self.assertTrue(halves_help({'status': 'failed', 'reason': 'DOCUMENT_MEMORY_BUDGET_EXCEEDED'}))
+        self.assertTrue(halves_help({'status': 'failed', 'error': 'ValueError'}))  # 까닭을 적기 전의 기록
+
+    def test_finished_ranges_of_earlier_runs_are_counted(self):
+        import tempfile
+        from omniforge import pdf_chunks
+        with tempfile.TemporaryDirectory() as temp:
+            ledger = Path(temp)
+            for name, status in (('pages-000001-000016', 'failed'), ('pages-000017-000032', 'completed'), ('pages-000033-000048', 'completed')):
+                (ledger / 'ranges' / name).mkdir(parents=True)
+                (ledger / 'ranges' / name / 'receipt-000001.json').write_text(json.dumps({'status': status}))
+            (ledger / 'ranges' / 'pages-000049-000064').mkdir()
+            self.assertEqual(pdf_chunks._finished_ranges(ledger), 2)
+
+    def test_the_cause_is_not_one_the_save_goes_on_from(self):
+        from omniforge import vault_sync
+        self.assertNotIn('PORTABLE_DATA_ROOT_INVALID', vault_sync.LONG_PDF_CUT)
+
+
 class BoundaryNote(unittest.TestCase):
     def test_note_names_the_boundaries(self):
         quality = {'review_reasons': ['pdf_chunk_boundaries_require_original_review'],

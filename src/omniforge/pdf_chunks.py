@@ -18,6 +18,11 @@ import time
 VERSION = 'bounded-pdf-chunks-v2'
 SCHEMA = 'omniforge.pdf-chunks.v1'
 MAX_OUTPUT_BYTES = 64 * 1024**2
+SAME_CAUSE_RANGES = 3
+# Failure codes of a page range that are left as they were (the range is halved on the next run and the document
+# ends as PDF_CHUNK_PARTIAL): a size, which smaller ranges can get under; a converter that died, which is often
+# a size too; and the codes the queue stops on (integrity), which must not become one document's own failure.
+GO_ON_CAUSE = re.compile('MEMORY|BUDGET|LIMIT|TIMEOUT|NONZERO_EXIT|CHANGED|MISMATCH|^LIBRARY_|^BUNDLE_|^PROCESS_|^PDF_CHUNK_|^COMPLETION_')
 MAX_METADATA_BYTES = 16 * 1024**2
 MAX_TOTAL_PAGES = 8192
 MAX_PARTS = 8192
@@ -615,6 +620,37 @@ def verify_evidence(root, manifest, *, source=None):
     return evidence
 
 
+def shared_cause(reasons, finished):
+    """The code every range of this run failed with, when going on in smaller ranges cannot help.
+
+    reasons: the failure code of each range tried in this run, in order (None when it is not a plain code).
+    finished: ranges that are done, in this run or an earlier one. A GO_ON_CAUSE is left to the next run;
+    so is anything once a range has finished.
+    """
+    if finished or len(reasons) < SAME_CAUSE_RANGES or not reasons[0] or len(set(reasons)) != 1:
+        return None
+    return None if GO_ON_CAUSE.search(reasons[0]) else reasons[0]
+
+
+def halves_help(prior):
+    """Is a failed range worth trying again as two halves? Not when it failed for a cause its size has no part in:
+    the halves would fail the same way, and each round of them looked like progress to the save that goes on.
+    Such a range is tried again whole. A receipt written before causes were recorded is halved as before."""
+    reason = prior.get('reason')
+    return not isinstance(reason, str) or bool(GO_ON_CAUSE.search(reason))
+
+
+def _finished_ranges(ledger):
+    count = 0
+    for base in (ledger / 'ranges').glob('pages-*'):
+        receipts = sorted(base.glob('receipt-*.json'))
+        try:
+            count += bool(receipts) and _json(receipts[-1]).get('status') == 'completed'
+        except (OSError, ValueError, AttributeError):
+            pass
+    return count
+
+
 def convert(source, root, timeout=120, *, cancelled=None, on_started=None, lock_fd=None,
             expected_source_hash=None, source_root=None, markdown_with_html=False,
             pdf_chunk_pages=40, profile=None):
@@ -676,6 +712,8 @@ def convert(source, root, timeout=120, *, cancelled=None, on_started=None, lock_
         verify_monitor_health()
     parts=[]
     failures=[]
+    reasons=[]
+    finished_before=_finished_ranges(ledger)
     def handle(first,last):
         checkpoint()
         prior = _receipt(ledger,first,last)
@@ -683,7 +721,7 @@ def convert(source, root, timeout=120, *, cancelled=None, on_started=None, lock_
             parts.append({**prior,'absolute_run':str(ledger/prior['run']),'reused':True})
             _event(ledger,{'first_page':first,'last_page':last,'status':'reused','run':prior['run']})
             return
-        if prior and prior['status']=='failed' and first<last:
+        if prior and prior['status']=='failed' and first<last and halves_help(prior):
             midpoint=(first+last)//2
             _event(ledger,{'first_page':first,'last_page':last,'status':'retry_smaller_ranges',
                            'ranges':[[first,midpoint],[midpoint+1,last]]})
@@ -721,10 +759,16 @@ def convert(source, root, timeout=120, *, cancelled=None, on_started=None, lock_
             if (isinstance(exc,OSError) or code.startswith(('PROCESS_','PDF_CHUNK_')) or
                     code in ('SOURCE_COPY_MISMATCH','CONVERSION_PROFILE_CHANGED')):
                 raise
-            receipt={**running,'status':'failed','error':type(exc).__name__}
+            reason=code if re.fullmatch('[A-Z][A-Z0-9_]{2,80}',code) else None
+            receipt={**running,'status':'failed','error':type(exc).__name__,**({'reason':reason} if reason else {})}
             _next_receipt(base,receipt)
             _event(ledger,receipt)
             failures.append([first,last])
+            reasons.append(reason)
+            # Every range so far failed for one cause that smaller ranges cannot change (a broken worker,
+            # say): the document fails with that cause now, not after halving down to single pages.
+            cause=shared_cause(reasons,finished_before or len(parts))
+            if cause: raise ValueError(cause) from None
     try:
         # Keep the conventional single original working source for production
         # library/bundle provenance checks. This durable input is outside the

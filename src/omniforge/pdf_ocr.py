@@ -105,7 +105,10 @@ def _render(source,output,owner,work_root,selected,deadline,cancelled,lock_fd,op
              'state_project_root':str(core.STATE_PROJECT_ROOT) if getattr(core,'STATE_PROJECT_ROOT',None) else None}
     core.write_new(work/'request.json',request);pin=core.digest(work/'request.json')
     with (work/'stdout.txt').open('xb') as out,(work/'stderr.txt').open('xb') as err:
-        code=run_process([sys.executable,'-I','-B',str(worker),str(work)],cwd=work,env=_environment(work),
+        # No HOME for this worker: it enters project_scope, which in the assembled app checks the data folder
+        # against the account's home. The Tesseract executable below keeps its scratch HOME.
+        code=run_process([sys.executable,'-I','-B',str(worker),str(work)],cwd=work,
+            env={'PATH':'/usr/bin:/bin','LANG':'en_US.UTF-8','TMPDIR':str(work)},
             stdout=out,stderr=err,timeout=max(.01,deadline-time.monotonic()),cancelled=cancelled,lock_fd=lock_fd)
     if core.digest(work/'request.json')!=pin or core.digest(worker)!=request['worker_sha256']:
         raise ValueError('PDF_OCR_WORKER_CHANGED')

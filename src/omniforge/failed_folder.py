@@ -225,7 +225,7 @@ def _note(job, stamp, rows, limits):
              f"- 원본 폴더: {shown(str(job['source']))}",
              f"- 볼트 폴더: {shown(str(job['target']))}",
              f'- 변환하지 못한 문서 {len(rows)}개 · 이 폴더에 모은 원본 사본 {copied}개'
-             + (f' · 멈춰서 아직 시도하지 않은 문서 {left}개' if left else ''), '',
+             + (f' · 멈춰서 끝까지 바꾸지 못한 문서 {left}개' if left else ''), '',
              f'> 이 폴더의 `{COPIES}` 안 파일은 이름과 내용 모두 개인정보를 가리지 않은 원본 그대로예요.',
              '> OmniForge가 저장을 마치며 만든 기록이에요. 이 폴더는 지워도 원본 폴더와 다른 노트에는 영향이 없어요.', '']
 
@@ -250,7 +250,7 @@ def _note(job, stamp, rows, limits):
     block('이번에 바꾸다 실패한 문서', fresh)
     block('지난번에 실패해서 이번에는 다시 바꾸지 않은 문서', carried)
     if left:
-        lines.extend([f'## 멈춰서 아직 시도하지 않은 문서 ({left}개)', '',
+        lines.extend([f'## 멈춰서 끝까지 바꾸지 못한 문서 ({left}개)', '',
                       '실패가 아니에요. 앱의 [이어하기]로 이어서 저장할 수 있고, 여기에는 사본을 두지 않았어요.', ''])
     return ('\n'.join(lines)).encode('utf-8')
 

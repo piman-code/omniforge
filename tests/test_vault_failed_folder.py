@@ -148,7 +148,7 @@ class Collect(unittest.TestCase):
         job = self.publish(self.job(), self.FAILED[:1] + [('a/남음.hwp', 'waiting', None)])
         self.assertEqual((job['state'], job['remaining'], job['failed_folder']['listed']), ('stopped', ['a/남음.hwp'], 1))
         self.assertFalse((self.folder() / '원본/a/남음.hwp').exists())
-        self.assertIn('## 멈춰서 아직 시도하지 않은 문서 (1개)', (self.folder() / ff.NOTE).read_text())
+        self.assertIn('## 멈춰서 끝까지 바꾸지 못한 문서 (1개)', (self.folder() / ff.NOTE).read_text())
 
     def test_collecting_that_fails_never_changes_the_save_result(self):
         with patch.object(ff, 'collect', side_effect=OSError('disk')):
