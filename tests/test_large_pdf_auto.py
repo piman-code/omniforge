@@ -205,6 +205,21 @@ class RangeCheckMemory(unittest.TestCase):
         self.assertEqual((str(caught.exception), caught.exception.document_context['check']), ('PDF_CHUNK_SOURCE_PAGE_CHANGED', 'text'))
 
 
+class ScanFitsTheDocumentBudget(unittest.TestCase):
+    """글자 인식으로 읽는 스캔 문서가 문서 한도 안에 들어간다. 숫자는 2026-12-27 측정값(MiB)."""
+    AROUND_RANGES = 340      # 쪽 나누기 길에서 인식 프로세스를 감싸는 프로세스들
+    RECOGNIZING_A3 = 500     # 인식 프로세스, A3 쪽 (A4는 약 430)
+
+    def test_a_scan_read_in_ranges_fits_with_room(self):
+        from omniforge import library_limits as limits
+        self.assertGreaterEqual(limits.DOCUMENT_RSS_BUDGET_BYTES, (self.AROUND_RANGES + self.RECOGNIZING_A3 + 128) * 1024**2)
+
+    def test_one_heavy_document_inside_its_budget_leaves_room_for_the_queue(self):
+        from omniforge import library_limits as limits
+        queue_itself = 125   # 대기열 자신의 프로세스들
+        self.assertGreaterEqual(limits.RSS_BUDGET_BYTES, limits.DOCUMENT_RSS_BUDGET_BYTES + (queue_itself + 128) * 1024**2)
+
+
 class SameCauseEndsTheDocument(unittest.TestCase):
     """쪽 범위가 전부 같은, 크기와 무관한 까닭으로 실패하면 반씩 줄이며 더 돌지 않고 그 까닭으로 끝낸다."""
     def test_three_ranges_with_one_cause_end_with_that_cause(self):

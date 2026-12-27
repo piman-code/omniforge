@@ -11,8 +11,16 @@ import threading
 import time
 
 MAX_SOURCE_BYTES = 256 * 1024**2
-RSS_BUDGET_BYTES = 1024**3
-DOCUMENT_RSS_BUDGET_BYTES = 640 * 1024**2
+# One document's whole process tree. Measured for a scanned PDF read in page ranges: the processes around the
+# recognizing one hold about 340 MiB (document worker, range worker, their monitors and guardians) and the
+# recognizing process itself about 430 MiB for A4 pages and 485 MiB for A3, whatever the number of pages.
+# 640 MiB, set before scans were read, stopped every such document; smaller ranges could not help.
+DOCUMENT_RSS_BUDGET_BYTES = 1024 * 1024**2
+# The whole queue. A heavy document runs alone, so the sum is that document plus the queue's own processes
+# (about 125 MiB measured): one heavy document inside its budget does not stop the queue. Two light text
+# documents may run together, each registered with the document budget; the gap is the same as before.
+LIBRARY_HEADROOM_BYTES = 384 * 1024**2
+RSS_BUDGET_BYTES = DOCUMENT_RSS_BUDGET_BYTES + LIBRARY_HEADROOM_BYTES
 DOCUMENT_SAMPLE_SECONDS = .1
 DOCUMENT_CLEANUP_SECONDS = 10.0
 SAMPLE_SECONDS = 1.0

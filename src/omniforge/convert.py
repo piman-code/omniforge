@@ -34,8 +34,8 @@ OPTIONS = {"format": "markdown,json", "image_output": "external",
            "markdown_page_separator": "<!-- page: %page-number% -->",
            "presentation_revision": "table-layout-list-v2",
            "page_recovery_revision": "odl-single-page-all-or-nothing-v1"}
-# Keep the PDF child bounded within the library's unchanged 1 GiB owned-tree
-# stop threshold. These limits apply only to this invocation, not system Java.
+# Keep the PDF child bounded well inside the document's owned-tree stop
+# threshold (library_limits). These limits apply only to this invocation, not system Java.
 JVM_OPTIONS = ("-Xms32m", "-Xmx320m", "-XX:+UseSerialGC", "-XX:MaxDirectMemorySize=64m")
 
 
