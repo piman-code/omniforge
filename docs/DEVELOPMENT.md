@@ -52,6 +52,8 @@ Node 시험은 빌드 재료 안의 Node를 씁니다. 화면 시험의 브라�
 |---|---|
 | `OMNIFORGE_DATA_ROOT` | 개발용 서버·CLI의 기본 입력 폴더. 없으면 `~/OmniForge-inputs`. 앱은 실행 인자로 따로 정합니다. |
 | `OMNIFORGE_ENGINE_REGISTRY` | 이미 설치·검증된 엔진 영수증 폴더. Kordoc이 있어야 도는 시험 3개가 이것을 읽습니다(설치·내려받기는 하지 않음). 없으면 그 시험은 건너뛰고, 정규 검증은 건너뛴 시험이 있는 보고를 받지 않습니다. |
+| `OMNIFORGE_NAME_MODEL` | 이름 찾기 모델 폴더(`model/`에 모델 파일, `site/`에 numpy·onnxruntime·tokenizers·flatbuffers). 없으면 앱 안에서는 `runtime/name-model/`을 쓰고, 그것도 없으면 규칙으로만 찾고 화면에 알립니다. |
+| `OMNIFORGE_TEST_NAME_MODEL` | 진짜 모델로 도는 시험 2개(`test_name_model.py`)가 쓰는 같은 모양의 폴더. 없으면 그 시험은 건너뜁니다. 다른 시험은 모델 없이 돕니다. |
 | `OMNIFORGE_LIBREOFFICE_APP` | 문서 그림을 만들 `LibreOfficeDev.app` 경로. 없으면 앱 안에서는 `runtime/libreoffice/`, 개발 checkout에서는 `build-inputs/` 안의 것을 씁니다. |
 
 ## 명령줄: 폴더를 가려서 사본 만들기

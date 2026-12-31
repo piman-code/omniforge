@@ -204,7 +204,7 @@
   function matchKind(b,match){return match.pattern_kind||b.rules?.[Number(String(match.rule_id||'').replace(/^r/,''))-1]?.pattern_kind||'';}
   // ---- Name candidates: the places the automatic search found, one line per name. Ticked names become the
   // name list, so the next preview shows every place of them, with or without a cue beside it.
-  const NAME_REASONS={column:'표의 이름 칸',field:'‘이름:’ 칸',honorific:'호칭',role:'역할 말',label:'‘이름:’ 줄머리',line:'한 줄에 이름 하나',cell:'표 칸'},NAME_CANDIDATES_SHOWN=200;
+  const NAME_REASONS={column:'표의 이름 칸',field:'‘이름:’ 칸',honorific:'호칭',role:'역할 말',label:'‘이름:’ 줄머리',line:'한 줄에 이름 하나',cell:'표 칸',model:'모델이 찾음'},NAME_CANDIDATES_SHOWN=200;
   Object.assign(errorMessages,{MD_BATCH_NAME_SKIP_LIMIT:'항상 빼는 낱말이 2,000개를 넘어요. 쓰지 않는 낱말을 되돌린 뒤 다시 하세요.',NAME_PICK_EMPTY:'가릴 이름을 한 개 이상 고르세요.',NAME_PICK_LIMIT:'가릴 이름이 10,000개를 넘어요. 고른 이름을 줄이세요.'});
   function nameCandidates(b){
     const job=b.job;if(b!==batches.mask||!job?.id||!['preview_ready','preview_partial'].includes(job.state)||!(b.rules||[]).some(rule=>rule?.pattern_kind==='name'))return null;
@@ -236,13 +236,19 @@
     setNameList(names,{label:'후보에서 고른 이름 '+picked.length+'명'+(kept.length?' + 쓰던 명단 '+kept.length+'명':''),file:'',duplicates:0,examples:NAME_EXAMPLES.filter(name=>names.includes(name)),short:names.filter(name=>[...name].length===1).length});
     previewBatch();
   }
+  // What the automatic search read the notes with; it never says less than what happened.
+  function nameModelNotice(job){
+    const model=job?.name_detection?.model;if(!model?.rules_only)return '';
+    const large=model.reasons?.NOTE_TOO_LARGE===model.rules_only?' 글이 너무 긴 노트입니다.':'';
+    return (model.read?'노트 '+model.rules_only.toLocaleString()+'개는 모델이 읽지 못해 규칙으로만 찾았어요.':'이번에는 이름 찾기 모델을 쓰지 못해 규칙으로만 찾았어요.')+large+' 단서가 없는 문장 속 이름은 빠졌을 수 있습니다.';
+  }
   function renderNameCandidates(b){
     const own=nameCandidates(b);if(!own)return;
     const box=node('section',undefined,'of-name-candidates'),head=node('div',undefined,'of-name-candidates-head');box.id='of-name-candidates';box.setAttribute('aria-label','이름 후보');
     $('of-results').append(box);
     if(!own.value){head.append(node('strong','이름 후보'),node('small',own.error||'찾은 이름을 묶는 중…'));box.append(head);if(own.failed){const again=node('button','다시 시도');again.type='button';again.id='of-name-candidates-retry';again.onclick=()=>{b.nameGroups=null;renderBatch();};box.append(again);}return;}
     const groups=own.value.groups,open=groups.filter(group=>!group.skipped),lock=locked(b)||own.busy;
-    head.append(node('strong','이름 후보 '+open.length+'개'),node('small','자동 찾기는 단서가 있는 자리만 찾습니다. 여기서 고른 이름은 가릴 이름 명단에 들어가, 단서가 없는 자리까지 문서 전체에서 가립니다.'));box.append(head);
+    head.append(node('strong','이름 후보 '+open.length+'개'),node('small',(b.job.name_detection?.model?.read?'규칙과 이 맥 안의 모델이 찾은 이름입니다. 모델만 찾은 이름에는 보통 낱말이 섞여 있어 체크를 꺼 둡니다.':'자동 찾기는 단서가 있는 자리만 찾습니다.')+' 여기서 고른 이름은 가릴 이름 명단에 들어가, 단서가 없는 자리까지 문서 전체에서 가립니다.'));box.append(head);const notice=nameModelNotice(b.job);if(notice){const line=node('p',notice,'of-note');line.id='of-name-model-notice';line.setAttribute('role','status');box.append(line);}
     const tools=node('div',undefined,'of-name-candidates-tools'),sure=node('button','거의 확실만 고르기'),none=node('button','모두 해제'),use=node('button','','of-primary'),kept=nameListInUse()?b.names.length:0,checks=[];
     const useText=()=>{const n=open.filter(group=>own.picked.has(group.name)).length;use.textContent='고른 이름 '+n+'명'+(kept?' + 쓰던 명단 '+kept+'명':'')+'으로 미리보기';use.disabled=locked(b)||own.busy||!n;};
     sure.type=none.type=use.type='button';sure.id='of-name-pick-sure';none.id='of-name-pick-none';use.id='of-name-pick-use';sure.disabled=none.disabled=lock;useText();
@@ -259,7 +265,7 @@
         const row=node('div',undefined,'of-name-candidate'),label=node('label',undefined,'of-check'),check=node('input'),skip=node('button','다음에도 빼기');
         check.type='checkbox';check.checked=own.picked.has(group.name);check.disabled=lock;check.onchange=()=>{if(check.checked)own.picked.add(group.name);else own.picked.delete(group.name);useText();};checks.push([check,group.name]);
         skip.type='button';skip.disabled=lock;skip.onclick=()=>skipNameCandidate(b,group.name,'add');
-        label.append(check,node('strong',group.name));row.append(label,node('small',group.places+'곳 · 노트 '+group.notes+'개 · '+nameReasonText(group)+(group.common?' · 흔한 낱말일 수 있어요':'')),skip);list.append(row);
+        label.append(check,node('strong',group.name));row.append(label,node('small',group.places+'곳 · 노트 '+group.notes+'개 · '+nameReasonText(group)+(group.common?' · 흔한 낱말일 수 있어요':'')+(group.part_of?.length?' · ‘'+group.part_of.join(', ')+'’에서 성을 뺀 이름일 수 있어요':'')),skip);list.append(row);
       }
       left-=rows.length;list.scrollTop=own.scroll[tier]||0;list.onscroll=()=>{own.scroll[tier]=list.scrollTop;};
     }
@@ -489,7 +495,7 @@
     try{const guide=await api('/api/direct-conversion-guide');if(!dialogCurrent(context,body))return;commands.replaceChildren(node('p','Node.js와 Java가 준비된 컴퓨터에서 실행하세요. 명령을 복사해 터미널에 붙여넣습니다.'));for(const [os,title,command,prompt]of [['mac','맥 · 터미널',guide.mac_commands,guide.mac_prompt],['windows','윈도우 · PowerShell',guide.windows_commands,guide.windows_prompt]]){const section=node('details'),heading=node('summary',title);section.append(heading,copyBlock('터미널 명령어',command),copyBlock('AI에게 건넬 프롬프트',prompt));commands.append(section);}commands.append(node('small','설치와 문서 변환은 자동 실행하지 않습니다.'));}catch(error){if(dialogCurrent(context,body))commands.textContent=readable(error);}
   }
   $('of-engine-guide').onclick=engineGuide;
-  $('of-name-info').onclick=()=>{const body=node('div');body.append(node('p','‘이름: 김가람’뿐 아니라 줄마다 적힌 세 글자 이름과 표의 이름 칸도 미리보기에 표시합니다.'),node('p','자동 찾기는 이름 후보입니다. 일반 단어가 섞이면 체크를 끄고, 정확한 명단만 가리려면 ‘엑셀 명단 이름’만 선택하세요.'));openDialog('이름 자동 찾기',body);};
+  $('of-name-info').onclick=()=>{const body=node('div');body.append(node('p','‘이름: 김가람’뿐 아니라 줄마다 적힌 세 글자 이름과 표의 이름 칸도 미리보기에 표시합니다.'),node('p','문장 속에 단서 없이 나오는 이름은 이 맥 안에서 도는 작은 모델이 찾습니다. 인터넷은 쓰지 않고, 긴 노트는 몇 초에서 몇 분까지 걸립니다. 모델만 찾은 이름은 체크가 꺼져 있으니 직접 고르세요.'),node('p','자동 찾기는 이름 후보입니다. 일반 단어가 섞이면 체크를 끄고, 정확한 명단만 가리려면 ‘엑셀 명단 이름’만 선택하세요.'));openDialog('이름 자동 찾기',body);};
   function technicalDetails(body,codes){const details=node('details');details.append(node('summary','검사 코드 보기'),node('pre',codes.join('\n'),'tree'));body.append(details);}
   function renderSavedBundles(){const box=$('of-saved-bundles');box.replaceChildren();for(const bundle of state.bundles){const row=node('div',undefined,'rule-row'),button=node('button','불러오기');row.append(node('span',bundle.name+(Number.isInteger(bundle.rule_count)?' · '+bundle.rule_count+'개':Array.isArray(bundle.rules)?' · '+bundle.rules.length+'개':'')));button.onclick=()=>{$('of-rule-name').value=bundle.name;$('of-rule-load').click();};row.append(button);box.append(row);}if(state.bundleTotal>100){const row=node('div',undefined,'of-rule-links'),prev=node('button','이전'),next=node('button','다음');prev.disabled=state.bundleOffset===0;next.disabled=state.bundleOffset+100>=state.bundleTotal;prev.onclick=async()=>{await listBundles(Math.max(0,state.bundleOffset-100));renderSavedBundles();};next.onclick=async()=>{await listBundles(state.bundleOffset+100);renderSavedBundles();};row.append(prev,next);box.append(row);}}
   $('of-phrase-edit').onclick=e=>{e.preventDefault();const body=node('div'),label=node('label','문구를 한 줄에 하나씩 입력 · 정확히 같은 글자만 가립니다','field'),input=node('textarea'),button=node('button','이 문구들 사용','of-primary');input.id='of-phrase';input.value=$('of-mask-phrases').value;label.append(input);button.onclick=()=>{$('of-mask-phrases').value=[...new Set(input.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))].join('\n');root.querySelector('input[name=of-mask][value=phrase]').checked=true;invalidateBatch(batches.mask);closeDialog();render();};body.append(label,button);openDialog('가릴 문구 직접 입력',body);};

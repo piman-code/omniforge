@@ -1,4 +1,4 @@
-"""How sure the app is that a found three-syllable word is a person's name. Offline: a few sums, no model.
+"""How sure the app is that a found word is a person's name. Offline: a few sums over the reasons it was found for.
 
 The detector (name_detection) decides what is a candidate at all; nothing here changes that. The score only
 orders the candidates the screen shows and decides which are ticked to begin with. What is masked is what the
@@ -7,7 +7,7 @@ user ticks.
 from .name_detection import REASONS, _SURNAMES, _word_like
 
 SURE = 4  # points from which a candidate is ticked to begin with
-POINTS = {'column': 4, 'field': 3, 'honorific': 2, 'role': 2, 'label': 1, 'line': 1, 'cell': 1}
+POINTS = {'column': 4, 'field': 3, 'honorific': 2, 'role': 2, 'label': 1, 'line': 1, 'cell': 1, 'model': 1}
 REPEAT_PLACES, REPEAT_NOTES = 3, 2
 
 # Everyday three-syllable words that begin with a surname syllable and turn up before 학생/님/선생님 or alone
@@ -40,4 +40,5 @@ def score(name, reasons, places, notes):
     common = name in COMMON
     if common: points -= 3
     if _word_like(name): points -= 2
-    return points, 'sure' if points >= SURE and not common else 'check', common
+    # The model alone never makes a name sure, however often it finds the word: ticking it is the user's.
+    return points, 'sure' if points >= SURE and not common and known != ['model'] else 'check', common

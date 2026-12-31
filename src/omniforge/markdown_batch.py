@@ -29,7 +29,7 @@ import zipfile
 from .markdown_privacy import PrivacyError, directory_fd, relative, references, PATTERNS, _luhn
 from .note_path_transaction import rename_file_exclusive
 from .paths import directory_path
-from . import secret_patterns, institution_patterns, personal_patterns, name_score, name_variants
+from . import secret_patterns, institution_patterns, personal_patterns, name_model, name_score, name_variants
 from .name_detection import CONTEXT_BYTES as NAME_CONTEXT_BYTES, name_candidates, name_findings
 from .text_memo import TextMemo
 
@@ -40,6 +40,7 @@ NAME_GROUP_LIMIT = 2000  # distinct names one answer carries
 NAME_SKIP_LIMIT = 2000
 NAME_ALIAS_LIMIT = 5000  # people the pseudonym table holds; the screen lists them all
 NAME_GROUP_TEXT = re.compile('[가-힣]{3}')
+MODEL_GROUP_TEXT = re.compile('[가-힣]{2,5}')  # the model also finds 이준, 남궁민수 and, joined here, 김 서윤
 BLOCK_BYTES = 256 * 1024
 OVERLAP_BYTES = 64 * 1024
 MAX_LINE_BYTES = 1024 * 1024
@@ -1011,6 +1012,8 @@ class BatchWorkspace:
             # Links a preview could not find: the count is kept as a number, not as one row each.
             if 'asset_warning_legacy' not in columns: db.execute('ALTER TABLE jobs ADD COLUMN asset_warning_legacy INTEGER')
             if 'asset_warnings' not in {r[1] for r in db.execute('PRAGMA table_info(job_documents)')}: db.execute('ALTER TABLE job_documents ADD COLUMN asset_warnings INTEGER')
+            # Whether the name model read the note: name_model.USED or the code of why not. NULL: it was not asked.
+            if 'name_model' not in {r[1] for r in db.execute('PRAGMA table_info(job_documents)')}: db.execute('ALTER TABLE job_documents ADD COLUMN name_model TEXT')
             db.execute('CREATE INDEX IF NOT EXISTS artifacts_name ON artifacts(name)')
             db.execute('CREATE INDEX IF NOT EXISTS jobs_output ON jobs(output,save_mode)')
             db.execute('CREATE TABLE IF NOT EXISTS replacements(job TEXT,document TEXT,name TEXT,stage TEXT,backup TEXT,original_sha TEXT,new_sha TEXT,phase TEXT, PRIMARY KEY(job,document))')
@@ -1412,6 +1415,22 @@ class BatchWorkspace:
         return True
 
     def _preview(self, key, event):
+        with name_model.Session(event.is_set) as model: self._scan(key, event, model)
+
+    @staticmethod
+    def _model_places(model, scope, doc):
+        """(places, the sha they are for, name_model.USED or why the model did not read the note)."""
+        try:
+            # A long note takes minutes: one saved meanwhile is read again, so the scan sees the text the model saw.
+            for _ in range(3):
+                with _open(scope['root'], doc['name']) as src: data=src.read(name_model.MAX_NOTE_BYTES+1)
+                sha=hashlib.sha256(data).hexdigest();places=model.spans(sha,data)
+                if _hash_file(scope['root'],doc['name'])[0]==sha: break
+            return places,sha,name_model.USED
+        except name_model.Unavailable as exc: return (),'',str(exc)
+        except name_model.Stopped: _fail('CANCELLED')
+
+    def _scan(self, key, event, model):
         try:
             self._set(key, 'reading')
             job = self._job(key); scope = self._scope(job['scope']); rules = _alias_rules(json.loads(job['rules']),json.loads(job['aliases'] or '{}'))
@@ -1434,6 +1453,11 @@ class BatchWorkspace:
                 # A preview begun before warnings were counted keeps the rows it already has as its count.
                 db.execute("UPDATE jobs SET asset_warning_legacy=CASE WHEN EXISTS(SELECT 1 FROM job_documents d WHERE d.job=jobs.id AND d.state='checked' AND d.asset_warnings IS NULL) THEN (SELECT COUNT(*) FROM preview_assets a WHERE a.job=jobs.id AND a.error!='') ELSE 0 END WHERE id=? AND asset_warning_legacy IS NULL",(key,))
             kept=kept_warnings()
+            name_rules=[i for i,r in enumerate(rules) if r.get('mode')=='mask' and r.get('pattern_kind')=='name']
+            ruled=set()  # names the rules found: the model's places of those are ticked like the rules' own
+            if name_rules:
+                with self._db() as db:
+                    ruled={r[0] for r in db.execute(f"SELECT DISTINCT text FROM matches WHERE job=? AND rule IN ({','.join('?' for _ in name_rules)}) AND COALESCE(reason,'')!='model'",(key,*name_rules))}
             for doc in self._iter_docs(key):
                     if event.is_set(): _fail('CANCELLED')
                     if doc['state']=='checked':
@@ -1441,7 +1465,8 @@ class BatchWorkspace:
                         continue
                     if doc['state']=='failed': continue
                     try:
-                        missing=set()
+                        missing=set();fresh=set()
+                        places,places_sha,model_state=self._model_places(model,scope,doc) if name_rules else ((),'',None)
                         with self._db() as db:
                             with _open(scope['root'], doc['name']) as src:
                                 before = os.fstat(src.fileno()); scan_digest=hashlib.sha256()
@@ -1484,12 +1509,22 @@ class BatchWorkspace:
                                     # renamed file or folder, so they take its path form.
                                     targets = [] if job['protect_syntax'] else [m.span('ref') if m['ref'] else m.span() for m in LINK_TARGET.finditer(text)]
                                     for ri, rule in ordered_rules:
-                                        for a,b,reason in _occurrences_why(text, rule, context_for(rule,prefix,html_context or table_head)):
+                                        found=_occurrences_why(text, rule, context_for(rule,prefix,html_context or table_head))
+                                        if places and ri in name_rules: found=name_model.merge(text,base,offsets,found,places)
+                                        for a,b,reason in found:
                                             start,end = base+offsets[a],base+offsets[b]
                                             if offsets[a] >= emit: continue
                                             warning = '' if rule.get('pattern_kind')=='secret' else next((why for p,q,why in protections if a<q and p<b), '')
                                             # Search windows overlap; each start belongs
                                             # to exactly one window. No duplicate rows.
+                                            # An unticked candidate of the model never takes a place from a rule the user typed.
+                                            open_guess=reason=='model' and re.sub('[ \t]','',text[a:b]) not in ruled|fresh
+                                            if name_rules and not job['overlap_selection'] and not warning:
+                                                meets="job=? AND document=? AND hard=0 AND start<? AND end>?";at=(key,doc['id'],end,start)
+                                                if open_guess:
+                                                    if any(not _is_mask_rule(rules[r[0]]) for r in db.execute('SELECT rule FROM matches WHERE '+meets,at)): warning='overlap_first_rule_wins'
+                                                elif rule['operation']!='find' and not _is_mask_rule(rule):
+                                                    db.execute("UPDATE matches SET hard=1,warning='overlap_first_rule_wins' WHERE "+meets+" AND reason='model' AND excluded=1",at)
                                             if job['overlap_selection'] and not warning:
                                                 overlaps=db.execute('SELECT id FROM matches WHERE job=? AND document=? AND hard=0 AND start<? AND end>?',(key,doc['id'],end,start)).fetchall()
                                                 if overlaps:
@@ -1555,6 +1590,9 @@ class BatchWorkspace:
                                             # A variant that is probably an everyday word starts unticked, here and not at the end of
                                             # the scan: a preview that is stopped or runs out of room can still be saved.
                                             doubtful=reason in name_variants.REASONS and bool(name_variants.doubt(reason,name_variants.key(match_text)))
+                                            # So does a name only the model found.
+                                            if reason=='model': doubtful=open_guess
+                                            elif ri in name_rules and match_text not in ruled: fresh.add(match_text)
                                             db.execute('INSERT INTO matches(job,document,start,end,rule,text,replacement,before_text,after_text,excluded,hard,warning,line,snippet_match_offset,snippet_match_length,after_snippet_match_length,snippet_segments,reason,tail) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                        (key,doc['id'],start,end,ri,stored_text,replacement,before_text,after_text,
                                                         doubtful or bool(warning and warning!='overlap_mask_union') or rule['operation']=='find',bool(warning and warning!='overlap_mask_union') or rule['operation']=='find',warning,line_base+text.count('\n',0,a),snippet_offset,snippet_match_length,after_match_length,json.dumps(segments,ensure_ascii=False),reason,tail))
@@ -1565,8 +1603,11 @@ class BatchWorkspace:
                             sha,size = _hash_file(scope['root'],doc['name'])
                             if sha!=scan_digest.hexdigest(): _fail('SOURCE_CHANGED')
                             if expected and expected.get(doc['name']) != sha: _fail('SOURCE_CHANGED')
+                            if model_state==name_model.USED and places_sha!=sha: _fail('SOURCE_CHANGED')
+                            self._tick_ruled(db,key,name_rules,fresh,[i for i,r in enumerate(rules) if not _is_mask_rule(r) and r['operation']!='find'])
                             self._untick_variants_apart(db,key,doc['id'],rules)
-                            db.execute("UPDATE job_documents SET sha=?,bytes=?,state='checked',asset_warnings=? WHERE job=? AND id=?", (sha,size,len(missing),key,doc['id']))
+                            db.execute("UPDATE job_documents SET sha=?,bytes=?,state='checked',asset_warnings=?,name_model=? WHERE job=? AND id=?", (sha,size,len(missing),model_state,key,doc['id']))
+                        ruled|=fresh  # only now: a note that fails takes its rows back and names nobody
                         self._state_budget()
                     except (OSError, UnicodeError, PrivacyError, secret_patterns.SecretLimitError) as exc:
                         if event.is_set() or any(c in str(exc) for c in ('STATE_DISK_BUDGET','DISK_SPACE_LOW','DISK_SPACE_UNAVAILABLE')): raise
@@ -1589,6 +1630,22 @@ class BatchWorkspace:
                 except (OSError, sqlite3.Error, PrivacyError):
                     self._set(key,'failed',str(exc))
             else: self._set(key, 'cancelled' if event.is_set() else 'stale' if 'SOURCE_CHANGED' in str(exc) else 'failed', str(exc))
+
+    @staticmethod
+    def _tick_ruled(db, key, name_rules, names, typed):
+        """The model's places, in the notes read so far, of names the rules have only now found.
+
+        typed: the rules the user typed. A place that had given way to one (overlap_first_rule_wins) is taken back,
+        as it would have been had the rules found the name first: the order of the notes decides nothing."""
+        names=sorted(names)
+        for i in range(0,len(names),500):
+            part=names[i:i+500];marks=lambda values:','.join('?' for _ in values)
+            of=f"job=? AND rule IN ({marks(name_rules)}) AND reason='model' AND REPLACE(REPLACE(text,' ',''),char(9),'') IN ({marks(part)})";values=(key,*name_rules,*part)
+            if typed:
+                for row in db.execute(f"SELECT id,document,start,end FROM matches WHERE {of} AND hard=1 AND warning='overlap_first_rule_wins'",values).fetchall():
+                    db.execute(f"UPDATE matches SET excluded=1,hard=1,warning='overlap_first_rule_wins' WHERE job=? AND document=? AND start<? AND end>? AND hard=0 AND rule IN ({marks(typed)})",(key,row['document'],row['end'],row['start'],*typed))
+                    db.execute("UPDATE matches SET excluded=0,hard=0,warning='' WHERE id=?",(row['id'],))
+            db.execute(f"UPDATE matches SET excluded=0 WHERE {of} AND hard=0",values)
 
     def _paused_mask_preview(self, job, owner=None):
         """Only fully stopped scans can review their committed documents.
@@ -1623,6 +1680,7 @@ class BatchWorkspace:
             else: asset_warning_count=job['asset_warning_legacy']+db.execute('SELECT COALESCE(SUM(asset_warnings),0) FROM job_documents WHERE job=?',(job_id,)).fetchone()[0]
             secret_report=db.execute('SELECT report FROM secret_rechecks WHERE job=?',(job_id,)).fetchone()
             assets_copied=db.execute("SELECT COUNT(*) FROM artifacts WHERE export=? AND kind='asset'",(job['export_id'],)).fetchone()[0]
+            model_states=dict(db.execute("SELECT name_model,COUNT(*) FROM job_documents WHERE job=? AND name_model IS NOT NULL AND state='checked' GROUP BY name_model",(job_id,)).fetchall())
         partial_preview = self._paused_mask_preview(job)
         return dict(id=job_id, job_id=job_id, state=job['state'], fingerprint=self._fingerprint(job_id) if partial_preview else job['fingerprint'],
                     partial_preview_available=partial_preview, preview_editable=partial_preview or job['state'] in ('preview_ready','preview_partial'),
@@ -1646,8 +1704,12 @@ class BatchWorkspace:
                     semantics=_mask_semantics(json.loads(job['rules']),bool(job['overlap_selection'])),
                     counts_complete=docs[0]==(docs[1] or 0),complete=job['state']=='completed',
                     candidate_only=any(r.get('mode')=='mask' and r['pattern_kind'] not in ('literal','phrase') for r in json.loads(job['rules'])),
-                    name_detection={'method':'offline_context_rules','candidate_only':True,
+                    name_detection={'method':'offline_context_rules_and_model' if model_states.get(name_model.USED) else 'offline_context_rules','candidate_only':True,
+                                    # How many notes the model read, and why it did not read the others.
+                                    'model':{'read':model_states.get(name_model.USED,0),'rules_only':sum(n for s,n in model_states.items() if s!=name_model.USED),
+                                             'reasons':{s:n for s,n in model_states.items() if s!=name_model.USED}},
                                     'limits':['일반 산문·별명·드문 성씨·비표준 표기는 누락될 수 있습니다.',
+                                              '모델만 찾은 이름은 체크를 끈 채로 보여 줍니다. 파일·폴더 이름은 모델이 읽지 않습니다.',
                                               '명시 필드·호칭도 오탐할 수 있으므로 미리보기에서 확인·제외하세요.']}
                         if any(r.get('pattern_kind')=='name' for r in json.loads(job['rules'])) else None,
                     partial=job['state'] in ('preview_partial','partial_completed','partial','cancelled','interrupted'))
@@ -2351,17 +2413,20 @@ class BatchWorkspace:
             skipped={r[0] for r in db.execute('SELECT text FROM name_skip')}
             if indices:
                 marks=','.join('?' for _ in indices)
-                for row in db.execute(f"SELECT text,COALESCE(reason,'') AS reason,document,COUNT(*) AS places FROM matches WHERE job=? AND hard=0 AND rule IN ({marks}) GROUP BY text,reason,document",(job_id,*indices)):
+                for row in db.execute(f"SELECT text,COALESCE(reason,'') AS reason,document,COUNT(*) AS places FROM matches WHERE job=? AND (hard=0 OR reason='model' AND warning='overlap_first_rule_wins') AND rule IN ({marks}) GROUP BY text,reason,document",(job_id,*indices)):
                     name=unicodedata.normalize('NFC',row['text'] or '')
-                    if not NAME_GROUP_TEXT.fullmatch(name): continue  # a place a secret covers is stored hidden
+                    if row['reason']=='model': name=re.sub('[ \t]','',name)
+                    if not (MODEL_GROUP_TEXT if row['reason']=='model' else NAME_GROUP_TEXT).fullmatch(name): continue  # a place a secret covers is stored hidden
                     group=groups.setdefault(name,{'places':0,'notes':set(),'reasons':{}})
                     group['places']+=row['places']; group['notes'].add(row['document'])
                     if row['reason']: group['reasons'][row['reason']]=group['reasons'].get(row['reason'],0)+row['places']
         items=[]
+        # 서윤 beside 김서윤 is probably no second person: picking 김서윤 also looks for 서윤 (name_variants).
+        givens=name_variants.given_names([n for n in groups if len(n)>2 and n not in skipped])
         for name,group in groups.items():
             points,tier,common=name_score.score(name,group['reasons'],group['places'],len(group['notes']))
             items.append({'name':name,'places':group['places'],'notes':len(group['notes']),'reasons':group['reasons'],'score':points,
-                          'tier':tier,'common':common,'skipped':name in skipped})
+                          'tier':tier,'common':common,'skipped':name in skipped,'part_of':sorted(givens.get(name,()))[:3]})
         items.sort(key=lambda g:(g['skipped'],g['tier']!='sure',-g['score'],-g['places'],g['name']))
         return {'groups':items[:NAME_GROUP_LIMIT],'total':len(items),'sure':sum(1 for g in items if g['tier']=='sure' and not g['skipped']),'skipped':sorted(skipped)}
 

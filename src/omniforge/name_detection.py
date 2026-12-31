@@ -265,7 +265,8 @@ def _structured_candidates(text, tags, cells):
 
 
 # Why a span is a candidate, strongest first: one span found several ways keeps the strongest.
-REASONS = ('column', 'field', 'honorific', 'role', 'label', 'line', 'cell')
+# 'model': found by the name model alone (name_model.py), never by name_findings.
+REASONS = ('column', 'field', 'honorific', 'role', 'label', 'line', 'cell', 'model')
 
 
 def name_findings(text, prefix=''):
