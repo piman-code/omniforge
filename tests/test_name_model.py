@@ -115,6 +115,20 @@ class PreviewTests(StandIn, unittest.TestCase):
                 places = ''.join(notes).count('윤하늘')
                 self.assertEqual(sorted(found), [('윤하늘', False)] * places + [('하늘', True)] * places)
 
+    def test_a_picked_name_keeps_the_places_shown_with_every_syllable_apart(self):
+        self.use(['김 가 상']); self.write('노트/a.md', '이름: 김가상\n'); self.write('노트/b.md', '| 4 | 김 가 상 | 음악 |\n')
+        self.assertEqual(sorted(self.rows(self.job())), [('김 가 상', False), ('김가상', False)])
+        picked = self.job([{'mode': 'mask', 'pattern_kind': 'name_list', 'needle': '', 'mask_style': 'middle', 'names': ['김가상'], 'variants': True}])
+        self.assertEqual(sorted(self.rows(picked)), [('김 가 상', False), ('김가상', False)], 'the preview of the picked names loses none')
+
+    def test_every_name_the_rules_tick_can_be_picked(self):
+        """이준 and 남궁민수 beside 김가상: a ticked name that is no candidate would be lost with the next preview."""
+        self.write('노트/a.md', '이름: 남궁민수\n\n이름: 김철\n\n이름: 김가상\n\n| 이름 | 비고 |\n|---|---|\n| 황보가람 | |\n')
+        job = self.job(); ticked = {text for text, out in self.rows(job) if not out}
+        self.assertEqual(ticked, {'남궁민수', '김철', '김가상', '황보가람'})
+        groups = {g['name']: g['tier'] for g in self.app.markdown_batch.name_groups(job)['groups']}
+        self.assertEqual(groups, {'남궁민수': 'sure', '김철': 'check', '김가상': 'sure', '황보가람': 'sure'}, '김철 would also mask 김철수')
+
     def test_a_note_that_fails_names_nobody(self):
         self.use(['김가상']); self.write('노트/a.md', '본문의 김가상 이야기.\n'); self.write('노트/c.md', '또 김가상 이야기.\n')
         self.write('노트/b.md', '이름: 김가상\n'); bad = next(self.source.rglob('b.md')); bad.write_bytes('이름: 김가상\n\n'.encode() + b'\xff\xfe\n')
@@ -213,6 +227,16 @@ class PlaceTests(unittest.TestCase):
     def test_the_model_alone_never_makes_a_name_sure(self):
         self.assertEqual(name_score.score('김가상', {'model': 90}, 90, 40)[1], 'check')
         self.assertEqual(name_score.score('김가상', {'model': 3, 'honorific': 1}, 4, 2)[1], 'sure')
+
+
+class FolderTests(unittest.TestCase):
+    def test_a_built_app_uses_only_the_model_in_its_checked_payload(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve(); module = root / 'candidate/omniforge/name_model.py'
+            with patch.object(name_model, '__file__', str(module)), patch.dict(os.environ, OMNIFORGE_NAME_MODEL='/elsewhere'):
+                self.assertEqual(name_model.folder(), Path('/elsewhere'), 'development')
+                (root / 'portable-payload.json').write_text('{}')
+                self.assertEqual(name_model.folder(), root / 'runtime/name-model')
 
 
 class WorkerTests(unittest.TestCase):

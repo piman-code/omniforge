@@ -19,12 +19,24 @@ OmniForge 자체 코드(`src/`, `native/`, `scripts/`, `tests/`)는 **GNU Affero
 | Temurin(OpenJDK) 26.0.1+8 | GPL-2.0 with Classpath Exception 등 | 고지 `runtime/java/Contents/Home/legal/`, 전체 소스 `build-source/OpenJDK26U-jdk-sources_26.0.1_8.tar.gz` |
 | LibreOfficeDev 26.8.0.0 | MPL-2.0 / LGPL 등 | 고지 `runtime/libreoffice/LibreOfficeDev.app/Contents/Resources/LICENSE`, 소스는 아래 |
 | Python, Node.js, OpenDataLoader PDF, Kordoc, AnyDoc, Tesseract OCR와 보조 라이브러리 | 각 구성 요소의 라이선스 | `runtime/` 안의 원래 고지. 공식 내려받기 주소와 SHA-256은 `portable-payload.json`의 `sources` |
+| 이름 찾기 모델 veil-pii-ko-lite(`1T/veil-pii-ko-lite`, 바탕 모델 KoELECTRA base v3) | Apache-2.0 | 고지 `runtime/name-model/licenses/Apache-2.0.txt`, 출처와 커밋은 아래 |
+| onnxruntime 1.32.0 | MIT | 고지 `runtime/name-model/site/onnxruntime/LICENSE`, `ThirdPartyNotices.txt` |
+| NumPy 2.3.5 | BSD-3-Clause 등 | 고지 `runtime/name-model/site/numpy-2.3.5.dist-info/` |
+| tokenizers 0.22.2, flatbuffers 26.12.11 | Apache-2.0 | 고지 `runtime/name-model/licenses/Apache-2.0.txt` |
 
 소스 묶음의 SHA-256과 공식 주소는 `build-source/SOURCE-ARCHIVES.json`, 라이선스 원문을 받은 공식 주소는 `build-source/OFFICIAL-LICENSE-PROVENANCE.json`에 있습니다.
 
 AGPL·GPL 대응 소스(PyMuPDF, MuPDF, OpenJDK)는 앱 안에 **직접 넣어** 제공합니다. 앞으로 몇 년간 소스를 따로 보내 주겠다는 약속(서면 제공 약속)으로 대신하지 않습니다.
 
 opendataloader-pdf에 들어 있는 JJ2000 고지는 저작권·표준 적합성·특허에 관한 별도 조항입니다. 단순한 Apache-2.0 허가로 합쳐 설명하지 않습니다.
+
+## 이름 찾기 모델
+
+- 모델: https://huggingface.co/1T/veil-pii-ko-lite 커밋 `a8343030ef774ad78d6f0481a6877a971cef759d`. 가중치(`model.int8.onnx`), `config.json`, `tokenizer.json`, `veil.py` 네 파일을 고치지 않고 넣었습니다.
+- 라이브러리 네 개는 PyPI의 공식 wheel에서 시험 파일과 onnxruntime의 학습·변환 도구를 빼고 넣었습니다. 남긴 파일은 고치지 않았습니다. 받은 주소와 SHA-256은 `portable-payload.json`의 `name_model`에 있습니다.
+- tokenizers 바이너리(`tokenizers.abi3.so`)에는 여러 Rust 라이브러리가 함께 묶여 있는데, 공식 wheel에 그 고지가 들어 있지 않습니다. **이 고지는 아직 모으지 못했고, 앱을 공개하기 전에 채워야 합니다.**
+- onnxruntime의 사용 기록 전송 기능은 불러오기 전에 끄고, 모델은 네트워크가 막힌 프로세스에서만 실행합니다.
+- 모델을 학습한 자료의 권리 관계는 따로 확인하지 않았습니다. 모델 저장소에 적힌 라이선스를 따릅니다.
 
 ## LibreOffice
 

@@ -483,7 +483,7 @@ def _save_preview(folder,state,record,asset_total):
             **({'unmasked_files':record['unmasked_files']} if 'unmasked_files' in record else {}),**size_skipped_fields(record),
             **({'leftover_names':record['leftover_names']} if 'leftover_names' in record else {}),
             **({'excluded_notes':record['excluded_notes'],'links_to_excluded':record.get('links_to_excluded',0)} if record.get('excluded_notes') else {}),
-            **({'confirmed_names':{'count':len(record['confirmed_names']),'body_spots':record.get('spread_spots',0)}} if 'confirmed_names' in record else {}),
+            **({'confirmed_names':{'count':len({re.sub(r'\s','',n) for n in record['confirmed_names']}),'body_spots':record.get('spread_spots',0)}} if 'confirmed_names' in record else {}),
             **({'apply_plan':record.get('apply_plan') or tree_plan(record,[c for c in record['candidates'] if c['selectable'] and not c['blocked']])} if record.get('save_mode')=='replace' and record.get('kind')=='rename' else {})}
 
 
@@ -1196,7 +1196,7 @@ def attachment_check(app, body):
         except UnicodeDecodeError:continue
         held['notes'][doc['id']]=(mark,leftover.note(path,name_spread.spread(text,spread_rule)[0]))
     return {**summary,'job_id':job['id'],'attachments':[{'path':p,'target':v[0],'links':v[2],'held':v[3]} for p,v in list(plan.items())[:50]],
-            'confirmed_names':{'count':len(spread_names),'link_targets':link_targets},
+            'confirmed_names':{'count':len({re.sub(r'\s','',n) for n in spread_names}),'link_targets':link_targets},
             'leftover_names':leftover.value(),
             'unmasked_files':unmasked_files(root,inventory,rules),**size_skipped_fields({'size_skipped':[x for x in skipped if normalized(x['path']) in chosen]})}
 

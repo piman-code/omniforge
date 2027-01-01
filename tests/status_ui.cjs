@@ -15,7 +15,7 @@ vm.runInContext([line('const errorMessages='),...source.split('\n').filter(s=>s.
  let changed=0,notice='';const pickerInput={value:'/prior',dispatchEvent(){changed++;}};ctx.w={readable:ctx.readable,pickFolder:async()=>null};ctx.notice=v=>notice=v;vm.runInContext(tools.split('\n').filter(s=>s.startsWith('const failure=')||s.startsWith('async function work(')||s.startsWith('function choose(')).join('\n'),ctx);await ctx.choose(pickerInput);assert.equal(pickerInput.value,'/prior');assert.equal(changed,0);assert.match(notice,/취소/);
  const readLine=notes.split('\n').find(s=>s.startsWith('const readable='));const nctx={w:{readable:ctx.readable},String};vm.createContext(nctx);vm.runInContext(readLine+'\nglobalThis.read=readable;',nctx);assert.match(nctx.read(Error('MD_BATCH_ASSET_OUTSIDE_ROOT')),/공통 상위 폴더/);assert.doesNotMatch(nctx.read(Error('MD_BATCH_ASSET_OUTSIDE_ROOT')),/MD_BATCH_/);
  // Exercise the shipped native promise bridge plus the product callback guard.
- const swift=fs.readFileSync(path.resolve(__dirname,'../build-inputs/macos-arm64-v1/Contents/Resources/build-source/OmniForge.swift'),'utf8');
+ const swift=fs.readFileSync(path.resolve(__dirname,'../build-inputs/macos-arm64-v2/Contents/Resources/build-source/OmniForge.swift'),'utf8');
  const bridge=swift.split('\n').find(s=>s.trim().startsWith('(()=>{const pending=new Map();'));
  assert.ok(bridge,'shipped native folder promise bridge');
  const posted=[],inputs=new Map([['input-root',{value:'/conversion',dispatchEvent(){throw Error('conversion input changed');}}],['md-input-root',{value:'/markdown',dispatchEvent(){throw Error('MD input changed');}}]]);

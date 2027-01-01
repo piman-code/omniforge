@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -101,6 +102,21 @@ class BuildInputTests(unittest.TestCase):
         self.value['symlinks']['Contents/Resources/runtime/python/bin/python3'] = 'different-target'
         self.save()
         self.assert_preflight_rejects('INPUT_SYMLINKS_CHANGED')
+
+
+class NameModelInputTests(unittest.TestCase):
+    """The build pins the model files the app's worker accepts, and carries the licences. Reads the manifest only."""
+
+    def test_the_build_ships_the_model_the_worker_accepts(self):
+        root = SCRIPT.parents[1]
+        text = (root / 'src/omniforge/name_model_worker.py').read_text('utf-8')
+        pins = dict(re.findall(r"^    '([\w.]+)': '([0-9a-f]{64})',$", text, re.M)); self.assertEqual(len(pins), 4)
+        base = 'Contents/Resources/runtime/name-model/'
+        files = {k[len(base):]: v['sha256'] for k, v in json.loads((root / 'build-inputs.json').read_text())['files'].items() if k.startswith(base)}
+        self.assertEqual({k[6:]: v for k, v in files.items() if k.startswith('model/')}, pins)
+        for name in ('licenses/Apache-2.0.txt', 'site/onnxruntime/LICENSE', 'site/onnxruntime/ThirdPartyNotices.txt', 'site/numpy-2.3.5.dist-info/LICENSE.txt'):
+            self.assertIn(name, files)
+        self.assertFalse([k for k in files if k.endswith(('.pth', '.pyc')) or '/tests/' in k])
 
 
 if __name__ == '__main__':

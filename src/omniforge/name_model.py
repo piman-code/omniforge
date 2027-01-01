@@ -35,11 +35,13 @@ _TAIL = re.compile('[ \t]?(?:(?:학생|담임|선생|교사|강사|교수|교장
 
 
 def folder():
-    """Where the model and its libraries are: beside the app's own Python, or OMNIFORGE_NAME_MODEL in development."""
-    given = os.environ.get('OMNIFORGE_NAME_MODEL')
-    if given: return Path(given)
+    """Where the model and its libraries are: beside the app's own Python, or OMNIFORGE_NAME_MODEL in development.
+
+    The app ships them in its checked payload, so there the variable is never read: it could name unchecked code."""
     # <Resources>/candidate/omniforge/name_model.py -> <Resources>/runtime/name-model
-    return Path(__file__).resolve().parents[2] / 'runtime/name-model'
+    root = Path(__file__).resolve().parents[2]; shipped = root / 'runtime/name-model'
+    given = os.environ.get('OMNIFORGE_NAME_MODEL')
+    return Path(given) if given and not (root / 'portable-payload.json').exists() else shipped
 
 
 def installed(): return (folder() / 'model/model.int8.onnx').is_file()

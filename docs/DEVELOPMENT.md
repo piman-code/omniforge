@@ -11,7 +11,7 @@
 | `tests/` | 합성 자료만 쓰는 회귀 시험(Python·Node). 실제 사용자 문서를 쓰지 않습니다. |
 | `scripts/` | 시험 실행(`test_product.py`), 정규 검증(`verify_product.py`), 앱 조립(`build_app.py`). |
 | `build-inputs.json` | 빌드 재료(런타임 묶음)의 파일 목록과 SHA-256. |
-| `build-inputs/macos-arm64-v1/` | 빌드 재료 자체(Python·Java·Node·LibreOffice·OCR·엔진, 약 1.5GB). git에 넣지 않습니다. 받는 방법은 아직 정리 중입니다. |
+| `build-inputs/macos-arm64-v2/` | 빌드 재료 자체(Python·Java·Node·LibreOffice·OCR·엔진·이름 찾기 모델, 약 1.7GB). git에 넣지 않습니다. 받는 방법은 아직 정리 중입니다. `macos-arm64-v1`(모델 없는 예전 재료)에 `scripts/add_name_model.py`로 모델과 라이브러리를 더해 만듭니다. 이 스크립트는 내려받지 않으며, 미리 받아 둔 wheel 4개와 모델 파일의 SHA-256을 확인합니다. |
 | `build-inputs/libreoffice-sources/` | 앱에 함께 넣는 LibreOffice 라이브러리 원본 소스 4개. git에 넣지 않습니다. `scripts/build_app.py`의 `LIBREOFFICE_SOURCES`에 적힌 파일을 `LIBREOFFICE_SOURCE_URL`(LibreOffice 공식 미러)에서 받아 두면, 빌드가 SHA-256을 확인한 뒤 앱의 `build-source/libreoffice-sources/`에 넣습니다. 없거나 다르면 빌드가 멈춥니다. |
 
 ## 커밋 전 검사
@@ -52,8 +52,8 @@ Node 시험은 빌드 재료 안의 Node를 씁니다. 화면 시험의 브라�
 |---|---|
 | `OMNIFORGE_DATA_ROOT` | 개발용 서버·CLI의 기본 입력 폴더. 없으면 `~/OmniForge-inputs`. 앱은 실행 인자로 따로 정합니다. |
 | `OMNIFORGE_ENGINE_REGISTRY` | 이미 설치·검증된 엔진 영수증 폴더. Kordoc이 있어야 도는 시험 3개가 이것을 읽습니다(설치·내려받기는 하지 않음). 없으면 그 시험은 건너뛰고, 정규 검증은 건너뛴 시험이 있는 보고를 받지 않습니다. |
-| `OMNIFORGE_NAME_MODEL` | 이름 찾기 모델 폴더(`model/`에 모델 파일, `site/`에 numpy·onnxruntime·tokenizers·flatbuffers). 없으면 앱 안에서는 `runtime/name-model/`을 쓰고, 그것도 없으면 규칙으로만 찾고 화면에 알립니다. |
-| `OMNIFORGE_TEST_NAME_MODEL` | 진짜 모델로 도는 시험 2개(`test_name_model.py`)가 쓰는 같은 모양의 폴더. 없으면 그 시험은 건너뜁니다. 다른 시험은 모델 없이 돕니다. |
+| `OMNIFORGE_NAME_MODEL` | 이름 찾기 모델 폴더(`model/`에 모델 파일, `site/`에 numpy·onnxruntime·tokenizers·flatbuffers). 개발할 때만 씁니다. 만든 앱은 이 값을 무시하고 항상 앱 안의 `runtime/name-model/`을 씁니다. 모델이 없으면 규칙으로만 찾고 화면에 알립니다. |
+| `OMNIFORGE_TEST_NAME_MODEL` | 진짜 모델로 도는 시험 2개(`test_name_model.py`)가 쓰는 같은 모양의 폴더. 보통 `build-inputs/macos-arm64-v2/Contents/Resources/runtime/name-model`. 없으면 그 시험은 건너뛰고, 정규 검증은 건너뛴 시험을 받아 주지 않습니다. 다른 시험은 모델 없이 돕니다. |
 | `OMNIFORGE_LIBREOFFICE_APP` | 문서 그림을 만들 `LibreOfficeDev.app` 경로. 없으면 앱 안에서는 `runtime/libreoffice/`, 개발 checkout에서는 `build-inputs/` 안의 것을 씁니다. |
 
 ## 명령줄: 폴더를 가려서 사본 만들기

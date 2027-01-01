@@ -120,7 +120,7 @@ def validate_quality_evidence(value):
     if (value.get('fixture_sha256') != pinned
             or any(hashlib.sha256((fixtures/name).read_bytes()).hexdigest()!=sha for name,sha in pinned.items())
             or value.get('baseline_sha256') != hashlib.sha256(baseline.read_bytes()).hexdigest()
-            or value.get('runtime_manifest_sha256') != hashlib.sha256((PRODUCT/'build-inputs/macos-arm64-v1/Contents/Resources/portable-payload.json').read_bytes()).hexdigest()
+            or value.get('runtime_manifest_sha256') != hashlib.sha256((PRODUCT/'build-inputs/macos-arm64-v2/Contents/Resources/portable-payload.json').read_bytes()).hexdigest()
             or value.get('worker_exit_code') != 0 or value.get('source_unchanged') is not True
             or value.get('corrupt_rejected',{}).get('passed') is not True):
         raise ValueError('QUALITY_EVIDENCE_INVALID: fixture/runtime/corrupt verification mismatch')

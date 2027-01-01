@@ -41,4 +41,5 @@ def score(name, reasons, places, notes):
     if common: points -= 3
     if _word_like(name): points -= 2
     # The model alone never makes a name sure, however often it finds the word: ticking it is the user's.
-    return points, 'sure' if points >= SURE and not common and known != ['model'] else 'check', common
+    # Nor is a name of two syllables: picked, it is masked inside other words too (이수 in 이수증, 김철 in 김철수).
+    return points, 'sure' if points >= SURE and not common and known != ['model'] and len(name) > 2 else 'check', common

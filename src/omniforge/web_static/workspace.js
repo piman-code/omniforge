@@ -265,7 +265,7 @@
         const row=node('div',undefined,'of-name-candidate'),label=node('label',undefined,'of-check'),check=node('input'),skip=node('button','다음에도 빼기');
         check.type='checkbox';check.checked=own.picked.has(group.name);check.disabled=lock;check.onchange=()=>{if(check.checked)own.picked.add(group.name);else own.picked.delete(group.name);useText();};checks.push([check,group.name]);
         skip.type='button';skip.disabled=lock;skip.onclick=()=>skipNameCandidate(b,group.name,'add');
-        label.append(check,node('strong',group.name));row.append(label,node('small',group.places+'곳 · 노트 '+group.notes+'개 · '+nameReasonText(group)+(group.common?' · 흔한 낱말일 수 있어요':'')+(group.part_of?.length?' · ‘'+group.part_of.join(', ')+'’에서 성을 뺀 이름일 수 있어요':'')),skip);list.append(row);
+        label.append(check,node('strong',group.name));row.append(label,node('small',group.places+'곳 · 노트 '+group.notes+'개 · '+nameReasonText(group)+(group.common?' · 흔한 낱말일 수 있어요':'')+(group.name.length===2?' · 두 글자라 고르면 다른 낱말 속 같은 글자도 가려져요':'')+(group.part_of?.length?' · ‘'+group.part_of.join(', ')+'’에서 성을 뺀 이름일 수 있어요':'')),skip);list.append(row);
       }
       left-=rows.length;list.scrollTop=own.scroll[tier]||0;list.onscroll=()=>{own.scroll[tier]=list.scrollTop;};
     }

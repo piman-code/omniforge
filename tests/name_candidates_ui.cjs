@@ -49,7 +49,7 @@ const checks=[];const ok=async(name,fn)=>{await fn();checks.push(name);};
  await ok('a name only the model found is unticked and says so; notes the model did not read are named',async()=>{
   const rows=[group('김가상','sure'),group('박서연','check',{reasons:{model:4}}),group('서연','check',{reasons:{model:1},part_of:['박서연']})];
   const used=page(rows);used.b.job.name_detection={model:{read:3,rules_only:0,reasons:{}}};used.render();await tick();
-  assert.deepEqual(used.rows().map(r=>r.check.checked),[true,false,false]);assert.match(used.rows()[1].text,/근거: 모델이 찾음/);assert.match(used.rows()[2].text,/‘박서연’에서 성을 뺀 이름일 수 있어요/);
+  assert.deepEqual(used.rows().map(r=>r.check.checked),[true,false,false]);assert.match(used.rows()[1].text,/근거: 모델이 찾음/);assert.match(used.rows()[2].text,/두 글자라 고르면/);assert.doesNotMatch(used.rows()[1].text,/두 글자라/);assert.match(used.rows()[2].text,/‘박서연’에서 성을 뺀 이름일 수 있어요/);
   assert.match(used.results.textContent,/체크를 꺼 둡니다/);assert.equal(used.get('of-name-model-notice'),null);
   const none=page(rows);none.b.job.name_detection={model:{read:0,rules_only:3,reasons:{NOT_INSTALLED:3}}};none.render();await tick();
   assert.match(none.get('of-name-model-notice').textContent,/^이번에는 이름 찾기 모델을 쓰지 못해 규칙으로만 찾았어요\. 단서가 없는/);assert.doesNotMatch(none.results.textContent,/체크를 꺼 둡니다/);

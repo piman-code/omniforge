@@ -26,7 +26,7 @@ class ShippedListTests(unittest.TestCase):
         self.assertFalse(approvals.approved('kordoc', None))
 
     def test_shipped_list_names_the_bundled_packages(self):
-        payload = json.loads((ROOT / 'build-inputs/macos-arm64-v1/Contents/Resources/portable-payload.json').read_text())
+        payload = json.loads((ROOT / 'build-inputs/macos-arm64-v2/Contents/Resources/portable-payload.json').read_text())
         for row in payload['engines']:
             entry = approvals.entry(row['id'], row['version'])
             self.assertEqual((entry['source_url'], entry['package_hash']), (row['source_url'], row['package_hash']))

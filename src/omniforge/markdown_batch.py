@@ -39,8 +39,7 @@ PAGE_SIZE = 100
 NAME_GROUP_LIMIT = 2000  # distinct names one answer carries
 NAME_SKIP_LIMIT = 2000
 NAME_ALIAS_LIMIT = 5000  # people the pseudonym table holds; the screen lists them all
-NAME_GROUP_TEXT = re.compile('[가-힣]{3}')
-MODEL_GROUP_TEXT = re.compile('[가-힣]{2,5}')  # the model also finds 이준, 남궁민수 and, joined here, 김 서윤
+NAME_GROUP_TEXT = re.compile('[가-힣]{2,5}')  # 이준, 남궁민수 too: a name missing here is lost once the picked names are previewed
 BLOCK_BYTES = 256 * 1024
 OVERLAP_BYTES = 64 * 1024
 MAX_LINE_BYTES = 1024 * 1024
@@ -2416,7 +2415,7 @@ class BatchWorkspace:
                 for row in db.execute(f"SELECT text,COALESCE(reason,'') AS reason,document,COUNT(*) AS places FROM matches WHERE job=? AND (hard=0 OR reason='model' AND warning='overlap_first_rule_wins') AND rule IN ({marks}) GROUP BY text,reason,document",(job_id,*indices)):
                     name=unicodedata.normalize('NFC',row['text'] or '')
                     if row['reason']=='model': name=re.sub('[ \t]','',name)
-                    if not (MODEL_GROUP_TEXT if row['reason']=='model' else NAME_GROUP_TEXT).fullmatch(name): continue  # a place a secret covers is stored hidden
+                    if not NAME_GROUP_TEXT.fullmatch(name): continue  # a place a secret covers is stored hidden
                     group=groups.setdefault(name,{'places':0,'notes':set(),'reasons':{}})
                     group['places']+=row['places']; group['notes'].add(row['document'])
                     if row['reason']: group['reasons'][row['reason']]=group['reasons'].get(row['reason'],0)+row['places']
@@ -2535,7 +2534,8 @@ class BatchWorkspace:
                         parts=name_variants.split(text)
                         if not parts: continue
                         spaced=parts[0]+' '+parts[1]
-                        if not name_variants.doubt('v_spaced',spaced) and not name_variants.beside('v_spaced',spaced): allow.add(('v_spaced',spaced))
+                        for shape in (spaced,' '.join(text)):
+                            if not name_variants.doubt('v_spaced',shape) and not name_variants.beside('v_spaced',shape): allow.add(('v_spaced',shape))
                         if parts[1] in givens and not name_variants.doubt('v_given',parts[1]): allow.update((('v_given',parts[1]),('v_call',parts[1])))
         def with_allow(allowed):
             return [dict(rule,variant_allow=sorted(map(list,allowed.get(index,())))) if rule.get('variants') and rule.get('pattern_kind')=='name_list' else rule for index,rule in enumerate(rules)]

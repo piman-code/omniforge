@@ -185,7 +185,7 @@ class OutputTests(unittest.TestCase):
                   'source_sha256': {p.relative_to(source).as_posix(): sha(p) for p in source.rglob('*') if p.is_file()
                                     and p.relative_to(source).parts[0] != '.local-runs' and '__pycache__' not in p.parts and p.suffix != '.pyc'},
                   'fixture_sha256': json.loads((fixtures / 'baseline.json').read_text())['fixtures'], 'baseline_sha256': sha(fixtures / 'baseline.json'),
-                  'runtime_manifest_sha256': sha(ROOT / 'build-inputs/macos-arm64-v1/Contents/Resources/portable-payload.json'),
+                  'runtime_manifest_sha256': sha(ROOT / 'build-inputs/macos-arm64-v2/Contents/Resources/portable-payload.json'),
                   'worker_exit_code': 0, 'source_unchanged': True, 'corrupt_rejected': {'passed': True},
                   'checks': [{'format': kind, 'passed': True} for kind in ('.docx', '.hwpx', '.pdf', '.xlsx')]}
         product_contract.validate_quality_evidence(report)   # the same report under the gate's own schema is accepted

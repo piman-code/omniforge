@@ -23,7 +23,7 @@ PRODUCT=Path(__file__).resolve().parents[1]
 SOURCE=PRODUCT/'src'
 REPO=SOURCE   # scope root; needs only what is in this repository
 FIXTURES=PRODUCT/'tests/fixtures/quality-v1'
-RESOURCES=PRODUCT/'build-inputs/macos-arm64-v1/Contents/Resources'
+RESOURCES=PRODUCT/'build-inputs/macos-arm64-v2/Contents/Resources'
 from quality_contract import compare_result
 
 

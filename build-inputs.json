@@ -1,6 +1,6 @@
 {
   "schema": "omniforge.build-inputs.v1",
-  "root": "build-inputs/macos-arm64-v1",
+  "root": "build-inputs/macos-arm64-v2",
   "files": {
     "Contents/Info.plist": {
       "sha256": "0505798dc110fe601f374bdde74598b4eeeec529a6b0d3e0854d14d39cc571c1",
@@ -11,7 +11,7 @@
       "mode": 493
     },
     "Contents/Resources/portable-payload.json": {
-      "sha256": "23e9df5a07993824018c04342d653569b37d19f1d4d24c43678a596742224465",
+      "sha256": "37efb2b1a37ac60fc579a402453589badf02bd151e874ecafb02afdb2c1217fe",
       "mode": 420
     },
     "Contents/Resources/OmniForge.icns": {
@@ -9860,6 +9860,1910 @@
     },
     "Contents/Resources/runtime/java/Contents/MacOS/libjli.dylib": {
       "sha256": "31fa337a8814f7b7d1e5ab489030cf8fe245b913d748344ca711c6f461e6869c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/licenses/Apache-2.0.txt": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/model/model.int8.onnx": {
+      "sha256": "35f8fd66a328b32b67b79f93a4c29d790dddaa8f094a165efc095ef5e312194d",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/model/config.json": {
+      "sha256": "edf420fb9cb569823a096ff58f9d65a11b6ff94470537527555fbcee754084d2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/model/tokenizer.json": {
+      "sha256": "6849f7236f75a1c86d5ce5ca28ef30ffeaa1addf5eb7ebf97302840e0f957e4a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/model/veil.py": {
+      "sha256": "72e11e0970d99a804b1f87a1c4bb3c9efa283723352a214f8de52bbc0ffe0a9b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/__init__.pyi": {
+      "sha256": "30a585da6e26cfb206d5b3d3749ec08d79100cdce499048b3260024365546095",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/__init__.py": {
+      "sha256": "148ecb122f3fee03be9abb1fe213dd85fbc691bf2ad2b437ff531533781a6a3a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/tokenizers.pyi": {
+      "sha256": "32ae06e517312a255cd0565dfce9a2f9b4fb61031173e883054fe73c298264e0",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/tokenizers.abi3.so": {
+      "sha256": "899b244f19f1ddd6506c45ea0f7163f38952f2a552272a687a6ef4b9ddcc7327",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/normalizers/__init__.pyi": {
+      "sha256": "eb36266c5b6f745d5686859049d10df7be26c478dced9c09040d1323674993df",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/normalizers/__init__.py": {
+      "sha256": "ff4eb0e1ca9122dbde12021d75868b3127209123a4200308cd809eb1be400385",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/tools/visualizer-styles.css": {
+      "sha256": "cc0c9dab5a06583f10125978f9ec8bf0b970d01d6cb72fe1a48137b58c4bd369",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/tools/__init__.py": {
+      "sha256": "c46f1c681f4e1c2f1c6c1d354b9bd8575e0767184ee9e59b2de86c6fbd29a62a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/tools/visualizer.py": {
+      "sha256": "8edc646b4d6984d3f8eee412a1c21014efc33272f7647770a211950eaa9824fa",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/models/__init__.pyi": {
+      "sha256": "da064f411d59e7f92b4f32d7c7eb6ce5a8bb173edb4d9d102353922793323ae7",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/models/__init__.py": {
+      "sha256": "7896781d3010669c672882cdca559a4c5ab15f2f816ba38ab3058de3b7de795f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/trainers/__init__.pyi": {
+      "sha256": "8cab433579e85fa1567824de1f3f96eb60a3dbf244ae0606ee1d4f45e533d6b5",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/trainers/__init__.py": {
+      "sha256": "513bb6d8019ca7be88be95b8e712d16c95844f4e0dc4f5ba35f09bd98633d043",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/processors/__init__.pyi": {
+      "sha256": "e4be4e059ed25c283b004cb9d63c831d589a0921c6e5ceef5b87968d25506d4b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/processors/__init__.py": {
+      "sha256": "c4cd8310ac0ab4722e987b2ccccf00324abe0256aabc16455d680b53c48d84e6",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/decoders/__init__.pyi": {
+      "sha256": "4fad2615c90c6d2f18aeca273803ed7ef6fb5581d4262f669b8ed677ca53eb6a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/decoders/__init__.py": {
+      "sha256": "85fc0ce821540ef94c1862f8fb1b1a698cfcd4af4fe6b408e592f950758af18e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/implementations/byte_level_bpe.py": {
+      "sha256": "8817a933fcf5b392b2ef314356b60b7372f96f262b228ba4efe934246b85d74b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/implementations/sentencepiece_unigram.py": {
+      "sha256": "d91a087c556988c9093ad382b2433f54278210b59a0bf6cd9ddb3a1afb44d0a4",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/implementations/sentencepiece_bpe.py": {
+      "sha256": "734f1f29fea2f7613646c2a0b31cbb2f365f617f3e3000874911bc53f239cad6",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/implementations/base_tokenizer.py": {
+      "sha256": "3ed4364d29a8306953a4bf2873c7c3bf0255218ea2b161a6a6cf5ca26cec5a31",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/implementations/__init__.py": {
+      "sha256": "57302ca65688a3bae5e0014ef0c8aeee283b31f663be89f055b959c34d7347a3",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/implementations/char_level_bpe.py": {
+      "sha256": "35a83f1c5abc46f72e72a8bc321575fb4c6da11d02ec58c739e70555444beecb",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/implementations/bert_wordpiece.py": {
+      "sha256": "b0a0ae9b414a3d875280914937c2c37ab541a130d14aacaa49dadc9be96f42a2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/pre_tokenizers/__init__.pyi": {
+      "sha256": "fe9737e3e29dd8decdbeceef4c73d42c12a39b5f2225133da8b3829551f0f67e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers/pre_tokenizers/__init__.py": {
+      "sha256": "295f7e12c03290610d514ce419609bbf89fa60cea161ad617e763e83306930d1",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/ThirdPartyNotices.txt": {
+      "sha256": "d8696258afcf9df7827a5e01d6b6d55ee9b461b4e82020f5f48242deb9cc2270",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/LICENSE": {
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/Privacy.md": {
+      "sha256": "ea592b16d154ff2de759ba5210350c64593c378c1bbd0a2aa4ddef777edbf358",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/__init__.py": {
+      "sha256": "25f83bf32090376b7eaa9df77a94b0417a4485cb1d3d380e906f88cc088ad9fa",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/capi/onnxruntime_inference_collection.py": {
+      "sha256": "62b9f8860ac94cef00c5190c2c4b037477dfab6da09bef5cd531cf7665d326cf",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/capi/onnxruntime_validation.py": {
+      "sha256": "8b841ee5c921a0aebd23dc79514fc34e940ce7bc7902540025e50a1d0cb6e120",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/capi/onnxruntime_collect_build_info.py": {
+      "sha256": "8fd2e904489839779f5ff3e422e9ff1355ac6d6d8fcab20d324c1b1a7bea3986",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/capi/libonnxruntime.1.32.0.dylib": {
+      "sha256": "fa585fabbea65b823b9a8f7e27d46aee3989d1be7e36b528203d3a1fd613aae7",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/capi/__init__.py": {
+      "sha256": "592371b77978964580ff4be1c35103e08eca38ed269c0b87c1280562a6ead0b8",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/capi/convert_npz_to_onnx_adapter.py": {
+      "sha256": "b2008e1314fe424777416aba16e8a25f63c7916024e9ca4f542b33232e207940",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/capi/build_and_package_info.py": {
+      "sha256": "0e6cbd013c261402b4a49c5d3b09e19621411a9720d2db89ae90a9b8cc0ff7a4",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/capi/_ld_preload.py": {
+      "sha256": "fcbae721c4dae4e8d3be93414636d282176c786965be9ef116d3c1053e2ad13a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/capi/onnxruntime_pybind11_state.so": {
+      "sha256": "5d6b3d3b9527f30b8cd1e8c5c1daf084cffedc404ae732e6231cacd0b602bce4",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime/capi/_pybind_state.py": {
+      "sha256": "9f0392aee0402506fd8da1b58398aea6a77896743cce8abab0739b9aac9e3c00",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime-1.32.0.dist-info/RECORD": {
+      "sha256": "053f79674fdf53559ddf6c482850a4749f824db46a0e402d8cdd6ea459911576",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime-1.32.0.dist-info/WHEEL": {
+      "sha256": "18f8e9ccadc9537f03faf48b1e5092df287e0b8779c8e1a5e2f2bea07afa69a0",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime-1.32.0.dist-info/entry_points.txt": {
+      "sha256": "eea2d2e056c65f03d98df7695401a99e693d23a9ba1f90b1127c1c0b1d489a3b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime-1.32.0.dist-info/top_level.txt": {
+      "sha256": "ce4fdf2447a4ad39bd0cbc57d8bc067a0a2456a3fa6e5a8f845a0c22e87436ff",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/onnxruntime-1.32.0.dist-info/METADATA": {
+      "sha256": "91d44cf95f14be08c76b2a4b1014e10f7776a2a2f0fd0c6e6c12a2c77b13cb25",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy-2.3.5.dist-info/RECORD": {
+      "sha256": "97e5e48237dccff64e89b7451497a8ced2bd4963f2212bb1ddda46e3d5e5bdc4",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy-2.3.5.dist-info/WHEEL": {
+      "sha256": "43712150aca02b943d5bd1783187d0a440bbeff529a6161af684b05938124512",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy-2.3.5.dist-info/entry_points.txt": {
+      "sha256": "ec26fade0c8bdac211a6c1dd003a65eb16885b925395423e93fcaa115af4052c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy-2.3.5.dist-info/LICENSE.txt": {
+      "sha256": "d84715000c6b3fd8719b2027238b6f6457cb853b2eb7023821a585949387f7bf",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy-2.3.5.dist-info/METADATA": {
+      "sha256": "9a8af38022f35d13e9b56b1e16122cf0a65b67333c25d08e0551bf9b8fca7587",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_pytesttester.pyi": {
+      "sha256": "5570aec0f6136fdf8f17a9f15f089bc016eb7b4856f63201e279339ad9b6925b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_array_api_info.py": {
+      "sha256": "373252b9ff2fbad8c64aa8aa6a1ab78d12374b1317e17d5cbdae09e9d16fe045",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/conftest.py": {
+      "sha256": "a5776ff822a8728204a6bd03b18b2dbbb4e0aaf35dcd2bdf88334c94cc26a989",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/version.pyi": {
+      "sha256": "c77a02ac3a8cfe04218ad74381f80c849f943da6c85e4e5eb6a06af075305289",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/dtypes.pyi": {
+      "sha256": "b0d37893351f840ac7b8a68c44aa1f04d679eedae5df951a679d680d6acc989e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_globals.pyi": {
+      "sha256": "22b1c72179a26d7ce02b45549440902f0e08124bde5d21e8fd95a74e47e72dee",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/version.py": {
+      "sha256": "e5acbe1a666da629f581c40a2c09d54229c7aa918f3a1d567dbac0829c807472",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/__init__.cython-30.pxd": {
+      "sha256": "a93eddf7f4d6923e14b1fa58d6e6815267187e5a6d72365f0c666c609b61f2b5",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/__init__.pyi": {
+      "sha256": "f2c5c365266fb710404982af1a10c8e8fd5f73461a45b9cb22ccb02307667f1b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_globals.py": {
+      "sha256": "9396559f351b28d48b3e667451163024de42ffbc48cdf30d69a4ac052acf4ee2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/__init__.pxd": {
+      "sha256": "04561891c41472b97411ef117a8422034c20b71b167881a8bc2f2361e130e6a8",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_configtool.py": {
+      "sha256": "105449de96b34f162113da29fa8716c8a4cb66bae91617e6992fed5ababc0b1a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/matlib.pyi": {
+      "sha256": "77d4f0f9386b58d5205ca193890bc28eaae4590496a87717517031bd810db589",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_distributor_init.pyi": {
+      "sha256": "e88bcccc09abd3e67aa2a4e465c81782b909ad05d5323062876019bcb74380e1",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/exceptions.pyi": {
+      "sha256": "2816656536146663216a5f93311f67ec6c0a7c8762dcfe32cbccbdb96d765439",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/__init__.py": {
+      "sha256": "93924ac4b793328947dfd9eb9355e54eccdfd26a92c8dd52188aed2e52c7eb38",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_array_api_info.pyi": {
+      "sha256": "40ffed6036e3b5338fb491029377a1457390db840cf1366301f597f1702c6423",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/dtypes.py": {
+      "sha256": "cee3f0802d228c5da80d100e27a23d24a85a26e857140ca00722d06a856d4f9e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_distributor_init.py": {
+      "sha256": "14148976054795071ae41ad011560fa059ba2924c98481675ad59b1241214d2a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/__config__.py": {
+      "sha256": "0b38fb4a4260e5f8d930ca98b194b4ba4a9b99d8416cd5816ef561c8bb630371",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/matlib.py": {
+      "sha256": "fd2f4df12d8d36c1c6414725a31af1001b490de8c7894c8c74c24eed26b23e40",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/__config__.pyi": {
+      "sha256": "ee713e91436cda558f229a1f4dab2d6dfd8f08c80291aec50a22b98eb1640d81",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/py.typed": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/exceptions.py": {
+      "sha256": "c75cfb0b6463ac3156f2d2dec1b663c8c890a24d16066e642ae44f23154b5238",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_expired_attrs_2_0.py": {
+      "sha256": "ccfdf511799bc3281c384cf27ad0c4a7e4712fd7147db51486df79eb368e49ff",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_expired_attrs_2_0.pyi": {
+      "sha256": "9f68a90d4153152e29b820f9e9d94d586915930fdbd0ce9c132ba0a38421dc73",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_pytesttester.py": {
+      "sha256": "0e39582fcb8834dd9759ade79e55fa80f1aea0b8dcc750627bf3d0cdba767290",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_configtool.pyi": {
+      "sha256": "7787f6d901b0a5bd59b4393ed529fbd9fb6fa388a7702e44d890229268f37c92",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_utils/_pep440.py": {
+      "sha256": "8adf4fe3fa075d6c37071768573ec93ccba3e64c45e4ceff049f19d66f67bb4c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_utils/__init__.pyi": {
+      "sha256": "57113280dbe9f746a557ccd8b144ae0d835d17b044b9c5d4c77c39e447fb6172",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_utils/__init__.py": {
+      "sha256": "8559d9ec2d0c09235b330f99caaf8c282612b5a197e91cea14c9e787b79de1d1",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_utils/_convertions.pyi": {
+      "sha256": "e25fb45263c2c9503bd1427c580776038e47aca152ce00b4b050c14a729c6224",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_utils/_pep440.pyi": {
+      "sha256": "c73609a19e839e3be068aafc3ac0708a6efb7c0274c5e40923d5c0b7be60bdf2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_utils/_convertions.py": {
+      "sha256": "d3133175e2cece20e61ec44cffc96e121e12fa441d328320e86c4d0c36acebd9",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_utils/_inspect.py": {
+      "sha256": "cc5b890011f4f03d4a82afde79c6240f53a0834397a75b78a2a8d9c4cd2474b9",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_utils/_inspect.pyi": {
+      "sha256": "c056a3990a424d7a4c6c905b7628b224c6f6f4791a316d231162cca9b41c4399",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/strings/__init__.pyi": {
+      "sha256": "24ff18411df167f98f31d41ac7b412476719f8df95ed90eabce71620850fff9e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/strings/__init__.py": {
+      "sha256": "a36ef01d6f2319a51f6c3a294b2126603e918dea37dc0ce4181053816ae5187e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/char/__init__.pyi": {
+      "sha256": "b22c2a0e1ed7eeee1ed071b1df183c78368956acb4fe769ce72f14333cfe05c3",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/char/__init__.py": {
+      "sha256": "c6cea9a6b31d98d79755fb934645379c5f6a761bad59d3eee6869ea760235a67",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/umath.py": {
+      "sha256": "84c56636b20276a5d18a2446ed4315d06afef7162a2469a438d1909f6d222bdf",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/fromnumeric.py": {
+      "sha256": "e536a89c956e0b5d74aafddfddca93b668dac935f4066a89020a00267e47dd92",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/_dtype.py": {
+      "sha256": "1870617d5b6c56b3fbbf5dc8ba3133f5a18810d91821d6dfb91bbe35ec355275",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/_internal.py": {
+      "sha256": "ab1a472442d735471826426dd4b92d42e666e01c18bb86d79ccb8110ea7a3ce5",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/__init__.pyi": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/multiarray.py": {
+      "sha256": "6e374f2dbbc9ba3eb533a4d991b0793573823661f841b52aea0dde3e428fe930",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/_dtype_ctypes.pyi": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/records.py": {
+      "sha256": "f727c50f1c8e73af255ea7db6a8b2044d970d5d6d63fc0911f320f12d12d4a07",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/__init__.py": {
+      "sha256": "c0935a445d5414e9d92aa881aecb2158b8d31a2119f6bbd695c8add318fb634c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/overrides.py": {
+      "sha256": "d456726f453a249bb2a23b7116f43b1d2276ae97e159e73417e5f499aa428dcf",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/getlimits.py": {
+      "sha256": "ea70a4e13c342e35bb8e85aca6b2392e23338ded60b0e8ceda5490fcec0107c2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/_dtype_ctypes.py": {
+      "sha256": "c17e26dfb6f4cd08319734f93a313fba3d84e42a625fd13b1cb1693ba87f9436",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/defchararray.py": {
+      "sha256": "6bd96ebef9e2f2046b19574a3bb53fc70b0516f9339719d58312fbe632d19822",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/_dtype.pyi": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/shape_base.py": {
+      "sha256": "dacadd42d17577c2e951b0e318c5d3f93ab3d8ad8d6933be6440b8be2098b306",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/numeric.py": {
+      "sha256": "0ad93f42293207698cd31234941781f184d47d3c104977d576920c46dba76cca",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/function_base.py": {
+      "sha256": "be18e1cec1330ddd7544783aa6295f3093b75fa93de1a9f944026a8fe9e5ce6b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/einsumfunc.py": {
+      "sha256": "08db9c20d81422ba622d09f8c4f23f9a88308df2a5140de1ee0c00bd15706f93",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/overrides.pyi": {
+      "sha256": "fb7c5f8c77dae14682ba14d5c3044de0438ce6ecfdbd947480c79356f11d6d82",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/numerictypes.py": {
+      "sha256": "6d7c13c3351a8736c7ac51a14b946424ebdbe93604b109d00b9c30f6637ed55c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/_utils.py": {
+      "sha256": "e5f935f09378dd183a607bda9fa42376b39e3ae2ed4652d598fe8c69d0442550",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/arrayprint.py": {
+      "sha256": "2db7b8b26597605cddf6c3bd2cb2793d94b80b76d2bcbb7a1d1b70484e7ac4df",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/core/_multiarray_umath.py": {
+      "sha256": "4fcf07660143e550ae5d109278b6cfa23f7d9ca512760cb0f315b27fa7aa8714",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/linalg/lapack_lite.pyi": {
+      "sha256": "423692f11e2ebba32224370214d13910e0181a714272b373f3bde0b363945c43",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/linalg/__init__.pyi": {
+      "sha256": "0b77d91ca3d26b8c297d1a9f4e3c370e9cc4e69f82ce3bace3c3ae30bb037244",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/linalg/__init__.py": {
+      "sha256": "ee956f17038914a380ac6794b3a30d8f730daaab31ef1c74beddbfedabcd020e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/linalg/_linalg.pyi": {
+      "sha256": "20919b41a52cb9de4c70cc3d49b62a22881357e0e2fd7fce874101581d13f786",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/linalg/_linalg.py": {
+      "sha256": "eab0bbee9c8758d387934dc32849f01deceb50261d02e22d41f03ad6ff2562cc",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/linalg/linalg.pyi": {
+      "sha256": "f04e6c6ca78ce4eaeceebd78de633b038ba2f24159334485ecd7d4196d5e37ee",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/linalg/_umath_linalg.cpython-314-darwin.so": {
+      "sha256": "2119f4e0423b71fb9a4e7d1916c3e1fe1ece3ee93301e3754e2a83002c294fe0",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/linalg/linalg.py": {
+      "sha256": "e8d8a63faf2d61ad2a051825587f3bfed3a1dac72c86d0e97307ef06f99de8fa",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/linalg/lapack_lite.cpython-314-darwin.so": {
+      "sha256": "931c22bac1828430c53a07bc5d0a6c860122708fe537b3e1d8ed7e896bb23f63",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/linalg/_umath_linalg.pyi": {
+      "sha256": "6b0bd13f5146ba89b27de691d30cc7beb5d444023cb54177bb6451676e21917c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ctypeslib/__init__.pyi": {
+      "sha256": "474b47024d4fd23c3e1cb6238ca06a5c48c3c97841cabb5b8eb80ec61b7db44e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ctypeslib/__init__.py": {
+      "sha256": "585c0c8695762c93fe2103aca5a227855f1ce973ca670aa9a44f9cbed229aaf5",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ctypeslib/_ctypeslib.pyi": {
+      "sha256": "c52f8d2c43bac708d4afe01459f1b1cf737b5f98f020605597a46139451867be",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ctypeslib/_ctypeslib.py": {
+      "sha256": "36d114a62b108437c44c12c092a61fec08ead3188d859bab6f94a61861f9e290",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ma/extras.py": {
+      "sha256": "7fca9feadff1f64df838a98788d21fb7d3c50b22d831e0521a18988e152e2297",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ma/LICENSE": {
+      "sha256": "05f3b88351988ecfad10abe92c0c50e5875c6452d5009a0084cc291551ffcca6",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ma/__init__.pyi": {
+      "sha256": "415ec5d5e37b1902c0d95daf23f6d85c2fd7868665fb622a5c7588a89b572ca5",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ma/testutils.py": {
+      "sha256": "bcd1b56b2ebcf733a4b6b9bedf7b72cf46ec08bc642472ba8fefb626d1d13eae",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ma/core.pyi": {
+      "sha256": "4712febf3773a4107ded4a8d7ac0241e3bc5c505289b501152f2aead0833e7c2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ma/mrecords.pyi": {
+      "sha256": "616f35ccbf4b0f38be2fed9623bd77e7e1f10738f5da7e18800447876a99e81b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ma/API_CHANGES.txt": {
+      "sha256": "17fe235bc5f971805bce9730b5eca69289d39afce028a636906ac717502d9eb2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ma/__init__.py": {
+      "sha256": "5e90d6617c1ab83738f7e20db24e39e43d37530e29eb115db1d58e9f6aedf3b5",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ma/core.py": {
+      "sha256": "7e72288b07fa5e01fce25612aa7e0ba154e09b443285a1894d000a6fa75266ae",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ma/README.rst": {
+      "sha256": "92b7f672f54aff33507f5777c95630834b831f34e2478bc76ebf75cf0680ca82",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ma/extras.pyi": {
+      "sha256": "c3a6fce2b60aa75b493b969ece66b539d17a13996be9a357a4d02a3151d32373",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/ma/mrecords.py": {
+      "sha256": "d34833cf2ff1c42e34f295592115124616f0a9cd541dcca113eb4ed8560cf081",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/umath.py": {
+      "sha256": "b7f49020747b764305f95469f1d2b2ae838477dd28a8d9739a01b0687dbca96f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_add_newdocs.pyi": {
+      "sha256": "afffddffe18791f8f3b99d2aca30f3b6c2a075cd5e23278df9c06861580c06ea",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/fromnumeric.py": {
+      "sha256": "b347fa59f908455c0564c943add61bdc48f217dbcc1abd1b9acd0f73e55c3803",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_struct_ufunc_tests.cpython-314-darwin.so": {
+      "sha256": "5d265d47aeec1438e07a221593afa0c4f91f592ea8f63c65dd47187cca7ebb4f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_rational_tests.cpython-314-darwin.so": {
+      "sha256": "952209d35f24349bf1d69ffb82970c67a8328299bb8d3e6510ff51029b7fe06d",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/numeric.pyi": {
+      "sha256": "652593062da474fec13c6dca30625624896a33d04b2859a0abfc602bf1a70d4a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_dtype.py": {
+      "sha256": "70ce899e3a072d445608780df15990ca37a28838dcc210792ff7cf30e7b5bae3",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/getlimits.pyi": {
+      "sha256": "ab7d21437c037a79b1a19512a123aac95ad96551a5b22c570877ba414b616e9f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_add_newdocs.py": {
+      "sha256": "c922ae3ffe2c54f34b1e9d688e04cc8524568b7775f02701147147903f177fe5",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/defchararray.pyi": {
+      "sha256": "b45f27b20944f920f82dbc782679abb78016f81658bb91701b0eea8504ea17dc",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_methods.py": {
+      "sha256": "e2a8945044b9c273857979cf6afb6aa8c561674f5965e48a970a9d3f0d9e2922",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_internal.py": {
+      "sha256": "619ea730654ebdf4c3d67ce4d97a91773f24d395959d81a29636f54e71ef32af",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/strings.pyi": {
+      "sha256": "1728eaef464fef40735773afe3dd1dc57e443afefab209f103ba95071797b915",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_operand_flag_tests.cpython-314-darwin.so": {
+      "sha256": "f4053006fdf6220698c0f817e6b150928d7939ec1a9d05d86e7eed691056dd98",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/function_base.pyi": {
+      "sha256": "03d0655907a25f4f222300d027a5b5154872daaad13d57a75ed1e21273e4b749",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/__init__.pyi": {
+      "sha256": "323d88e01b6a055354655b39a354f9f19ef049a5a37e15f49c297e6b450b8e00",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_string_helpers.py": {
+      "sha256": "e929a0a22ea80f60ae9e3c014abf41676d079029ef5ba9d33db953394de95a78",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_simd.pyi": {
+      "sha256": "db3dac14f817af7291cc796d6eddf51d5ae19173345705c5a759548f16913003",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/multiarray.py": {
+      "sha256": "cf01c17723a8c6205170e846d9007fc410189bea7c0114a941bc9ef44cebac1a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_asarray.py": {
+      "sha256": "7c23472da6823fee486be451fdb22b1f1598df1925726be56621a12480e228b3",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_methods.pyi": {
+      "sha256": "e47cc4b76674fafc507d2d5024a0e54ef3722d77229cdb236bec5089e84c19bc",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_dtype_ctypes.pyi": {
+      "sha256": "5701191558823ee1e509446fda3a49a7db1b1e1da1614a730bf15164d34630cc",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/records.py": {
+      "sha256": "8685c20ecc0cea16f2b6219d6069214484b34239ea2265dc21d1a536e3940d7e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_ufunc_config.pyi": {
+      "sha256": "3ae3253bc48b56b05000676d50b1d8b35a3033ac90516bb5e162bbd4e401329a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_add_newdocs_scalars.py": {
+      "sha256": "67959c2005f2d95b3c9162c2ce0cafc56547d02025f8eeb86052b7b6d6d4ef27",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/__init__.py": {
+      "sha256": "c89d22cb57d793da200859df9425b30412f094a492fb1950582a560a8cda4fa7",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_machar.py": {
+      "sha256": "6145f6e1761bc5727bf4aad66abdbb1650d829f7a876bfd10a413bc346c44eab",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/memmap.py": {
+      "sha256": "c88b10ea7f64a59ba58204492459136e35709c1e257a8ca2cef529736894e27f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/overrides.py": {
+      "sha256": "32d8333816af1bbc33418080eceec0add089555ef649321bfdcbe4581b832c91",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/getlimits.py": {
+      "sha256": "df641eeed94115dca20ef7528c6d5ca766b4349d2b48cc5e0d18a3dda8223eb8",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_dtype_ctypes.py": {
+      "sha256": "28f3e56a40ec3e4b938523abe6a1705b48c9f559e36ef5b811684e6c21d81881",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/defchararray.py": {
+      "sha256": "d6d4af2d611e69cdb40e87690c1c5aa492b0c1cce9246d65572daa8d27085578",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_exceptions.pyi": {
+      "sha256": "1125e98a3a042b41eb3f2d1d418b633badbe2ab774e35f562e5ac344eab04f25",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_dtype.pyi": {
+      "sha256": "b6eae6e91c9554418a9ba6a7b6a5969f20346e74b602e33098a7858fef666070",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_machar.pyi": {
+      "sha256": "1125e98a3a042b41eb3f2d1d418b633badbe2ab774e35f562e5ac344eab04f25",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/multiarray.pyi": {
+      "sha256": "532e549e67337e4ecfcb3f0e86087fe60e00498eda674658a6686198f9c6e8e0",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_string_helpers.pyi": {
+      "sha256": "c4b94b2891eeb44633c8a9d31b693b725716bd5513bc3df5f528e72a60d7b9a7",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_multiarray_tests.cpython-314-darwin.so": {
+      "sha256": "97ce1bc3e5faf0114cf14741d0d9a97753f56767e0b0074c215dac5428ece7e5",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/records.pyi": {
+      "sha256": "b686fd0310016c25ec3befa05975fea43e41a39d0d8025ca3ade09b2d5444a36",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/printoptions.pyi": {
+      "sha256": "78d8a58829c3b9907195ae97f64c19fbb6220a7f94b4c6d3f94fea4e7c3c97dc",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/fromnumeric.pyi": {
+      "sha256": "568505f9ddf53ae658691222f9dba86000013800dee0a8db061145c771ddfcc7",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/shape_base.py": {
+      "sha256": "ef20cfac85d39a606764c512b475ecab58893621a623110071ea7143da3e2554",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_internal.pyi": {
+      "sha256": "d95dab5cc428719647c3ccfff474ab522dcb346c5ac40d679b40747dca1f8d4f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/numeric.py": {
+      "sha256": "fc3727bd7bbaa1a1d74a2f50f8157dc86cdfc7bb5cf620b1ebdafd3272439b98",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/numerictypes.pyi": {
+      "sha256": "b535c4e11097ff538b6c00debce89f6a701b38e26c44ec484b329530244b4859",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/einsumfunc.pyi": {
+      "sha256": "6f5d0229d01e2c4af269bc1131d896d5c29d372a962dae64315ecedbf5fc8370",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_umath_tests.cpython-314-darwin.so": {
+      "sha256": "cf6aba04b1404c050e769a1877f3be0010b2c53143052c739fbe95a7e7e5ca65",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/function_base.py": {
+      "sha256": "413d696e597ff2b7ffdd9b06b4b42801e435392a82a9e006b4c4f33c013523fc",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_multiarray_umath.cpython-314-darwin.so": {
+      "sha256": "ea9bce20cef8d2200e78ac9084f66c844c2636e1ce134e65f1f4171452136de5",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_simd.cpython-314-darwin.so": {
+      "sha256": "b502ee14281d85cd7e3980ff7fef2d7c5c04c94604b2f01446102623858f56aa",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/einsumfunc.py": {
+      "sha256": "85e15e0a210a8e2faa7d593ccc06756f96ca9be31430bcc2113310ef2c870617",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_ufunc_config.py": {
+      "sha256": "f63e91d7662635b693e7ecb9ac200e3c16e01f86d81989670e016afaf6799c3b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/overrides.pyi": {
+      "sha256": "da51ed7b811b3930d0be49e355f3bbd518222d79cea46424cb98f699e4b4f495",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/shape_base.pyi": {
+      "sha256": "4207e2d62cdbbca811580a2308c5f0dc7b0e360becaf2142b03840bcd2357591",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_exceptions.py": {
+      "sha256": "5fc120d61ab5b94f0bf7088ec05a368d1aba4b4be78c27606051e3de1016f42a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/numerictypes.py": {
+      "sha256": "d7924b057d26fcc4206a21ffc81048e6096fd2f5ee794d1aae74b9e915df5319",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_type_aliases.pyi": {
+      "sha256": "4e7d44c786c01906b51ee331d159feb44065dc70c5fee7ac4f39a24abcfcd644",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_add_newdocs_scalars.pyi": {
+      "sha256": "667224d1380bd2ccebbfa48f087fb8745e3af50ffdd94bd5e7f7a4e3b3a3ec73",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_type_aliases.py": {
+      "sha256": "9ac147064676b35c0a432ba0b8afdc17a3414b4ff700ec30ee3de8876ea6a374",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/cversions.py": {
+      "sha256": "1ff88d229c7dfa1635710371aa34f677fe525d98496cca3f71aab8feae8b07b2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/printoptions.py": {
+      "sha256": "345a6fcb96e78dbbea9ca7aa42dd2f784131a400180153688865c7de98255807",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/memmap.pyi": {
+      "sha256": "fcb2a36ff3ee85c430a6a73694568bdfbf4363343d3edb8a765555de35ce6043",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/strings.py": {
+      "sha256": "3957e29964a58d3c5f57e69bc0f23f8af390b675ebc8785ae6928d064b57b128",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/_asarray.pyi": {
+      "sha256": "407c9bf0333ff54d28b51ba0a0d2322a3b6f4d54b77592e7e834b11a2fd95385",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/arrayprint.pyi": {
+      "sha256": "a203189e9da2a447da8000f345a44af7248601f1ffa1a6c63497a0880e8b89c6",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/arrayprint.py": {
+      "sha256": "00002f92b23453a3daff064e9e9b95641a5db020a3a58a5c585f2c03f48f61b8",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/umath.pyi": {
+      "sha256": "148aa6950c1022e788aecfbf41e855de0b8d127244d8bc55b3734f0a3dfc55da",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/ndarrayobject.h": {
+      "sha256": "327ca45a6721c92d3995eaff67284522bff48fa73421c9dd122dd7de7d195839",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/utils.h": {
+      "sha256": "c0c3689921f70df8f4abbf0fae32d5b45b4df853e8ed4278a3489f0943bee84b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/__multiarray_api.h": {
+      "sha256": "260b8e85e2294969e6f6ebe5adf75964934e7f43f721712a41cd77c26c5a7821",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/ufuncobject.h": {
+      "sha256": "05e9e0bea5ea8b2e22a73cf6dca422d4a95dcbdc9b614b384a9e7203bdd58225",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/npy_common.h": {
+      "sha256": "fb4e5b6af6e4e382948f2e50faa9cce58cd4df654946fd0df28cdf088fd229c1",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/npy_2_complexcompat.h": {
+      "sha256": "784f5d57f22ade311f1862451ffa508c99ef0ba790d765a0381edc64c9870721",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/npy_cpu.h": {
+      "sha256": "570f2654f9b57c698b75e2d5dd1a0166704c31703c720860c117568659032e2e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/npy_2_compat.h": {
+      "sha256": "c1d8c1efff80b56de8a7aed76e3dc4547e9aa5217b7111ba877739841cfe60cb",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/__ufunc_api.c": {
+      "sha256": "160ed6947e0ec3a8c44ca440ad52ff405d75001298cf55693af7b9ebf537134c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/ndarraytypes.h": {
+      "sha256": "912f6e8ab05ffdec1774882c9914044e4dda4177923e32cf09aea1957e41cbed",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/npy_no_deprecated_api.h": {
+      "sha256": "d3266b25c40427a3021c9227424e533fdfea678b7b11f06ea0b389df822525de",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/__multiarray_api.c": {
+      "sha256": "9dd045e706dd77b17cff35af479d8c0ced109b5e7f3eb0820654a4e1d932e05f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/npy_3kcompat.h": {
+      "sha256": "82b37a5b59fb6de9e3dc5da94803a997fb3abe7d58e7441f00ff836a5783edc0",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/npy_os.h": {
+      "sha256": "86542c83fefe464bd2decf0e33c297cbdf71c7225b0a6f96d4061571d9ced5cc",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/npy_endian.h": {
+      "sha256": "bef2bb6653add2f82a4d5ac8caf896ce8c50cfbd12f81bdf952e19fe4e97e571",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/_numpyconfig.h": {
+      "sha256": "f5298d5f812641673d226adb167307bed54bb533246da76ed8a11c2f24b6b783",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/_neighborhood_iterator_imp.h": {
+      "sha256": "b3e1f0fe5e564702ad62fb22220845d1b83e980fc28169f314539854527eab89",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/_public_dtype_api_table.h": {
+      "sha256": "9fafca6fdf12cafb11fd7eecb62340e95b86a7f7395b57b87cc55c25d3b4c22b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/numpyconfig.h": {
+      "sha256": "146b833c8af4813158814ce154c5eaab904840bf96aa09977e9d34ddc530a561",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/__ufunc_api.h": {
+      "sha256": "27987d287767b4cdbb5d076ad4fc07c08ed5daffac3b1e8021b802c0ff2683d3",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/arrayscalars.h": {
+      "sha256": "2e5cab6486bfe6d775d417ea7cc0afd6161b886ebfff3c711afd4c463f2e215a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/dtype_api.h": {
+      "sha256": "1a7dfb47339b99c4ec2fa614618f5a1b6d82b7c17eaf865a0b9dcd3c5a9a22ca",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/npy_math.h": {
+      "sha256": "69e485b3ad106d63f2d6020fc870cfad813189f9b999b0c07233ff98b93f3c5d",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/halffloat.h": {
+      "sha256": "4d165f5e08a96be745a695f6b8d824ae3acf962fb505f26d69d5a301e99b278b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/arrayobject.h": {
+      "sha256": "994e6fa5c43de4f1f58f76e9f0a62124e14707e1b1c118d252c47b9f19534919",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/random/distributions.h": {
+      "sha256": "5b9b4ec844ddd26d56d0675a6797493fc7ca941b6c4e91b6dd5d99966ae5aa98",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/random/libdivide.h": {
+      "sha256": "7b0f4c3613d07752ec0998968859a3f4867bc8e9c0dc728e5df7c3791f57d63c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/random/bitgen.h": {
+      "sha256": "e3d03028e479e76afe36486e48e175bac6ff51188c49132f0f6d89179a4a2278",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/include/numpy/random/LICENSE.txt": {
+      "sha256": "fbc539f47d0cf83bc61378080fb873d5c14630126cacbfe754035c3926daa5ec",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/lib/libnpymath.a": {
+      "sha256": "6e3e9e5d9bd996cb1f28594cead16962d2a90be6115e27118d02d0a33f60d487",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/lib/pkgconfig/numpy.pc": {
+      "sha256": "13b8bc4b84fa21fe38a48230023ddcdc363a9e641f53c491ef349f1e03869577",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/lib/npy-pkg-config/npymath.ini": {
+      "sha256": "d223336ab05f92467f1173bde7f933f921d945c34813021e3a313f7ac5419114",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_core/lib/npy-pkg-config/mlib.ini": {
+      "sha256": "fcbb16575792b4dab085d8983dadb9dfc18be3a7677d5c13e0cac8d736eca05c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_char_codes.py": {
+      "sha256": "8f4ee7a64f3635bec8adadb3ed94e553751c38fc2dda033ba992ab3cb7634f8f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_extended_precision.py": {
+      "sha256": "a649d4aa06a4d0504d33eb0444fa96fa91461fbd7f2be89e84549e7b9a108aa1",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_nbit_base.pyi": {
+      "sha256": "90702a4e6a585166d0c9351546ce0d28a703c22109814cd6bef4f5150810f3d2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_ufunc.pyi": {
+      "sha256": "d4d8b6e9db22d9f6c7da836f5c334d5da04f410cdd864c00ed543c7b2b894bf7",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_nbit.py": {
+      "sha256": "2926cac0e2adb686fee72b53e6f095907ac3327d181efca9b534f28ffe8061cc",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_ufunc.py": {
+      "sha256": "1ce91a13eeb05747dddeb9876460b7f580072087fcb72be5cde903e32e064310",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/__init__.py": {
+      "sha256": "306e56bfd75cdd9c8e9837e2747e5c16dca47b234cefb02b0b8477516ed39fe6",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_dtype_like.py": {
+      "sha256": "f0ce517a42ea7617848d63089f84676e4133b12ee309ab42893d03e6183ee777",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_nbit_base.py": {
+      "sha256": "9cf669b1096db91e41d22680605f6a0f685efe45e79acb2ffd185a50d16c5beb",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_array_like.py": {
+      "sha256": "10f6547c94a36a6bec589e91b39670c00ff916106961da227dc555b557163e7d",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_scalars.py": {
+      "sha256": "2e15d8d814c799e60acde2197e98efb8c9fee5e38b8d4da7f73ef3d65e5b29ff",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_shape.py": {
+      "sha256": "e9c16ff8b6d2c86f6695f4813861b2ba5f50fc652b95c1d00bd2596be9b6d1c0",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_add_docstring.py": {
+      "sha256": "ff783b0fee87010dcc4f85fa0c4d3bc8bb9af4ba96161b24355c754d2ed7f4ee",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_typing/_nested_sequence.py": {
+      "sha256": "b28d5a818187779803a3f201bef1ea041e65b2a19b1ea37f8a6c82e541d4f872",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_pyinstaller/hook-numpy.pyi": {
+      "sha256": "b40bed30fa2fa22facbabd03d4d028dff7af4a660a2d38746e04520bb42b0889",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_pyinstaller/__init__.pyi": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_pyinstaller/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/_pyinstaller/hook-numpy.py": {
+      "sha256": "314db6a50e0091460f416bb90bca510e99d85c494b27c4741463582544298951",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/rec/__init__.pyi": {
+      "sha256": "d592f649bbc549aa17c0e2bedfbf104348345e574e8ec931d84dae21eac41942",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/rec/__init__.py": {
+      "sha256": "90d0186284800348b3a545516fed7cb09c3e88ab45ab6465d94e52387de91d13",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/typing/__init__.py": {
+      "sha256": "15d6881f8ee3f2e18403996e4eef839eb38e4c5c3ede77b62551defb29ffedb0",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/typing/mypy_plugin.py": {
+      "sha256": "d6971f2f125a6057423ca4095701ef7586d9495759ed1488720d505c747b9ea3",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/crackfortran.pyi": {
+      "sha256": "02f57f28f784f632c6f447663dd6f6bbbfa03c95dcd47db25959a68a11f30a03",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/cfuncs.py": {
+      "sha256": "e09e0fd76a06a725991dbd4054a025ed827741482783018c0a7075221ac99fb5",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/f90mod_rules.pyi": {
+      "sha256": "afac340ee1f625db7cc0f7436009d7640426cad21852a3cec55cfe41a5b0b7be",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_src_pyf.py": {
+      "sha256": "3c7a68f43dbc2aadeaff7f8a157f03dec143f5e5fc0357372ee2cdcd7cc1c8ec",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_isocbind.pyi": {
+      "sha256": "2aecea1c9424d184909d19dbf31aa7ca1f13d0318d9c30fa6cd23cf34b5a7426",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/common_rules.py": {
+      "sha256": "ffdcb32289493068297770fde0b741b0e0e77d4b2431182ddafd37ac40881c94",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/__init__.pyi": {
+      "sha256": "51b82a1992989c31c61d7f4c970041dda059d93e3bd288eb351108864c2dea07",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/crackfortran.py": {
+      "sha256": "bdb02f5a3e97b332d2fa75349ce79d68d36dc2daaf92433c82a6403fd32f3c12",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/cb_rules.py": {
+      "sha256": "e8a6cfbbdc9f27eee901adb8223f47df82e5d7941cf025d3a8216250923a47c6",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/use_rules.pyi": {
+      "sha256": "8080007a659f72275c9556195296ba451992754103c381439c63da08da3ddd9c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/cb_rules.pyi": {
+      "sha256": "5ff8adf3e434d7cf040e55ddf90c6145d737394a00dade95fe380ce538900bcf",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/common_rules.pyi": {
+      "sha256": "d6ecd391cc228a7e9d5416d6522395075669a632811e84471bf072bf0fb551b2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/diagnose.pyi": {
+      "sha256": "645542593c1fff1ccbef7ea9f4571f09859fb4e5dc36a48c0a6abe2b6eca34df",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/__init__.py": {
+      "sha256": "7008141d680941966c7eff1ca3c28136bfe6f01e9fa7374169436f25e05ffcda",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/rules.py": {
+      "sha256": "22b8fed77a0b1a8c0d1d8125155f93654b34544774350a51b27a269c8d4d4f1f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/f2py2e.py": {
+      "sha256": "92b496e11a593c31cd5f62162dd9f6f0a5b38f497314d49cffa7d271b19031f2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/func2subr.py": {
+      "sha256": "f6280230c0edb48805d4c1ba90139a8248c8fd217e5251a3002023dcd72fd3ea",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/__version__.py": {
+      "sha256": "f7d4ba9927afba1c0698ef64bbefbb55425e921374a2de3e2747192a21dcaa9c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/symbolic.py": {
+      "sha256": "52e16ce35d56612a91ec97dbb2ec8dbfffc80bdc0aab14005a85910de28f71dc",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/diagnose.py": {
+      "sha256": "616363d6f33af1ee3b2dbdbbd30959939cab714fb24e5cc669834f059ee74c05",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/func2subr.pyi": {
+      "sha256": "f8c0db3ab85a9ee8b37f7ae5730050a28085e069e81a9ac0f32a5e155fe6f1dd",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/symbolic.pyi": {
+      "sha256": "a6266b6adb3c497ace0f5a84003a3e99bb1ce4d64e21a676ec59777777327537",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/capi_maps.py": {
+      "sha256": "ec2f8d9dd23651b4ad3465db8606d63a6afdb4b0317d0bf0d737fb67bc394859",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/rules.pyi": {
+      "sha256": "f467c598d03c527960de9c5c1b0ab0165ef278ac887139b1ef088fba20404fe9",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/f2py2e.pyi": {
+      "sha256": "42de9978e601ba024b169018dc5f4aff885c9b4b19b7fdc03d3b5d28b28e6d60",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/capi_maps.pyi": {
+      "sha256": "a51d29559854c5a0a972dabb14e585480188fe068b744f8d580c93f7a7165998",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/f90mod_rules.py": {
+      "sha256": "ed9e6fa2b538c215f8d39c4c2faea1af88b589c09473d82be9a9f847e00c87b3",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/setup.cfg": {
+      "sha256": "1699f8b23a93979393e6ca7c85aa8a2119d47133d934ce8c22f509054ec12218",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/use_rules.py": {
+      "sha256": "7a666148b3db343c811e7b1f28a5c39c6cf83ff830ae02f475f099703de7f43e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/__version__.pyi": {
+      "sha256": "2f857a7fa07ec2e3e2f36074333790b2037436e1d442cf6b2989758f2ded1bbb",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/auxfuncs.pyi": {
+      "sha256": "ed1528596687aea49812674d779cc236799b8d4604e6909ed050b13177a36e18",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/auxfuncs.py": {
+      "sha256": "767694c2b740bf8f8b6c488735b4b5beb8d03423b4941bb25a48f746dfd48b31",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/cfuncs.pyi": {
+      "sha256": "12202d490c70e31f94971b0628810e26795dd5dedd358ae4d1bb7fae5a8b4a9d",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_isocbind.py": {
+      "sha256": "cda060a5f3cd466c551b776850895b6488b207df7432c5e2c0369bad28fd1e74",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/__main__.py": {
+      "sha256": "ea2da3547d9f3eb895d5aa1c4d8fdd505bd62b5f2a6bece3a6721203e3a9177c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_src_pyf.pyi": {
+      "sha256": "f4d2a7a2f85b2e26db4248c2ad19f28933c3c37301ab270e1e5d7ef8136b22ac",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_backends/_distutils.pyi": {
+      "sha256": "f8bf0ad4a41284f186775be0af80e59d87fa02c84715a47301c806a8abf6d398",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_backends/_backend.py": {
+      "sha256": "a055d9f3e57071049b96d97cfe98162cfa82399f18fe9c7ba1e4e4fc19712537",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_backends/__init__.pyi": {
+      "sha256": "8b85e10d1c1bae5d2d6ba40624fc616067d282e80d19db6859fd7fdbb79277ad",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_backends/meson.build.template": {
+      "sha256": "8507936a9018d31b678b92e2f90684b56c7d0c7f560ca6a1da5704b9265f2cba",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_backends/_backend.pyi": {
+      "sha256": "b14e18887bc67cc9330c56e166aa903d3fa4c0966c5a919e9a42f10e2a27eecb",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_backends/__init__.py": {
+      "sha256": "eff6c0edcff10e92dce3ff2f3df1f7dbe2f19fd7dc513823436e6caddbf0bc03",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_backends/_distutils.py": {
+      "sha256": "8444f4581e2acbe0f80739de906016864f78e64e707aada51940d1ea1ae25cca",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_backends/_meson.pyi": {
+      "sha256": "c2f62d05d8a9a4a7a249e2f369829e86a974ff74e14bc4fc02a6add378618d0e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/_backends/_meson.py": {
+      "sha256": "568b94424591524ef85a10ed91fe8747bf50a0af96af1f04eea3bb815a720e79",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/src/fortranobject.h": {
+      "sha256": "edc7d137fb53a0043535ad77550d8acdbdae8cc1d40201ac6d27277cb54e1eab",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/f2py/src/fortranobject.c": {
+      "sha256": "90b8873adcbc7d4aeecdf3a62f93107953452521870639fb5ba41b3d88106f7d",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/testing/__init__.pyi": {
+      "sha256": "d63af61a3f4198276d2b86ea346930500baac02e27d893cecba96a7332bbc690",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/testing/__init__.py": {
+      "sha256": "12a7be3b1fb7252aa4e904679cf3c52c25bd224aaff4eb890e19e6dae18cdf37",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/testing/overrides.py": {
+      "sha256": "07c63c3e5a6f2bbd48712ba8b9b5d68f82f935598b5529fb58c8352fbc593bc9",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/testing/print_coercion_tables.pyi": {
+      "sha256": "1513626cc622d0ec8b233283e11500499ca196c4d8f1e94dd10de37013c47601",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/testing/print_coercion_tables.py": {
+      "sha256": "49ba0d9822dce45c95f9447c80a8c97363c8a233755d04ef1f45b30eaef93363",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/testing/overrides.pyi": {
+      "sha256": "210bd02f10fe74771b4d039910ee5b9c2b42a7c52fdef8f9d5d974759d21b638",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/testing/_private/__init__.pyi": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/testing/_private/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/testing/_private/extbuild.py": {
+      "sha256": "2e0d6ca80f7843be0a8b9bbeb31d0f123eeeaebdd83f8ef4f810a2caf2701314",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/testing/_private/extbuild.pyi": {
+      "sha256": "00edabd8355b97603d132cad5502c860082fb8885e6069f5a6474b44bdfc5d8e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/testing/_private/utils.pyi": {
+      "sha256": "d3e451ab621e9a31da955bc0e5e87ff7354ba9a6c61e65deff7a05fe81b2fca6",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/testing/_private/utils.py": {
+      "sha256": "47a619d254380998c7f35f2b92c032eafcb1184b5342408684e1bde9a303ef8a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_stride_tricks_impl.pyi": {
+      "sha256": "eab47b20ed38c3514f08a50cf76d2bf4a7ff03f86965b200068e91725df8b452",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_scimath_impl.pyi": {
+      "sha256": "a570598c73c1fc56de05f7bd33737c4e3ac44ffa1c946b9a7d68d31c2fb18d4b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_iotools.py": {
+      "sha256": "d23b69be99792feff5383236d45fb58b5f6dd5edcbfbac09c517750922dec0bd",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_polynomial_impl.pyi": {
+      "sha256": "d5ac3263ad4ef582be5373f66956888bf96c94064880acccadd6d8ceedb2f89f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/mixins.py": {
+      "sha256": "29f7fbe9272981657772bba2708f40edae337c19c65665edc10cccceee710c4a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_polynomial_impl.py": {
+      "sha256": "4d68aa946dd60daf7bb5acb1402125b590fd4cd854c85a6bccbfd499decbc6ca",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/recfunctions.py": {
+      "sha256": "4f869ae715dabfd9ed7f0e589b33e2abf614921d76c06938d17c812d03c21335",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_user_array_impl.py": {
+      "sha256": "b779e7ac5baf6c18b3155d4adc2f4d37220cf342d4e6ca40f3c325ad82731289",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_array_utils_impl.py": {
+      "sha256": "1985a2c8da8b43b0c6512057cf46db47a000a994ad0c8c147bbb6c6d9fffd793",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_arraysetops_impl.py": {
+      "sha256": "545760a456497322616053dc4e4fcb403fd2aea5faa68cbfb21b0b2af662832d",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_version.pyi": {
+      "sha256": "bf2b18e5597f9e1e2c8ba1a431712807aa540e5fa32798342e94836b8d05d76e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/scimath.py": {
+      "sha256": "aa315a41eab4cc4225ee02aa3a16a3fef9820bf29a15dc9398774b514912a792",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_stride_tricks_impl.py": {
+      "sha256": "cb7531a778c5cc3c26210d77ecddb36a9efebd6fe338d5109979db7eaaeceb40",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/__init__.pyi": {
+      "sha256": "67b3ac400646511778708df19c4177eee9db394aad927c04913f3241317e005f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_format_impl.pyi": {
+      "sha256": "ff494486dda129b4debefd1e18286660c053020fb68c07efadf53da77dba547b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_version.py": {
+      "sha256": "e1d52b73d26cd0a3c443969da18291e5d9cfe1f7e3083b4950a3ea70c6aec18e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/array_utils.py": {
+      "sha256": "5db732849f52d0894d9cff4dcbacb280b30400259650f34e53cbdebe3d531292",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_type_check_impl.py": {
+      "sha256": "59e55f5b3ff42a5bdbd8affa974c789c7c070703d881f7317998a757f769fe6c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/format.pyi": {
+      "sha256": "7e1fb948de0c391be32e5895f0bc0e6f756a1bcb45bce68c786e159f9081bac0",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/recfunctions.pyi": {
+      "sha256": "3537f81723362a29f1e7a9cd1dcc868ca533fd1052250afeaad66c2ca78862f4",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/scimath.pyi": {
+      "sha256": "15eeec7e5785498d2e086523e60013c63128327bdad67279dd8c8fd703f5d4d9",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_npyio_impl.pyi": {
+      "sha256": "596946c5ba1bc0b804883fa4e7c83f43d2b51d6d6f0e4fbe018ac14a38ea00b1",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_scimath_impl.py": {
+      "sha256": "400538b8cfc837356a093b3e013132cb526144497fc03267ff2814ef962d7e01",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/mixins.pyi": {
+      "sha256": "7f83303af883e2bb2c81ea266c9f71507ecb83032502af094c642e7fce2f3052",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/user_array.pyi": {
+      "sha256": "f02f9a4de904600d1b554ec5dedbab6b0d70d23f057c5bc3a7dc4a6bd3df7bde",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/user_array.py": {
+      "sha256": "ceceaee93017a00c9218065cd6a13a7ca0f800dfadeaead909a89968a9878aca",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/__init__.py": {
+      "sha256": "cd81aea847cfaaaecb0db89da7162cf068023409a8278c50805bc5dd7289e518",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/format.py": {
+      "sha256": "9e9274789853eee28d2b96b49423067e226ff91e23c8d86220f7996c970d5c1b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_datasource.pyi": {
+      "sha256": "d77e51bc3de9fb798774da7fb1957868df5baf0105bc4338f5513578794511fb",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/npyio.pyi": {
+      "sha256": "a97ebc765832eccd8cb4080d49a6d357cad63935ce5c2135ffbd9771d26ad746",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_histograms_impl.pyi": {
+      "sha256": "377686627439cb647bcae9a1bdab19f77d6d9f0683efa785fd1076d9e6f092b5",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_array_utils_impl.pyi": {
+      "sha256": "024b527997057bf5d443abad60743224a1bc97c6e133cb502f62adb63d438dc4",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_arrayterator_impl.py": {
+      "sha256": "1ed3800c81ee1bd0036db3138268783ff9ae91ed55fbc13e14d10eddb54e18f0",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/introspect.py": {
+      "sha256": "bbec207ccb98b7c188dc09d135d5ece23e30f5e353b1ace5aab6b34be3fb80a0",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_shape_base_impl.pyi": {
+      "sha256": "dfa82681b15dd5c5264947d48a116d6f56eb73680a2d88bc3570c01332f20664",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/npyio.py": {
+      "sha256": "79a3ef7c7192cd413bd132471cb3823c85fd1b98a132e0447b1cbafcf36127d4",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_user_array_impl.pyi": {
+      "sha256": "019a48f5f1c76292f1c982fdb9de580c77198712e5f98a5f076de2f5fd79e014",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_shape_base_impl.py": {
+      "sha256": "e6f914f6b3cec0abd273b4f3c5d7d6b4cd3cb95d26d798873d3c5ba9c638ece7",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_arrayterator_impl.pyi": {
+      "sha256": "f2ed276f934fa563626fe16559a5e5a7a05704f813bf9fff345df4143ff5aa63",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_utils_impl.pyi": {
+      "sha256": "724c5d52374611a6b72402954191d8819d51de0959660facb21f74be457b7498",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/stride_tricks.py": {
+      "sha256": "c74fc17f097270102547706fa714e775e3fde9d1c14ff7c049b9134d3cc16202",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_histograms_impl.py": {
+      "sha256": "52dbbb68041ced9a6c1e7ff4e288149d9ab565c7477e2a5cabd791abcd7ba155",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_function_base_impl.pyi": {
+      "sha256": "8022c61f7fc6d4a1195bc8373157b20d6d0cca64d641af117c5ec045b039d434",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_index_tricks_impl.pyi": {
+      "sha256": "10a1585f693ad6b8690cf88afa533b79221bcbc3f32846fdf892fc9e02a123cd",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_nanfunctions_impl.pyi": {
+      "sha256": "8f9772273fdcf92403c57acbf4dda8b8a0be0ec3ff1150d9c8b79d197a82a4c2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_arraypad_impl.py": {
+      "sha256": "cf9fbe5d3f344dc9c365ecc756b7716ae252637c82e2f30375dec994efa1df3c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_arraypad_impl.pyi": {
+      "sha256": "5bdf173ec82eb9ff01f76e0a555c6cea5fc438133d24acf04e61cbf7c08a6ecd",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_twodim_base_impl.pyi": {
+      "sha256": "9c146a393483db58a8064530eafb73cb5f99c9ccc972fc9b92f1b7fa1bd22246",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_iotools.pyi": {
+      "sha256": "ebd85f048f3d5b650fea8cc7892072b7e1b14eea678be80144f8a115b5d287a4",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_ufunclike_impl.py": {
+      "sha256": "d1e7a67ff11894b9926b88a736bde2b89d5ea1332a2f2211d27e9d4329a06b76",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/array_utils.pyi": {
+      "sha256": "2df63f7f37d376d8e82c88b9152083b02e70798ae6007161edfc457e78aea5b8",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_npyio_impl.py": {
+      "sha256": "92e71acf00ae7e1e26370102c99c447abc6ca9afc6c50333d6462e65444323cb",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/stride_tricks.pyi": {
+      "sha256": "14ba346fc3652cfb12e7c5738c515c862be904e8e313f99e53412158414f40d6",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_index_tricks_impl.py": {
+      "sha256": "83b369e04f001bdb20ca2f474d482f38cd3ca489408ff72f5f0e1c73b36b5392",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_arraysetops_impl.pyi": {
+      "sha256": "621fb0f65e37c3abcc04b7f0cc82909711dc13a805a8eb1fbb98322a932073fb",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/introspect.pyi": {
+      "sha256": "016557e9bf66cddc2cc62cce6342f275628112919ab4769e79719cdadc582443",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_ufunclike_impl.pyi": {
+      "sha256": "489ef06e358523a58bfeba7708da9b6682a8cdae0ebb8b83c17be9b7889e932b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_twodim_base_impl.py": {
+      "sha256": "de738bbc20fa71f33a303de8dfcd45e3c181f29a2ab1418308339094e0505e66",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_format_impl.py": {
+      "sha256": "cdc437c57c4f7fb7a992db18adc7416c83ee38287d38f575837801ea085fe2b1",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_type_check_impl.pyi": {
+      "sha256": "c69655e4b4ad5461db10301c2546c3ee2645134a27c023d966ec1bd353f8a3f4",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_function_base_impl.py": {
+      "sha256": "0191b2376f44730e0b46e5354cd51c3c2edc5473bdc9ee1b27d15023b9ff1b07",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_nanfunctions_impl.py": {
+      "sha256": "71d393edd6308ef52923d8841d3af0cdb6ed2a13fd65980e08c8ab4c17983d49",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_datasource.py": {
+      "sha256": "ce4f956e7e099431c455adc37ba0373608e79e2cd2262f8717466fbc0e98228e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/lib/_utils_impl.py": {
+      "sha256": "96db16f4c329de4d6fc3b22789d8584f97e8f60ae0c33eb6e1fbd17a21c3c967",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/fft/helper.pyi": {
+      "sha256": "2ac178e5b572678fde25b045a64111f4bf0c0969a0edd26e84ba98ffbb85359b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/fft/_helper.pyi": {
+      "sha256": "d40d648ad73993ad8447a5f55cb17b3c840be45895c7144abbf882aa24359085",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/fft/__init__.pyi": {
+      "sha256": "e97800b1df5ca2a2778c138f0f7be7d7ef0071b30b863c7341ddb5c637aa9a50",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/fft/_helper.py": {
+      "sha256": "8489f66721181b87cb077306bc23efa52acb5c57e1fb13b8cc62a58e4fd34236",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/fft/__init__.py": {
+      "sha256": "3961349ba1ff6e5cafd70b6a42989753992ac45e8ed94c71715e6dd75534e511",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/fft/helper.py": {
+      "sha256": "4681000ec3a7a028124cbd601399fedfa965cfc8b0c46ce7e7669fdcbfbd2846",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/fft/_pocketfft.pyi": {
+      "sha256": "fd1211c1d86d8b18cde2ab33664fb17989f68e6716fcd3403042477844e282fd",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/fft/_pocketfft.py": {
+      "sha256": "09fa40a51f51d123ae72a97d829f6f5da766ff2e5c04cf979e3e6dac3a6f1521",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/fft/_pocketfft_umath.cpython-314-darwin.so": {
+      "sha256": "5ff5624cee7a09e59fcfdde59099dd3edcb3df3f0323bcc015e1dc6cba6208d6",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/doc/ufuncs.py": {
+      "sha256": "f71b7c1f7e0686b5eb16af5c585506bc915e3daf58b87f53ab50f30279b61361",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_generator.pyi": {
+      "sha256": "7b718fc87ae6341ec266ee0e86e84060c6c08c7bee57f9d865d52820c20bb666",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/bit_generator.cpython-314-darwin.so": {
+      "sha256": "97eed809617b050b6d553230c2504e0f02e6ea814b5944709827baddc5c85c98",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/LICENSE.md": {
+      "sha256": "103166b62b80443afb9eb3488e052ea06be0cff566b908f199e561fde49af19f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_common.pxd": {
+      "sha256": "ee4180ad890171e9abc49712b6dc2fb4319b8a62eccdd42765d36f3cc80de714",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_pcg64.pyi": {
+      "sha256": "6c89462723765f782d284ce1eaac037725d7f3c6a5ff6bd5982cc63696cd89fb",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/__init__.pyi": {
+      "sha256": "e57e54a920e47abb9969f196bfd12761bd11ae346ce3dafe4e5cd5dcf3d03a3b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_mt19937.cpython-314-darwin.so": {
+      "sha256": "321e22b556f873ab0b6cd9067b136238106b08ddf3c00577c511e0b838ad3103",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_philox.cpython-314-darwin.so": {
+      "sha256": "0b0dccc3d7b687528ffb18b81a1e8545445005b8802f5f46c8b788814d859463",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/c_distributions.pxd": {
+      "sha256": "502b6ac7435ffaf1ee2556aa3e52c55115a7688d6f1febc9444d350590d32fda",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_pickle.py": {
+      "sha256": "2ede3b99afef9e72477674257398d9fc3a811ec74a8b442250d68890c7fde6a0",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/__init__.pxd": {
+      "sha256": "f496e75f9e34689352a2d846b3eededb7a33862946e94f2d20d394129d3c33f9",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_bounded_integers.cpython-314-darwin.so": {
+      "sha256": "78bb6e36752799093a744f513ccf64201048b5a1aa7eb342f05fb35c273435d4",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_common.pyi": {
+      "sha256": "d367500d201f96e9e66501564e10cb1b7eb9d29cbf0cda829b18e692fe7f5e90",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/__init__.py": {
+      "sha256": "585ce7b73b5454d6a25c2a50967f2dc322fc1d214d4bb5c0589949b105e06ea9",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_pcg64.cpython-314-darwin.so": {
+      "sha256": "c0dd969a8ca0139c1bf11f80a7467ef46fc58e0c81073c720b04d91dd9c80f44",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_philox.pyi": {
+      "sha256": "c45a2050049f48776f8aa7b121fe1b1a09336ebca2afb4e293bcf45d047dc71e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_sfc64.cpython-314-darwin.so": {
+      "sha256": "6b663ce89c90b6f2664ec2274720e8c1d9f89c084e50ea0863f29da923f5bca2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_bounded_integers.pxd": {
+      "sha256": "487fc5c090e28051089e176589268d1f61f66486685f4db162135003cd60dbe8",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_common.cpython-314-darwin.so": {
+      "sha256": "e032a01864a63f9fcb5e3460055a8e5a8b95aeb19d7c5ead907e07947535d26b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/mtrand.cpython-314-darwin.so": {
+      "sha256": "138b9fcea54945670cf9b053a36e51f300839a49dd53f3ac28db98d2a0052b4b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_mt19937.pyi": {
+      "sha256": "6633827ce41bd4a2c3cb0cbc647cbca506f50be0d9bd2b6a60adce381eab113a",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/bit_generator.pyi": {
+      "sha256": "b57e655490e9e89e5b3737e5a3ed6b37295c783df4a03058b5b898540d5c58e6",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_sfc64.pyi": {
+      "sha256": "c11adb90418b3618d76bbf8bc8636d3b9125f5cf01fe135142a1742a6bfa8503",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_pickle.pyi": {
+      "sha256": "e686d063b09944b3038ce811b4d83357f060e4ef44f032bf1bbe23ec9eeaeaaa",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/bit_generator.pxd": {
+      "sha256": "940ae92174a04f056724c61ce175f4346c5e817ab787f42c5032baa9e64a6cd7",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/mtrand.pyi": {
+      "sha256": "0ecd9df83968c54504db034d300d70ea8aaa3ec8018a591a44c08b8a80538890",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_bounded_integers.pyi": {
+      "sha256": "8eea9df4f6d7b38ca0e39ccc27b04700e3d08dbeec8046d613d22706d19985fa",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_generator.cpython-314-darwin.so": {
+      "sha256": "65182ee02a77529c4de048558a353da52c9a0b9f4a0c564a787e234e8580d4dc",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/lib/libnpyrandom.a": {
+      "sha256": "df06a97aa2c4749d684b8cf06bcbf47583e9f642419eabe3c70aea61c5c64bed",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_examples/cffi/parse.py": {
+      "sha256": "3caf6f754c709af76716f1f7acea609e7a484b09e277bae2e573a606b316a49c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_examples/cffi/extending.py": {
+      "sha256": "8e920bd678cc85fd277a19a53079206642319ecd890bd1840d88000a15fcec6f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_examples/cython/meson.build": {
+      "sha256": "1b16594ff2eede766c81caa8ffbb1347f21d3096870357f1ca3c2b41372874fb",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_examples/cython/extending_distributions.pyx": {
+      "sha256": "6a1bdb752b918f7e4328945a3453f9243b8faaf781069f8cf6615f17759dfcce",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_examples/cython/extending.pyx": {
+      "sha256": "78f9c70cd7cc41c4d4cc0aa016212aad316bf41a0399baa08f1ceb0cbbd5f1f1",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_examples/numba/extending.py": {
+      "sha256": "67b67f5e9ec73c4e0ae4167b030a59dbdaafb9fb45024be132d357e77b6530cc",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/random/_examples/numba/extending_distributions.py": {
+      "sha256": "7dd78f5de523e3ac972b430ad5cb33c541d088e4e236e36cadb66a3f0e00746b",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/matrixlib/__init__.pyi": {
+      "sha256": "7bdc42ea45a1218a0fa9adfeb66b7175aabc44b8d7ac18e9c972ea57ea55f546",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/matrixlib/__init__.py": {
+      "sha256": "52de88a9f8ee03e930c28e8704e6008058d75c2fe1ed857fdc7c83b0a33bd9d9",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/matrixlib/defmatrix.pyi": {
+      "sha256": "45e4227306c2ab810518cea96a3e4aa137852b77f2881302e1f24b25c3f4488e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/matrixlib/defmatrix.py": {
+      "sha256": "c29c3a95953d5faaa9f30009a240d7b76441acbd5e5ea96606dfa88c8c18ce55",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/_polytypes.pyi": {
+      "sha256": "7beb8ee4799b62c59f7d9b4e2820e0af112abd49be60a4ea40a5e3f379bc8fab",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/laguerre.py": {
+      "sha256": "5c9e5d36a5ae64d86ac0045bfd05b89dfad11f226fd4930282c3f65b8f8a13d3",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/_polybase.py": {
+      "sha256": "6f49028938149bc0f9402fcb5929bac8dbf00bbf67a4301e92c2b4bd03dc8824",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/__init__.pyi": {
+      "sha256": "b555aa037fd9cdc4f27e9e7222be1c6bced3831e18b58e3aeb45108b72617c92",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/polyutils.py": {
+      "sha256": "99011ade80b3f57f9dd4768d757929049cd7586ce0638d960cc8c93a7f7cf0ef",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/hermite.pyi": {
+      "sha256": "6cdae5c535474ec90550e2836f2ac84976ceb263f1c619c01a6666385d662e97",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/__init__.py": {
+      "sha256": "8064b02cda4f0a95df3e08894ac815a15b09d004b573efcc5a518e7a21b9e6c2",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/polyutils.pyi": {
+      "sha256": "82707b4d065c95b3069de555144d73e4b5f9420b3718289d45358bf7bae36bee",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/chebyshev.pyi": {
+      "sha256": "8e7db534c06c738158bc2ff904ce2439f9d811a51220d76add1ca8a12fb9ae35",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/laguerre.pyi": {
+      "sha256": "ffbd89b2c6a044e73ebf0b7c5b58b768ea3cb39976bf61b63733149b5e2f667c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/polynomial.pyi": {
+      "sha256": "037a0adf02ad7a246451c34493382f650d751c8aa5a08468c46d97f6b3d56411",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/_polybase.pyi": {
+      "sha256": "98a6f1bbacf7882e8d9c33571cfacc9ba568e9142faefb427a5ed2e4c8b74374",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/hermite_e.pyi": {
+      "sha256": "3b28d1cb33fbb73e6c0cffbdd03e1da67f36cc9e333d4088ce1a5768e0a99026",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/legendre.pyi": {
+      "sha256": "74f8b3448e072ea010f099acf136bf1edb14c87578f5f93784509934e89dd5fa",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/hermite_e.py": {
+      "sha256": "7e1bae8b68cb73423958412c443732c3c14a485c4e97d8ebf1be32448c4466a4",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/chebyshev.py": {
+      "sha256": "4f4beb0ec3ab3bc36dc5bcdfffed1dbff94fc85e5ce393a30e85490f37860402",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/polynomial.py": {
+      "sha256": "f88202a2c6f68fc0a5b087d73c35a05ea2f1e96ba153aa25a1c538264c4dee42",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/legendre.py": {
+      "sha256": "b0c25398675ec0d85c72b2bd0b27cd208151833998f80247860a3acf1b4662fa",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/numpy/polynomial/hermite.py": {
+      "sha256": "220bb0262b6d283877cb4ac5d4cf652ee229b455e0abe3e16873538df1370a70",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers-26.12.11.dist-info/RECORD": {
+      "sha256": "0b5e5ce38ec9832e2d7a756f1b6f7ee77c3a252f7cc553d7c333e3a7721ae672",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers-26.12.11.dist-info/WHEEL": {
+      "sha256": "98e75747d0b7c0c568bfb71263c3d8f970b3a374a6996087bc642be5cb09a1aa",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers-26.12.11.dist-info/top_level.txt": {
+      "sha256": "5175562c0f32b3a1dea93cfaadf29eb28714aba967f992fc9a1642fdcab90447",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers-26.12.11.dist-info/METADATA": {
+      "sha256": "584cce2444f861d05d9222b6b3fb1ab1cb9ffb729b4150fcbcbd6217b823bbaf",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers-26.12.11.dist-info/licenses/LICENSE": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers/number_types.py": {
+      "sha256": "8a33b441c262bb19507a0a0139e774bfd9b40ddcd36475b1a5305952acec5870",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers/encode.py": {
+      "sha256": "d8eaf79a05910242625a0f868186ac0d4e33207a505375b4e9f9888706f3e6e3",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers/compat.py": {
+      "sha256": "8a1052a560c248bfaf80b4b266d72ef0b5f7648df0cfd2e1b6a22d6361906608",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers/_version.py": {
+      "sha256": "c9a9903febcde60bc830d1d2ac6eec9eda773d0b64057273fcae81774d0f05d6",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers/util.py": {
+      "sha256": "991550d55a07a7430930db514d4195cc02f03784ff0be535e2d31b8fdf69cb60",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers/__init__.py": {
+      "sha256": "bc966ba9938e4ca74134c6bf89329403a5891bf73f373286a455ce7b5220b62c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers/packer.py": {
+      "sha256": "2cd5b29bc620151a878dc3de1a9618de29c21961fa5e76e440ab403ed14455ab",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers/builder.py": {
+      "sha256": "14ce5dba96fe28f98fe3cf5cbb2d2f11e833dd0abe4a4c8206572efec1ad9c29",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers/flexbuffers.py": {
+      "sha256": "c85f16af82e8f1625bfa98fd34d6886312f0ce51c7c93ae833488ef1fc83c1b5",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/flatbuffers/table.py": {
+      "sha256": "7226139aafc2cc0b98a5bdca0159e5ef933ce2278285f6f22a77be7451f3c305",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers-0.22.2.dist-info/RECORD": {
+      "sha256": "78e28044ed5c8f84d89d7cc1a79551615397db013b202d6870bf0ad2ef81238e",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers-0.22.2.dist-info/WHEEL": {
+      "sha256": "1c31c34b272f665edc758aee7990e578e1ccb0ffadebff459ad0f7beaa6cea0f",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/site/tokenizers-0.22.2.dist-info/METADATA": {
+      "sha256": "15a5ddaf489f592b77e0a934c0eeb46b51130a94064ca129232afdb0a3868efc",
       "mode": 420
     },
     "Contents/Resources/runtime/engines/anydoc/0.2.4/attempt-bundled/runtime/anydoc/__init__.py": {
