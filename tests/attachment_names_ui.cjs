@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
 // Reuse the step-card harness (everything before its own test run); unknown actions may be answered per test.
 const harness=fs.readFileSync(path.join(__dirname,'step_cards_ui.cjs'),'utf8');
-const prefix=harness.slice(0,harness.indexOf('\n(async()=>{')).replace("throw Error('Unexpected '+action);","if(state.extraApi?.[action])return state.extraApi[action](payload);throw Error('Unexpected '+action);");
+const prefix=harness.slice(0,harness.indexOf('\n(async()=>{')).replace("throw Error('Unexpected '+action);","if(state.extraApi?.[action])return state.extraApi[action](payload);throw Error('Unexpected '+action);").replace('const w={snapshot:','const w={previewUnprotected:()=>{state.unprotected=(state.unprotected||0)+1;},snapshot:');
 const {env,tick,shown,ready}=new Function('require','__dirname',prefix+';return {env,tick,shown,ready};')(require,__dirname);
 
 (async()=>{
@@ -73,10 +73,38 @@ const {env,tick,shown,ready}=new Function('require','__dirname',prefix+';return 
  assert.ok(some.$('of-mask-leftover-back'),'a way back to the preview');assert.equal(shown(some.$('of-mask-name-plan-apply')),true,'the save is not blocked');
  const kept=env();kept.state.extraApi={'notes/attachment-check':()=>({...base,leftover_names:{body:0,protected:2,notes:0,files:[{path:'a.md',body:0,protected:2}]}})};
  kept.setTab('mask');kept.setBatch('mask',{input:'/synthetic/노트',job:ready(8)});await tick(20);
- assert.match(kept.$('of-mask-leftover').textContent,/본문에는 남아 있지 않아요.*링크·코드 안에 2곳이 있어요/);assert.notEqual(kept.$('of-mask-leftover').dataset.tone,'warn');assert.equal(kept.$('of-mask-leftover-back'),null);
+ assert.match(kept.$('of-mask-leftover').textContent,/본문에서 체크한 이름은 모두 가려요.*링크·코드 안에 2곳이 있어요/);assert.notEqual(kept.$('of-mask-leftover').dataset.tone,'warn');assert.equal(kept.$('of-mask-leftover-back'),null);
+ const loose=env();loose.state.extraApi={'notes/attachment-check':()=>({...base,leftover_names:{ways:['list'],body:0,protected:2,unticked_spaced:15,unticked_short:3,notes:0,files:[{path:'a.md',body:0,protected:2,unticked:18}]}})};
+ loose.setTab('mask');loose.setBatch('mask',{input:'/synthetic/노트',job:ready(8)});await tick(20);
+ const told=loose.$('of-mask-leftover');assert.equal(told.dataset.tone,'warn');assert.match(told.textContent,/체크하지 않은 이름 변형이 18곳 남아 있어요.*띄어 쓴 이름\(김 하나처럼\) 15곳 · 성 뺀 이름\(하나처럼\) 3곳.*링크·코드 안에 따로 2곳이 더 있어요/);
+ assert.doesNotMatch(told.textContent,/남아 있지 않아요/);assert.match(told.textContent,/a\.md · 체크 안 한 변형 18곳/);assert.ok(loose.$('of-mask-leftover-variants'),'a way to the variant list');
+ // Names in front matter, code and links: one button makes the same preview with the protection off.
+ const open=kept.$('of-mask-leftover-unprotect');assert.ok(open);assert.match(kept.$('of-mask-leftover').textContent,/보호를 끄고 다시 미리보기해 주세요. 링크가 이어지도록 파일명·폴더명·첨부 파일 이름도 함께 가려요. 미리보기에서 바꾼 체크는 다시 골라야 해요/);
+ assert.equal(kept.$('of-mask-links-cut'),null);assert.equal(kept.$('of-mask-scope-attachment').checked,false);await open.click();assert.equal(kept.state.unprotected,1);
+ for(const key of ['filename','folder','attachment'])assert.equal(kept.scopes.mask[key].input.checked,true,'links stay whole only when the '+key+' follows');
+ const bare=env();bare.state.extraApi=kept.state.extraApi;bare.setTab('mask');bare.setBatch('mask',{input:'/synthetic/노트',job:{...ready(8),protect_syntax:false}});await tick(20);
+ assert.match(bare.$('of-mask-leftover').textContent,/보호를 꺼 두었으니 미리보기에서 체크할 수 있어요/);assert.equal(bare.$('of-mask-leftover-unprotect'),null,'already off');
+ assert.match(bare.$('of-mask-links-cut').textContent,/지금은 첨부 파일 이름을 가리지 않아/);
+ const met=env();met.state.extraApi={'notes/attachment-check':()=>({...base,name_collisions:2,leftover_names:{ways:['list'],body:0,protected:0,notes:0,files:[]}})};
+ met.setTab('mask');met.setBatch('mask',{input:'/synthetic/노트',job:{...ready(8),protect_syntax:false}});await tick(20);
+ assert.match(met.$('of-mask-links-clash').textContent,/이름을 바꾸지 못하는 파일·폴더가 2개 있어요/);assert.equal(kept.$('of-mask-links-clash'),null);
+ const found=env();found.state.extraApi={'notes/attachment-check':()=>({...base,leftover_names:{ways:['names'],body:0,protected:3,notes:0,files:[]}})};
+ found.setTab('mask');found.setBatch('mask',{input:'/synthetic/노트',job:{...ready(8),protect_syntax:false}});await tick(20);
+ assert.match(found.$('of-mask-leftover').textContent,/자동으로 찾은 이름은 이 자리까지 가리지 못해요. 이름 후보에서 골라/);assert.doesNotMatch(found.$('of-mask-leftover').textContent,/미리보기에서 체크할 수 있어요/);
+ assert.equal(some.$('of-mask-leftover-unprotect')!==null,true);
+ // The real action in workspace.js: refused before it begins, the protection is as it was; begun, it lasts for this folder only.
+ const source=fs.readFileSync(path.join(process.argv[2]||path.join(__dirname,'../src/omniforge/web_static'),'workspace.js'),'utf8'),at=source.indexOf('previewUnprotected:')+19,text=source.slice(at,source.indexOf('\n    setBatchSaveMode',at)).trim().replace(/,$/,'');
+ const guard={checked:true},job={epoch:1,input:'/x'};let starts=false;
+ const kept_={};const act=new Function('batches','$','state','locked','store','previewBatch','return '+text)({mask:job},()=>guard,{workTab:'mask'},x=>!!x.busy,(k,v)=>{kept_[k]=v;},()=>{if(starts)job.epoch++;return 'run';});
+ assert.equal(act(),null);assert.equal(guard.checked,true);starts=true;job.busy=true;assert.equal(act(),null);assert.equal(guard.checked,true,'nothing while a job runs');
+ job.busy=false;assert.equal(act(),'run');assert.equal(guard.checked,false);assert.equal(kept_['mask-unprotected'],'1');assert.match(source,/if\(owner===batches\.mask&&recalled\('mask-unprotected'\)\)\{store\('mask-unprotected',''\);\$\('of-protect'\)\.checked=true;\}/);
+ const unasked=env();unasked.state.extraApi={'notes/attachment-check':()=>({...base,leftover_names:{ways:['option','names'],body:0,protected:0,unticked_spaced:1,unticked_short:0,notes:0,files:[]}})};
+ unasked.setTab('mask');unasked.setBatch('mask',{input:'/synthetic/노트',job:ready(8)});await tick(20);
+ assert.match(unasked.$('of-mask-leftover').textContent,/\[이름 변형도 함께 찾기\]를 켜고 다시 미리보기.*\[고른 이름으로 미리보기\]를 누른 뒤/);assert.equal(unasked.$('of-mask-leftover-variants'),null,'no variant list to go to');
  const clean=env();clean.state.extraApi={'notes/attachment-check':()=>({...base,leftover_names:{body:0,protected:0,notes:0,files:[]}})};
  clean.setTab('mask');clean.setBatch('mask',{input:'/synthetic/노트',job:ready(8)});await tick(20);
- assert.equal(clean.$('of-mask-leftover'),null);assert.match(clean.$('of-mask-leftover-none').textContent,/가리기로 한 이름이 가린 결과에 남아 있지 않아요/);
+ assert.equal(clean.$('of-mask-leftover'),null);assert.match(clean.$('of-mask-leftover-none').textContent,/체크한 이름은 모두 가려요\. 체크하지 않은 이름이나 앱이 찾지 못한 이름은 남을 수 있어요/);
+ assert.equal(unasked.$('of-mask-leftover-unprotect'),null,'nothing protected is left');
  checks.push('names left after masking show as a box with counts and notes before the save; inside links only is not a warning; none left says so');
  console.log(JSON.stringify({passed:checks.length,checks,scope:'real note_operations.js + workspace.html structure in a synthetic DOM'},null,2));
 })().catch(e=>{console.error(e);process.exit(1);});

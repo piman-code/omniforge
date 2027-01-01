@@ -5,6 +5,7 @@ Body edits use BatchWorkspace's pinned renderer;
 private mapping/preview records never enter the shared result tree.
 """
 from __future__ import annotations
+from bisect import bisect_left
 import ctypes
 from datetime import datetime, timezone
 import hashlib
@@ -1081,40 +1082,92 @@ _FENCE=re.compile(r'(?ms)^[ \t]{0,3}(```|~~~).*?(?:^[ \t]{0,3}\1[ \t]*$|\Z)')
 LEFTOVER_FILES=50
 
 
+def name_collisions(inventory, note_rules, rules):
+    """How many notes and folders keep their name because the masked one is taken (신예린 상담 and 신하린 상담 both
+    become 신○린 상담). A count for the step card; the preview of the save decides which ones are held."""
+    wanted={};taken={};folders=set()
+    for path in inventory:
+        taken.setdefault(normalized(path),path)
+        folders.update(str(p) for p in PurePosixPath(path).parents if p.name and not any(x.startswith('.') for x in p.parts))
+    for path in folders:taken[normalized(path)]=path
+    def want(path,name):
+        if name!=PurePosixPath(path).name:wanted.setdefault(normalized(str(PurePosixPath(path).parent/name)),[]).append(path)
+    for path,own in note_rules.items():
+        p=PurePosixPath(path);want(path,rename(p.stem,own)[0]+p.suffix)
+    for path in folders:want(path,rename(PurePosixPath(path).name,rules)[0])
+    return sum(len(paths) for target,paths in wanted.items() if len(paths)>1 or taken.get(target,paths[0])!=paths[0])
+
+
+def _touches(spans):
+    """A function telling whether (a, b) overlaps any of spans; they are joined first, so each question is a bisect."""
+    starts=[];ends=[]
+    for a,b in sorted(spans):
+        if a>=b:continue
+        if ends and a<=ends[-1]:ends[-1]=max(ends[-1],b)
+        else:starts.append(a);ends.append(b)
+    def touches(a,b):
+        i=bisect_left(starts,b)-1
+        return i>=0 and ends[i]>a
+    return touches
+
+
 def leftover_names(text, rules):
-    """(places in the body, places inside a link or code) where a name chosen for masking still stands in a
-    note as it is about to be saved.
+    """(places in the body, places inside a link or code, spaced variants nobody ticked, other variants nobody
+    ticked) where a name chosen for masking still stands in a note as it is about to be saved.
 
     Looked for: listed and typed names as fixed strings, and the name variants still ticked (the rules made
     for file names carry exactly those). The automatic search is not run again: it reads context, and a
     second pass would warn about words nobody chose. A place the teacher unticked counts as body; a link
-    target, code or HTML is left alone on purpose and is counted apart. Counts only: no name leaves here.
+    target, code or HTML is left alone on purpose and is counted apart. So is a variant that is not ticked
+    (신 예린, 하나), also when the list did not ask for variants: it may be an everyday word, but the screen must not say that no name is left.
+    Counts only: no name leaves here.
     """
     chosen=[r for r in rules if r.get('operation')=='mask' and r.get('pattern_kind') in ('name_list','literal')]
-    if not chosen:return 0,0
+    if not chosen:return 0,0,0,0
     text=unicodedata.normalize('NFC',text)
-    kept=sorted([(a,b) for a,b,_ in mb._protected(text,False)]+[m.span() for m in _FENCE.finditer(text)]+[m.span() for m in _MATH.finditer(text)]+[m.span() for m in _FRONT.finditer(text)])
-    body=inside=0;seen=set()
+    kept=_touches([(a,b) for a,b,_ in mb._protected(text,False)]+[m.span() for m in _FENCE.finditer(text)]+[m.span() for m in _MATH.finditer(text)]+[m.span() for m in _FRONT.finditer(text)])
+    body=inside=0;seen=set();loose={}
     for rule in chosen:
-        for a,b in mb._occurrences(text,rule):
+        if rule['pattern_kind']=='name_list':
+            allow={tuple(v) for v in rule.get('variant_allow') or ()};found=[]
+            for a,b,why in mb._listed(text,rule,'',None):
+                if not why or (why,mb.name_variants.key(text[a:b])) in allow:found.append((a,b))
+                else:loose[a,b]=why
+        else:found=mb._occurrences(text,rule)
+        for a,b in found:
             if (a,b) in seen:continue
             seen.add((a,b))
-            if any(x<b and a<y for x,y in kept):inside+=1
+            if kept(a,b):inside+=1
             else:body+=1
-    return body,inside
+    spaced=short=0;chosen_place=_touches(seen)
+    apart=[place for place,why in loose.items() if why=='v_spaced' and not chosen_place(*place)];held=_touches(apart)
+    for a,b in apart:
+        if kept(a,b):inside+=1
+        else:spaced+=1
+    for (a,b),why in loose.items():
+        # 하나 in an address is a word far more often; 예린 inside 신 예린 is that place again (another list).
+        if why!='v_spaced' and not chosen_place(a,b) and not held(a,b) and not kept(a,b):short+=1
+    return body,inside,spaced,short
 
 
 class Leftover:
     """Adds up leftover_names over the notes of one preview: totals and the first notes by path."""
-    def __init__(self,rules):self.rules=rules;self.body=self.inside=self.notes=0;self.files=[]
+    def __init__(self,rules):self.rules=rules;self.body=self.inside=self.spaced=self.short=self.notes=0;self.files=[]
     def note(self,path,text):return self.add(path,*leftover_names(text,self.rules))
-    def add(self,path,body,inside):
-        if not body and not inside:return body,inside
-        self.body+=body;self.inside+=inside
+    def add(self,path,body,inside,spaced,short):
+        counts=body,inside,spaced,short
+        if not any(counts):return counts
+        self.body+=body;self.inside+=inside;self.spaced+=spaced;self.short+=short
         if body:self.notes+=1
-        if len(self.files)<LEFTOVER_FILES:self.files.append({'path':path,'body':body,'protected':inside})
-        return body,inside
-    def value(self):return {'body':self.body,'protected':self.inside,'notes':self.notes,'files':self.files}
+        if len(self.files)<LEFTOVER_FILES:self.files.append({'path':path,'body':body,'protected':inside,'unticked':spaced+short})
+        return counts
+    def value(self):
+        lists=[r for r in self.rules if r.get('operation')=='mask' and r.get('pattern_kind')=='name_list']
+        # Where an unticked variant can be ticked: the variant list, the option that makes that list, or, for a
+        # name the automatic search found (spread over the folder), the candidates, whose pick makes a list.
+        typed=[r for r in lists if not r.get('spread')]
+        ways=(['list'] if any(r.get('variants') for r in typed) else ['option'] if typed else [])+(['names'] if len(typed)<len(lists) else [])
+        return {'ways':ways,'body':self.body,'protected':self.inside,'unticked_spaced':self.spaced,'unticked_short':self.short,'notes':self.notes,'files':self.files}
 
 
 def unmasked_files(root, inventory, rules):
@@ -1158,7 +1211,7 @@ def attachment_check(app, body):
         rules=json.loads(job['rules'])
         spread_names,spread_rule=name_spread.confirmed_names(manager,job['id'],rules)
         if spread_rule:rules=rules+[spread_rule]
-        rules,_=manager.variants_for_paths(job['id'],rules)
+        rules,note_rules=manager.variants_for_paths(job['id'],rules)
         checked={normalized(row['name']):dict(row) for row in manager._iter_docs(job['id']) if row['state']=='checked'}
         chosen=set(checked)
     # Read-only counts: notes are read one at a time, so a large folder is not a limit here.
@@ -1173,6 +1226,7 @@ def attachment_check(app, body):
                 if pinned is not None:yield path,pinned[0].decode('utf-8-sig')
     summary,plan=attachment_plan(Texts(),inventory,rules,body.get('include_attachments',False))
     link_targets=sum(name_spread.link_target_hits(t,spread_rule) for _,t in Texts().items()) if spread_rule else 0
+    collisions=name_collisions(inventory,{path:note_rules(doc['id']) for path in inventory if (doc:=checked.get(normalized(path)))},rules)
     # Said before the save: each checked note is masked in memory exactly as the save will write it and read
     # once more for the chosen names. A note that changed since the preview is left out (the save refuses it).
     leftover=Leftover(rules);unread=[]
@@ -1197,7 +1251,7 @@ def attachment_check(app, body):
         held['notes'][doc['id']]=(mark,leftover.note(path,name_spread.spread(text,spread_rule)[0]))
     return {**summary,'job_id':job['id'],'attachments':[{'path':p,'target':v[0],'links':v[2],'held':v[3]} for p,v in list(plan.items())[:50]],
             'confirmed_names':{'count':len({re.sub(r'\s','',n) for n in spread_names}),'link_targets':link_targets},
-            'leftover_names':leftover.value(),
+            'leftover_names':leftover.value(),'name_collisions':collisions,
             'unmasked_files':unmasked_files(root,inventory,rules),**size_skipped_fields({'size_skipped':[x for x in skipped if normalized(x['path']) in chosen]})}
 
 
