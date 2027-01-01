@@ -23,6 +23,7 @@ OmniForge 자체 코드(`src/`, `native/`, `scripts/`, `tests/`)는 **GNU Affero
 | onnxruntime 1.32.0 | MIT | 고지 `runtime/name-model/site/onnxruntime/LICENSE`, `ThirdPartyNotices.txt` |
 | NumPy 2.3.5 | BSD-3-Clause 등 | 고지 `runtime/name-model/site/numpy-2.3.5.dist-info/` |
 | tokenizers 0.22.2, flatbuffers 26.12.11 | Apache-2.0 | 고지 `runtime/name-model/licenses/Apache-2.0.txt` |
+| tokenizers의 Rust 라이브러리 117개(빌드 때만 도는 매크로 포함)와 Rust 기본 라이브러리 1.92.0 | 대부분 MIT 또는 Apache-2.0, 일부 BSD·Unicode 등 | 고지 `runtime/name-model/licenses/tokenizers-rust.txt`, `rust-standard-library.html` |
 
 소스 묶음의 SHA-256과 공식 주소는 `build-source/SOURCE-ARCHIVES.json`, 라이선스 원문을 받은 공식 주소는 `build-source/OFFICIAL-LICENSE-PROVENANCE.json`에 있습니다.
 
@@ -34,7 +35,7 @@ opendataloader-pdf에 들어 있는 JJ2000 고지는 저작권·표준 적합성
 
 - 모델: https://huggingface.co/1T/veil-pii-ko-lite 커밋 `a8343030ef774ad78d6f0481a6877a971cef759d`. 가중치(`model.int8.onnx`), `config.json`, `tokenizer.json`, `veil.py` 네 파일을 고치지 않고 넣었습니다.
 - 라이브러리 네 개는 PyPI의 공식 wheel에서 시험 파일과 onnxruntime의 학습·변환 도구를 빼고 넣었습니다. 남긴 파일은 고치지 않았습니다. 받은 주소와 SHA-256은 `portable-payload.json`의 `name_model`에 있습니다.
-- tokenizers 바이너리(`tokenizers.abi3.so`)에는 여러 Rust 라이브러리가 함께 묶여 있는데, 공식 wheel에 그 고지가 들어 있지 않습니다. **이 고지는 아직 모으지 못했고, 앱을 공개하기 전에 채워야 합니다.**
+- tokenizers 바이너리(`tokenizers.abi3.so`)에는 여러 Rust 라이브러리가 함께 묶여 있는데, 공식 wheel에 그 고지가 들어 있지 않습니다. 그래서 공식 소스의 `Cargo.lock`에 적힌 라이브러리 가운데 맥(arm64)용에 쓰이는 것의 원본을 crates.io에서 받아, 라이선스 파일과 소스 파일 머리에만 적힌 고지를 `scripts/rust_notices.py`로 모았습니다. Rust 기본 라이브러리 고지는 같은 버전의 공식 배포본에서 그대로 옮겼고, 그 고지에 빠져 있는 addr2line 0.25.0과 object 0.37.3은 crates.io 원본에서 따로 더했습니다.
 - onnxruntime의 사용 기록 전송 기능은 불러오기 전에 끄고, 모델은 네트워크가 막힌 프로세스에서만 실행합니다.
 - 모델을 학습한 자료의 권리 관계는 따로 확인하지 않았습니다. 모델 저장소에 적힌 라이선스를 따릅니다.
 

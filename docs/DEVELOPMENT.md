@@ -11,7 +11,7 @@
 | `tests/` | 합성 자료만 쓰는 회귀 시험(Python·Node). 실제 사용자 문서를 쓰지 않습니다. |
 | `scripts/` | 시험 실행(`test_product.py`), 정규 검증(`verify_product.py`), 앱 조립(`build_app.py`). |
 | `build-inputs.json` | 빌드 재료(런타임 묶음)의 파일 목록과 SHA-256. |
-| `build-inputs/macos-arm64-v2/` | 빌드 재료 자체(Python·Java·Node·LibreOffice·OCR·엔진·이름 찾기 모델, 약 1.7GB). git에 넣지 않습니다. 받는 방법은 아직 정리 중입니다. `macos-arm64-v1`(모델 없는 예전 재료)에 `scripts/add_name_model.py`로 모델과 라이브러리를 더해 만듭니다. 이 스크립트는 내려받지 않으며, 미리 받아 둔 wheel 4개와 모델 파일의 SHA-256을 확인합니다. |
+| `build-inputs/macos-arm64-v2/` | 빌드 재료 자체(Python·Java·Node·LibreOffice·OCR·엔진·이름 찾기 모델, 약 1.7GB). git에 넣지 않습니다. 받는 방법은 아직 정리 중입니다. `macos-arm64-v1`(모델 없는 예전 재료)에 `scripts/add_name_model.py`로 모델과 라이브러리를 더해 만듭니다. 이 스크립트는 내려받지 않으며, 미리 받아 둔 wheel 4개, 모델 파일, Rust 라이브러리 원본(`scripts/rust_notices.py`에 적힌 것, 고지를 모으는 데만 씀)의 SHA-256을 확인합니다. |
 | `build-inputs/libreoffice-sources/` | 앱에 함께 넣는 LibreOffice 라이브러리 원본 소스 4개. git에 넣지 않습니다. `scripts/build_app.py`의 `LIBREOFFICE_SOURCES`에 적힌 파일을 `LIBREOFFICE_SOURCE_URL`(LibreOffice 공식 미러)에서 받아 두면, 빌드가 SHA-256을 확인한 뒤 앱의 `build-source/libreoffice-sources/`에 넣습니다. 없거나 다르면 빌드가 멈춥니다. |
 
 ## 커밋 전 검사

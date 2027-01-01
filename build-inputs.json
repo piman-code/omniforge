@@ -11,7 +11,7 @@
       "mode": 493
     },
     "Contents/Resources/portable-payload.json": {
-      "sha256": "37efb2b1a37ac60fc579a402453589badf02bd151e874ecafb02afdb2c1217fe",
+      "sha256": "91bcd01a01c6e4ea3cccbcb3b2c8d90fd5c664958a18bd406b4087dc0db32ca6",
       "mode": 420
     },
     "Contents/Resources/OmniForge.icns": {
@@ -9860,6 +9860,14 @@
     },
     "Contents/Resources/runtime/java/Contents/MacOS/libjli.dylib": {
       "sha256": "31fa337a8814f7b7d1e5ab489030cf8fe245b913d748344ca711c6f461e6869c",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/licenses/rust-standard-library.html": {
+      "sha256": "c90d52b09be83ce6e930d00f4b26559611eadcee806b2307184e04f2c78ad522",
+      "mode": 420
+    },
+    "Contents/Resources/runtime/name-model/licenses/tokenizers-rust.txt": {
+      "sha256": "f61a56df19244c647c7601f3a9922ce9ea9c4bcf62263bf4ed34c36d76ae7ab9",
       "mode": 420
     },
     "Contents/Resources/runtime/name-model/licenses/Apache-2.0.txt": {

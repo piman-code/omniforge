@@ -1,9 +1,11 @@
 """Make build inputs v2 = v1 + the name model and its libraries (runtime/name-model). v1 is only read.
 
-    python3 -B scripts/add_name_model.py --wheels <folder> --model <folder> [--manifest build-inputs.json]
+    python3 -B scripts/add_name_model.py --wheels <folder> --model <folder> --rust <folder> [--manifest build-inputs.json]
 
-Downloads nothing: the wheels and model files below must already be there, and each is checked against its SHA-256.
-Writes build-inputs/macos-arm64-v2 (an APFS clone; it must not exist yet) and the manifest that pins it.
+Downloads nothing: the wheels and model files below, and the Rust archives rust_notices.py lists, must already be there,
+and each is checked against its SHA-256.
+Writes build-inputs/macos-arm64-v2 (an APFS clone; it must not exist yet) and the manifest that pins it. --manifest must
+pin v1: the copy in git from before the name model (`git show dee96f6:build-inputs.json`) does.
 """
 from pathlib import Path, PurePosixPath
 import argparse
@@ -14,6 +16,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_app import inventory, require, sha, write
+import rust_notices
 
 PRODUCT = Path(__file__).resolve().parents[1]
 OLD, NEW = 'build-inputs/macos-arm64-v1', 'build-inputs/macos-arm64-v2'
@@ -55,11 +58,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--wheels', type=Path, required=True)
     parser.add_argument('--model', type=Path, required=True)
+    parser.add_argument('--rust', type=Path, required=True)
     parser.add_argument('--manifest', type=Path, default=PRODUCT / 'build-inputs.json')
     args = parser.parse_args()
     pins = model_files()
     for name, (_, digest, _) in WHEELS.items(): require(sha(args.wheels / name) == digest, 'WHEEL_CHANGED: ' + name)
     for name, digest in pins.items(): require(sha(args.model / name) == digest, 'MODEL_CHANGED: ' + name)
+    notices = rust_notices.collect(args.rust)
     old, new = PRODUCT / OLD, PRODUCT / NEW
     manifest = json.loads(args.manifest.read_text())
     require(manifest['root'] == OLD, 'MANIFEST_NOT_V1')
@@ -76,6 +81,7 @@ def main():
     # Neither the tokenizers wheel nor the model carries the text of its licence, Apache-2.0; flatbuffers has the plain text.
     text = next((folder / 'site').glob('flatbuffers-*.dist-info/licenses/LICENSE')).read_bytes()
     put(folder / 'licenses/Apache-2.0.txt', text)
+    for name, data in notices.items(): put(folder / 'licenses' / name, data)
 
     path = resources / 'portable-payload.json'; payload = json.loads(path.read_text())
     rows = [{'path': FOLDER + '/' + name, 'sha256': row['sha256'], 'size': (folder / name).stat().st_size, 'mode': row['mode']}
