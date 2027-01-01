@@ -6,9 +6,10 @@ A date counts as a birth date only next to an explicit cue (생년월일·생일
 so ordinary dates (시행일, 회의 날짜) are never candidates by themselves.
 An account number likewise needs a cue (계좌·통장·은행 이름) just before it on
 the same line, or a table column headed by one.
-An address needs a province or two administrative levels before a road and
-building number (or a district and lot number), or an explicit 주소 label, so a
-place merely mentioned in prose (경기도 수원시에서 열린 연수) is never one.
+An address needs a province, a city or a ward by name before a road and building
+number (or a district and lot number), an explicit 주소 label, or a building and
+unit after the road (인계로 12, 3동 401호), so a place merely mentioned in prose
+(경기도 수원시에서 열린 연수) is never one.
 Student, passport and postal numbers need their label; a car plate and a
 driving licence number have a shape of their own.
 """
@@ -134,16 +135,40 @@ _CITIES = '|'.join('''
 구례 고흥 보성 화순 장흥 강진 해남 영암 무안 함평 영광 장성 완도 진도 신안 군위 의성 청송 영양 영덕 청도 고령 성주
 칠곡 예천 봉화 울진 울릉 의령 함안 창녕 남해 하동 산청 함양 거창 합천 기장 달성 강화 옹진 울주
 '''.split())
+# Wards by name, for an address written without its city (팔달구 인계로 12); 연구 결과로 3 is not one.
+_WARDS = '|'.join('''
+종로 중 용산 성동 광진 동대문 중랑 성북 강북 도봉 노원 은평 서대문 마포 양천 강서 구로 금천 영등포 동작 관악 서초 강남 송파
+강동 서 동 남 북 영도 부산진 동래 해운대 사하 금정 연제 수영 사상 수성 달서 미추홀 연수 남동 부평 계양 제물포 영종 검단 광산
+유성 대덕 장안 권선 팔달 영통 수정 중원 분당 만안 동안 상록 단원 덕양 일산동 일산서 처인 기흥 수지 원미 소사 오정 만세 효행
+병점 동탄 상당 서원 흥덕 청원 동남 서북 완산 덕진 의창 성산 마산합포 마산회원 진해
+'''.split())
+# A particle may follow a building number (12로, 12에서), a counter or a range may not (12명, 3가지, 12도, 2에서 3명).
+_NUMBER_END = (r'(?:(?![0-9가-힣A-Za-z])|(?=으?로|에(?!서[ \t]?[0-9])|의(?![가-힣])|은|는|을|를|까지|부터|와(?![가-힣])|이다|이고|이며|이에요|이라|예요|였|입니다'
+               r'|임(?![가-힣])|라고|라는|라서))')
+_COUNTERS = r'명|학년|학기|반|개|부|회(?!의)|차|시간|분|장|팀|모둠|번|권|쪽|과목|가지|매|대|건'
+_NOT_A_COUNT = (r'(?![ \t]*(?:,[ \t]*[0-9]{1,5}[ \t]*(?:' + _COUNTERS + r')|(?:' + _COUNTERS + r'|월|일|인))'
+                r'(?:[^가-힣]|$|씩|이|은|의|을|에|으로|만|까지|추천|교|기|시))')
+# After 동 or 층 particles are listed (1동대표 is no unit); after 호 the few words that make it something else are.
+_PARTICLE = (r'(?:(?![가-힣])|(?=으?로|에|의|은|는|을|를|이|가|와|과|도|까지|부터|입니다|임|인|라고|라는|라서|예요|였|만|랑|처럼|보다|쯤|께|하고))')
+_UNIT_NUMBER = r'[0-9]{1,4}호(?:실|(?!선|기|관|차|점|형|텔|봉|발))'
 _DISTRICT = r'[가-힣0-9]{1,8}(?:동|읍|면|리|가)'
 _ROAD = r'[가-힣0-9]{1,12}(?:로|길)(?:[ \t]?[0-9]{1,4}번?길)?(?:[ \t]?[0-9]가)?'
 _NUMBER = r'[0-9]{1,5}(?:\\?-[0-9]{1,5})?'
 # After the number: building, unit, floor and the legal-district note in brackets.
 _ADDRESS_NOTE = r'(?:[ \t]*\([가-힣0-9]{1,8}(?:동|가|리|읍|면)(?:,[ \t]*[^)\n|<>]{1,20})?\))?'
 _ADDRESS_TAIL = (_ADDRESS_NOTE + r'(?:,?[ \t]*[0-9A-Za-z가-힣]{1,15}(?:아파트|빌라|오피스텔|맨션|빌리지|타운|빌딩|상가|타워|주택|프라자|플라자))?'
-                 r'(?:,?[ \t]*[0-9A-Za-z]{1,5}동(?![가-힣]))?(?:,?[ \t]*(?:지하[ \t]?)?[0-9]{1,3}층(?![가-힣]))?'
-                 r'(?:,?[ \t]*[0-9]{1,4}호(?![가-힣]))?' + _ADDRESS_NOTE)
+                 r'(?:,?[ \t]*[0-9A-Za-z]{1,5}동' + _PARTICLE + r')?(?:,?[ \t]*(?:지하[ \t]?)?[0-9]{1,3}층' + _PARTICLE + r')?'
+                 r'(?:,?[ \t]*' + _UNIT_NUMBER + r')?' + _ADDRESS_NOTE)
 _ADDRESS_BODY = (r'(?:(?:' + _DISTRICT + r'[ \t]+){0,2}' + _ROAD + r'[ \t]?' + _NUMBER +
                  r'|' + _DISTRICT + r'(?:[ \t]+' + _DISTRICT + r')?[ \t]+(?:산[ \t]?)?' + _NUMBER + r'(?:번지)?)')
+# Words that end like a road before a number: 별도로 2부, 온라인으로 2, 학년별로 3, 비상 통로 2. Only the forms below
+# that have no city, or a particle after the number, ask for this.
+_NOT_A_ROAD = (r'(?![가-힣]{0,11}으로[ \t]?[0-9])'
+               r'(?![가-힣]{2,10}별로[ \t]?[0-9])'  # 학교급별로 2; 샛별로 12 is a road
+               r'(?![가-힣]{0,6}(?:활동|평가|행동|운동|참가|추가|휴가|국가)[ \t]+[0-9])'
+               r'(?![가-힣]{0,6}(?:통|진입|출입|보행|산책|등산|대피|우회|경|복도|교실)로[ \t]?[0-9])'
+               r'(?!(?:별도|별|새|대체|따|바|스스|실제|서|임의|그대|추가|주|제|때때|진짜|절대|상대|차례|순서대|위|아래|뒤|이|그|저|어디|여기|거기'
+               r'|멀|홀|함부|억지|수시|의외|결과|날|도|각자|단체|대표|전체|진|가|세|차|도보|버스|택시|지하철|전철|기차|자전거|별지|과제)로[ \t]?[0-9])')
 _ADDRESS_HEAD = (r'(?:' + _SIDO_FULL + r'[ \t]+(?:' + _SIGUNGU + r'[ \t]+){0,2}'
                  r'|' + _SIDO_SHORT + r'[ \t]+(?:' + _SIGUNGU + r'[ \t]+){1,2}'
                  r'|세종[ \t]+'
@@ -151,15 +176,35 @@ _ADDRESS_HEAD = (r'(?:' + _SIDO_FULL + r'[ \t]+(?:' + _SIGUNGU + r'[ \t]+){0,2}'
                  r'|(?:' + _CITIES + r')(?:시|군)[ \t]+(?:[가-힣]{1,4}구[ \t]+)?'
                  r'|[가-힣]{2,4}시[ \t]+[가-힣]{1,4}구[ \t]+'
                  r'|[가-힣]{2,4}(?:시|군)[ \t]+(?=[가-힣0-9]{1,8}(?:읍|면)[ \t]))')
-ADDRESS = re.compile(r'(?<![가-힣A-Za-z0-9])(?:\(?[0-9]{5}\)?[ \t]+)?' + _ADDRESS_HEAD + _ADDRESS_BODY
-                     + r'(?![0-9가-힣A-Za-z])' + _ADDRESS_TAIL)
+_ADDRESS_START = r'(?<![가-힣A-Za-z0-9])(?:\(?[0-9]{5}\)?[ \t]+)?'
+ADDRESS = re.compile(_ADDRESS_START + _ADDRESS_HEAD + _ADDRESS_BODY + r'(?![0-9가-힣A-Za-z])' + _ADDRESS_TAIL)
+# The same with a particle after the number (중앙로 12로 이사) or a ward and no city (팔달구 인계로 12).
+_ADDRESS_LOOSER = re.compile(_ADDRESS_START + r'(?:' + _ADDRESS_HEAD + r'|(?:(?:' + _CITIES + r')[ \t]+)?(?:' + _WARDS + r')구[ \t]+)'
+                             + _NOT_A_ROAD + _ADDRESS_BODY + _NUMBER_END + _NOT_A_COUNT + _ADDRESS_TAIL)
+# A road, number, building and unit need no city: 인계로 12, 3동 401호.
+_ROAD_AND_UNIT = re.compile(r'(?<![가-힣A-Za-z0-9])' + _NOT_A_ROAD + _ROAD + r'[ \t]?' + _NUMBER
+                            + r'(?=' + _ADDRESS_NOTE + r'(?:,?[ \t]*[0-9A-Za-z가-힣]{1,15}(?:아파트|빌라|오피스텔|맨션|빌리지))?,?[ \t]*[0-9A-Za-z]{1,5}동,?[ \t]*'
+                            r'(?:[0-9]{1,3}층[ \t]*)?' + _UNIT_NUMBER + r')' + _ADDRESS_TAIL)
 # 가상아파트 101동 1001호 with no city before it; a bare 2동 301호 is a classroom as often as a home.
 _APARTMENT = re.compile(r'(?<![가-힣A-Za-z0-9])[0-9A-Za-z가-힣]{1,15}(?:아파트|빌라|오피스텔|맨션|빌리지)[ \t]*'
-                        r'[0-9A-Za-z]{1,5}동[ \t]*[0-9]{1,4}호(?![0-9가-힣])')
+                        r'[0-9A-Za-z]{1,5}동[ \t]*' + _UNIT_NUMBER)
 _ADDRESS_WORDS = r'(?:도로명[ \t]?|지번[ \t]?|현[ \t]?|자택[ \t]?|집[ \t]?)?주소지?|소재지|거주지|자택'
 # The labelled value runs to the end of the line or cell.
 _ADDRESS_CUE = re.compile(r'(?<![가-힣A-Za-z])(?:' + _ADDRESS_WORDS + r')[*_]*[ \t]*[:：][ \t*_]*'
                           r'(?P<address>[^\s|<>*_][^\n|<>]{2,118}[^\s|<>*_.,;])')
+# The same words without a colon (주소는 …, 주소(…)), and 집. Nothing but the place itself may follow them, and a lot
+# number needs its city, ward or county: 집은 우리 3 is not a place. 집 says so little that without a colon it needs
+# one before a road too (집은 도보로 15). The gaps are bounded: a long run of spaces or stars must stay cheap.
+_ADMIN = r'[가-힣]{1,7}(?:도|시|군|구)[ \t]+'
+_SAID_GAP = r'[*_]{0,3}(?:은|는|이|가)?[ \t]{0,4}'
+_SAID_ROAD = r'(?:' + _DISTRICT + r'[ \t]+){0,2}' + _NOT_A_ROAD + _ROAD + r'[ \t]?' + _NUMBER
+_SAID_LOT = r'(?:' + _DISTRICT + r'[ \t]+)?' + _DISTRICT + r'[ \t]+(?:산[ \t]?)?' + _NUMBER + r'(?:번지)?'
+_SAID_END = _NUMBER_END + _NOT_A_COUNT + _ADDRESS_TAIL + r')'
+_ADDRESS_SAID = (
+    re.compile(r'(?<![가-힣A-Za-z])(?:(?:' + _ADDRESS_WORDS + r'|실[ \t]?거주지)' + _SAID_GAP + r'(?:[:：]|\\?\(|（)?|집[*_]{0,3}[ \t]{0,4}[:：])[ \t*_]{0,4}[\'"‘“]?'
+               r'(?P<address>(?:(?:' + _ADMIN + r'){0,3}' + _SAID_ROAD + r'|(?:' + _ADMIN + r'){1,3}' + _SAID_LOT + r')' + _SAID_END),
+    re.compile(r'(?<![가-힣A-Za-z])집' + _SAID_GAP + r'(?:\\?\(|（)?[ \t*_]{0,4}'
+               r'(?P<address>(?:' + _ADMIN + r'){1,3}(?:' + _SAID_ROAD + r'|' + _SAID_LOT + r')' + _SAID_END))
 _ADDRESS_HEADER = re.compile(r'(?:' + _ADDRESS_WORDS + r')(?:\([^)\n]{0,12}\))?')
 _CELL_ADDRESS = re.compile(r'[ \t*_]*(?P<address>[^\s|<>*_][^\n|<>]{2,118}[^\s|<>*_])[ \t*_]*')
 # The place unit and its number inside a labelled value: 가상동 12-3, 가상로 5 (미기재 시 0점 처리 has none).
@@ -413,6 +458,9 @@ def occurrences(text, kind):
             end = _address_end(m['address'])
             if end is not None and not ADDRESS.match(text, m.start('address')):
                 spans.append((m.start('address'), m.start('address') + end))
+        spans.extend(m.span() for m in _ADDRESS_LOOSER.finditer(text))
+        for said in _ADDRESS_SAID: spans.extend(m.span('address') for m in said.finditer(text))
+        spans.extend(m.span() for m in _ROAD_AND_UNIT.finditer(text))
         spans.extend(m.span('code') for m in _POSTCODE.finditer(text))
     elif kind == 'student_id':
         spans.extend(m.span('id') for m in _STUDENT_CUE.finditer(text))
