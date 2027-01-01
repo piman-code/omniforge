@@ -27,7 +27,7 @@ def _default_renderer():
         return Path(os.environ['OMNIFORGE_LIBREOFFICE_APP'])
     root = Path(__file__).resolve().parents[2]
     bundled = root / 'runtime/libreoffice/LibreOfficeDev.app'
-    pinned = root / 'build-inputs/macos-arm64-v1/Contents/Resources/runtime/libreoffice/LibreOfficeDev.app'
+    pinned = root / 'build-inputs/macos-arm64-v2/Contents/Resources/runtime/libreoffice/LibreOfficeDev.app'
     return pinned if not bundled.exists() and pinned.exists() else bundled
 
 

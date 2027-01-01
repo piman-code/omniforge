@@ -35,7 +35,7 @@ LIBREOFFICE_SOURCES = {
 }
 # Home folders of the third-party build machines that made the bundled runtime (GitHub runners, LibreOffice's builder,
 # package authors). They are upstream build records, not anyone's local data, and stay as they are.
-THIRD_PARTY_BUILD_USERS = frozenset({'runner', 'admin', 'ec2-user', 'mong-e', 'isaacs', 'claudiahdz'})
+THIRD_PARTY_BUILD_USERS = frozenset({'runner', 'cloudtest', 'admin', 'ec2-user', 'mong-e', 'isaacs', 'claudiahdz'})
 HOME_PATH = re.compile(r'/Users/([A-Za-z0-9._-]+)/')
 # Runtime files whose recorded text carries a local home path; the build rewrites them and re-pins them in the payload.
 RUNTIME_REWRITES = ('runtime/ocr/licenses/tesseract-lang-4.1.0/INSTALL_RECEIPT.json',

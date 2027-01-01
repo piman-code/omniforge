@@ -31,7 +31,7 @@ def main():
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover(str(TESTS), pattern=args.pattern))
     js_results = []
     if not args.python_only:
-        node = PRODUCT / "build-inputs/macos-arm64-v1/Contents/Resources/runtime/node/bin/node"
+        node = PRODUCT / "build-inputs/macos-arm64-v2/Contents/Resources/runtime/node/bin/node"
         if not node.is_file():
             raise SystemExit("Explicit local Node build input missing; no installation or fallback")
         # The browser parts of the screen tests need Playwright. OMNIFORGE_BROWSER_MODULES names its node_modules; it is

@@ -48,6 +48,18 @@ class ShapeTests(unittest.TestCase):
         self.assertEqual(self.found('이 나은 방법이다. 김 하나, 남궁 민수가 왔다.', ['이나은', '김하나', '남궁민수']), [('v_spaced', '이 나은'), ('v_spaced', '김 하나'), ('v_spaced', '남궁 민수')])
         self.assertEqual((nv.doubt('v_spaced', '이 나은'), nv.doubt('v_spaced', '김 하나'), nv.doubt('v_spaced', '남궁 민수')), ('word', '', ''))
 
+    def test_a_name_with_every_syllable_apart_is_that_name(self):
+        """How forms and table columns set a name. Unlike 이 나은 방법 it is no sentence, so it starts ticked."""
+        self.assertEqual(self.found('| 4 | 김 하 나 | 음악 |\n확인: 이  나  은 (인), 남 궁 민 수는', ['김하나', '이나은', '남궁민수']),
+                         [('v_spaced', '김 하 나'), ('v_spaced', '이  나  은'), ('v_spaced', '남 궁 민 수')])
+        for text in ('김 하 나무', '이 하 나', '박 김 하 늘', '김 하\n나', '이 책 은'): self.assertEqual(self.found(text, ['김하나', '이나은']), [], text)
+        self.assertEqual(self.found('김하 나, 남 궁민수, 남궁 민 수', ['김하나', '남궁민수']), [('v_spaced', '김하 나'), ('v_spaced', '남 궁민수'), ('v_spaced', '남궁 민 수')])
+        for tail in ('선생님', '학생', '부장님', '담임선생님께서는', '한테는', '까지도', '에게서는', '에게까지', '께도', '처럼은', '보고', '이라서'):
+            for name in ('김 가상', '김 가 상'): self.assertEqual(self.found('어제 ' + name + tail + ' 왔다', ['김가상']), [('v_spaced', name)], tail)
+        for name in ('이 한 주', '이 두 리', '이수 정', '김하 나'): self.assertEqual(nv.doubt('v_spaced', name), 'word', name)  # 이 한 주는 바빴다
+        for name in ('김 하 나', '이 나 은', '이 수 정', '남궁 민 수'): self.assertEqual((nv.doubt('v_spaced', name), nv.beside('v_spaced', name)), ('', False), name)
+        self.assertEqual(mb._replacement('김 하 나', mb._rules(rule(['김하나']))[0]), '김 ○ 나')
+
     def test_which_names_have_variants(self):
         self.assertEqual(nv.split('남궁민수'), ('남궁', '민수')); self.assertEqual(nv.split('탁보름'), ('탁', '보름'))
         self.assertIsNone(nv.split('학보름'), 'not a known surname'); self.assertIsNone(nv.split('Kim Hana'))
@@ -68,6 +80,8 @@ class ShapeTests(unittest.TestCase):
         text = '오늘 수업에서 학생들은 모둠 활동을 했다. 나다는 발표를 맡았다. ' * 2000
         started = time.monotonic(); found = sum(1 for _ in nv.occurrences(text, names)); spent = time.monotonic() - started
         self.assertEqual(found, 2000); self.assertLess(spent, 1.5)
+        started = time.monotonic(); found = sum(1 for _ in nv.occurrences('이 그 저 김 가 나 ' * 20000, names)); spent = time.monotonic() - started
+        self.assertEqual(found, 20000); self.assertLess(spent, 1.5)
 
     def test_a_spaced_name_is_masked_like_the_name_and_keeps_its_blanks(self):
         only = mb._rules(rule(['김하나', '남궁민수']))[0]
@@ -173,6 +187,10 @@ class PreviewTests(unittest.TestCase):
                          'an everyday word spaced after a surname needs the name as listed in the same note')
         self.app.markdown_batch.name_variant_pick(job, 'v_given', '하나', True)
         self.assertEqual(targets()['하나 상담.md'], '하○ 상담.md')
+
+    def test_a_file_name_with_every_syllable_apart_follows_the_name_in_its_note(self):
+        self.write('박 서 연 기록.md', '박서연 학생.\n'); job = self.job(rule(['박서연']))
+        self.assertEqual([c['target'] for c in self.call('rename-preview', job_id=job, include_body=True, include_filenames=True)['candidates']], ['박 ○ 연 기록.md'])
 
     def test_a_given_name_alone_is_ticked_only_in_a_note_that_holds_the_full_name(self):
         self.write('a.md', '박서연 학생.\n' + '서연은 왔다.\n' * 11); self.write('b.md', '서연은 왔다. 도윤 교육. 민준은 학생.\n'); self.write('c.md', '오도윤 학생. 도윤은 왔다.\n')

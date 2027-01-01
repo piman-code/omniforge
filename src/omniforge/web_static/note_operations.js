@@ -816,20 +816,33 @@ function installSteps(scroll){
   const leftOut=Number(v.excluded_notes||0),cutLinks=Number(v.links_to_excluded||0);
   if(leftOut>0){const box=n('p','고르지 않은 노트 '+count(leftOut)+'개는 사본에 담기지 않아요'+(cutLinks>0?' · 고른 노트에서 그 노트로 가는 링크 '+count(cutLinks)+'개는 사본 안에서 끊어져요(링크 속 이름은 가려요)':'')+' · 폴더 이름·첨부 이름 가리기는 고른 노트와 상관없이 폴더 전체에 적용돼요.');box.id='of-mask-left-out';out.push(box);}
   // 가린 뒤에도 남은 이름(2026-12-06): 저장될 글을 한 번 더 훑은 개수와 노트 이름만 받는다. 저장을 막지 않는다.
-  const lo=v.leftover_names;
+  // With the protection off a link's target is masked like the text: it leads somewhere only if that name changes too.
+  const guarded=w.batchSnapshot?.('mask')?.job?.protect_syntax!==false,LINK_SCOPES=['filename','folder','attachment'],unnamed=LINK_SCOPES.filter(key=>!scopes.mask?.[key]?.input.checked);
+  if(!guarded&&unnamed.length){const cut=n('p','보호를 꺼서 링크 속 이름도 바뀌어요. 지금은 '+unnamed.map(key=>({filename:'파일명',folder:'폴더명',attachment:'첨부 파일 이름'})[key]).join('·')+'을 가리지 않아 그쪽으로 가는 링크가 끊어지거나 사본 저장이 멈출 수 있어요. 가릴 곳에서 함께 켜 주세요.','warning');cut.id='of-mask-links-cut';out.push(cut);}
+  const clash=Number(v.name_collisions||0)+Number(v.attachment_held||0),CLASH='가린 이름이 서로 같아져 이름을 바꾸지 못하는 파일·폴더가 '+count(clash)+'개 있어요. 그쪽으로 가는 링크는 끊어지거나 다른 노트로 이어질 수 있어요. 이름 가림 형식을 가명으로 고르면 덜 겹쳐요.';
+  if(!guarded&&clash>0){const box=n('p',CLASH,'warning');box.id='of-mask-links-clash';out.push(box);}
+  const lo=v.leftover_names,LEFT_WAYS={list:'명단의 이름이면 미리보기의 [이름 변형]에서 체크해 주세요.',option:'명단의 이름이면 [이름 변형도 함께 찾기]를 켜고 다시 미리보기해 주세요.',names:'자동으로 찾은 이름이면 이름 후보에서 골라 [고른 이름으로 미리보기]를 누른 뒤 [이름 변형]에서 체크해 주세요.'};
   if(lo){
-   const body=Number(lo.body||0),kept=Number(lo.protected||0),files=Array.isArray(lo.files)?lo.files:[];
-   if(body>0||kept>0){
-    const box=n('div',undefined,'of-step-state of-step-leftover');box.id='of-mask-leftover';if(body>0)box.dataset.tone='warn';
-    box.append(n('strong',body>0?'가린 뒤에도 이름이 '+count(body)+'곳 남아 있어요':'가리기로 한 이름이 본문에는 남아 있지 않아요'));
+   const body=Number(lo.body||0),kept=Number(lo.protected||0),spaced=Number(lo.unticked_spaced||0),short=Number(lo.unticked_short||0),loose=spaced+short,ways=Array.isArray(lo.ways)?lo.ways:[],files=Array.isArray(lo.files)?lo.files:[];
+   if(body>0||kept>0||loose>0){
+    const box=n('div',undefined,'of-step-state of-step-leftover');box.id='of-mask-leftover';if(body>0||spaced>0)box.dataset.tone='warn';
+    box.append(n('strong',body>0?'가린 뒤에도 이름이 '+count(body)+'곳 남아 있어요':loose>0?'체크하지 않은 이름 변형이 '+count(loose)+'곳 남아 있어요':'본문에서 체크한 이름은 모두 가려요'));
     if(body>0)box.append(n('p','노트 '+count(lo.notes)+'개 · 직접 체크를 푼 곳도 여기에 들어가요.','of-step-hint'));
-    if(kept>0)box.append(n('p','링크·코드 안에 '+(body>0?'따로 ':'')+count(kept)+'곳이 '+(body>0?'더 ':'')+'있어요. 머리말·링크·코드처럼 미리보기에서 체크할 수 없는 곳이에요. 파일 이름도 함께 가리면 링크 주소의 이름은 저장할 때 바뀌어요.','of-step-hint'));
+    if(loose>0)box.append(n('p',(body>0?'체크하지 않은 이름 변형도 따로 있어요: ':'')+[spaced>0?'띄어 쓴 이름(김 하나처럼) '+count(spaced)+'곳':'',short>0?'성 뺀 이름(하나처럼) '+count(short)+'곳':''].filter(Boolean).join(' · ')+'. 보통 낱말일 수도 있어요.','of-step-hint'),...ways.filter(way=>LEFT_WAYS[way]).map(way=>n('p',LEFT_WAYS[way],'of-step-hint')));
+    if(kept>0)box.append(n('p','링크·코드 안에 '+(body+loose>0?'따로 ':'')+count(kept)+'곳이 '+(body+loose>0?'더 ':'')+'있어요. '+(guarded?'머리말·링크·코드는 처음에 보호해 두는 곳이라 이대로는 실명이 남아요. 파일 이름도 함께 가리면 링크 주소의 이름은 저장할 때 바뀌어요.':ways.includes('names')?'보호를 꺼도 자동으로 찾은 이름은 이 자리까지 가리지 못해요. 이름 후보에서 골라 [고른 이름으로 미리보기]를 눌러 주세요.':ways.includes('option')?'보호를 꺼도 남은 것은 띄어 쓴 이름일 수 있어요. [이름 변형도 함께 찾기]를 켜고 다시 미리보기해 주세요.':'보호를 꺼 두었으니 미리보기에서 체크할 수 있어요.'),'of-step-hint'));
+    if(kept>0&&guarded&&w.previewUnprotected){
+     box.append(n('p','여기까지 가리려면 보호를 끄고 다시 미리보기해 주세요. 링크가 이어지도록 파일명·폴더명·첨부 파일 이름도 함께 가려요. 미리보기에서 바꾼 체크는 다시 골라야 해요. 코드와 수식 안의 글자도 바뀔 수 있으니 사본으로 저장하는 것이 안전해요.'+(clash>0?' '+CLASH:''),'of-step-hint'));
+     const open=n('button','보호 끄고 다시 미리보기');open.type='button';open.id='of-mask-leftover-unprotect';
+     open.onclick=()=>{for(const key of LINK_SCOPES){const input=scopes.mask[key].input;if(!input.disabled&&!input.checked){input.checked=true;input.onchange?.();}}return w.previewUnprotected();};box.append(open);}
     if(files.length){const more=n('details',undefined,'of-step-more');more.id='of-mask-leftover-files';
-     more.append(n('summary','남은 노트 보기'),...files.slice(0,50).map(f=>n('p',f.path+[Number(f.body)>0?' · 본문 '+count(f.body)+'곳':'',Number(f.protected)>0?' · 링크·코드 안 '+count(f.protected)+'곳':''].join(''))));box.append(more);}
+     more.append(n('summary','남은 노트 보기'),...files.slice(0,50).map(f=>n('p',f.path+[Number(f.body)>0?' · 본문 '+count(f.body)+'곳':'',Number(f.unticked)>0?' · 체크 안 한 변형 '+count(f.unticked)+'곳':'',Number(f.protected)>0?' · 링크·코드 안 '+count(f.protected)+'곳':''].join(''))));box.append(more);}
+    const openPreview=()=>{const m=memory[w.snapshot().tab],c=cards[2];if(m&&c?.card.dataset.peekable==='true'&&!m.peek[2])togglePeek(2);return c?.card;};
     if(body>0){const back=n('button','미리보기에서 다시 보기');back.type='button';back.id='of-mask-leftover-back';
-     back.onclick=()=>{const m=memory[w.snapshot().tab],c=cards[2];if(m&&c?.card.dataset.peekable==='true'&&!m.peek[2])togglePeek(2);c?.card.scrollIntoView?.({block:'start'});};box.append(back);}
+     back.onclick=()=>openPreview()?.scrollIntoView?.({block:'start'});box.append(back);}
+    if(loose>0&&ways.includes('list')){const pick=n('button','이름 변형에서 고르기');pick.type='button';pick.id='of-mask-leftover-variants';
+     pick.onclick=()=>{const card=openPreview();(document.getElementById('of-name-variants-box')||card)?.scrollIntoView?.({block:'start'});};box.append(pick);}
     out.push(box);
-   }else{const none=n('p','가리기로 한 이름이 가린 결과에 남아 있지 않아요.');none.id='of-mask-leftover-none';out.push(none);}
+   }else{const none=n('p','미리보기에서 체크한 이름은 모두 가려요. 체크하지 않은 이름이나 앱이 찾지 못한 이름은 남을 수 있어요.');none.id='of-mask-leftover-none';out.push(none);}
   }
   return out;
  }
@@ -855,7 +868,7 @@ function installSteps(scroll){
   if(attach.key!==key){attach.key=key;attach.value=null;const seq=++attach.seq;
    Promise.resolve().then(()=>api('notes/attachment-check',{job_id:job.id,...(on?{include_attachments:true}:{})})).then(value=>{if(seq===attach.seq){attach.value=value;refresh();}},()=>{});}
   const lines=attachmentLines(attach.value,on);attachNote.hidden=!lines;
-  const shownKey=attach.key+'|'+!!attach.value+'|'+!!v.s.filename?.input.checked;if(lines&&attachNote.dataset.key!==shownKey){attachNote.dataset.key=shownKey;attachNote.replaceChildren(...lines);}
+  const shownKey=attach.key+'|'+!!attach.value+'|'+!!v.s.filename?.input.checked+'|'+!!v.s.folder?.input.checked;if(lines&&attachNote.dataset.key!==shownKey){attachNote.dataset.key=shownKey;attachNote.replaceChildren(...lines);}
  }
  const tools=window.OmniForgeMoreMenu?.tools;
  if(tools){const item=button('되돌리기 기록',()=>{if(!['md','mask','links'].includes(w.snapshot().tab))$('of-tab-mask').click();if(w.snapshot().tab==='links'&&$('of-links-mode')?.value==='ai'){$('of-links-mode').value='local';$('of-links-mode').dispatchEvent?.(new Event('change'));}openRestorePoints();});item.id='of-more-recovery';item.dataset.closesMenu='true';tools.append(item);}

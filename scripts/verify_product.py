@@ -38,7 +38,7 @@ def main():
                 'native-synthetic': {'status':'not_run'}, 'installed-native': {'status':'not_run'}}
     if not errors:
         browser_dir = out/'ui'
-        node = PRODUCT/'build-inputs/macos-arm64-v1/Contents/Resources/runtime/node/bin/node'
+        node = PRODUCT/'build-inputs/macos-arm64-v2/Contents/Resources/runtime/node/bin/node'
         # Playwright's node_modules: OMNIFORGE_BROWSER_MODULES, else whatever NODE_PATH already gives (docs/DEVELOPMENT.md).
         modules = os.environ.get('OMNIFORGE_BROWSER_MODULES')
         env = dict(os.environ, NODE_PATH=modules) if modules else dict(os.environ)

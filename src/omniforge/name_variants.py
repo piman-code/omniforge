@@ -3,7 +3,8 @@
 A name list masks its names as fixed strings. A note also calls the same person by the given name alone,
 and that is where a list stops. Three shapes are found, each with a reason code kept beside the match:
 
-  v_spaced  the surname, one or two blanks, the given name, at the edges of a word ("김 하나는")
+  v_spaced  the surname, one or two blanks, the given name, at the edges of a word ("김 하나는"), or a name of three
+            or more syllables with blanks elsewhere too, as a form or a table column sets it ("김 하 나", "김하 나")
   v_call    the given name where someone is plainly called or spoken of ("하나야", "서연이는", "하나 어머니");
             only the given name is the match, the rest stays
   v_given   the given name alone, before a particle, 님/씨/군/양 or the end of a word ("하나는", "서연이")
@@ -40,13 +41,18 @@ _NEVER_CALLED = frozenset(('우리',))
 _END = r'(?![가-힣A-Za-z0-9])'
 _PARTICLE = (r'(?:께서는|께서도|께서|께|에게는|에게도|에게서|에게|한테서|한테|으로|로|에서|이라고|라고|이랑|랑|이나|처럼|보다|까지|부터'
              r'|이에요|예요|입니다|이었다|였다|이다|은|는|이|가|을|를|의|과|와|도|만)?' + _END)
+_TITLE = r'(?:학생|(?:담임|교장|교감|부장|교과)?선생|교사|강사|교수|교장|교감|부장|박사|팀장|과장)?(?:님|씨|군|양)?'
+_MORE = r'(?:께서는|께도|께|에게까지|에게서는|한테는|한테도|까지도|까지는|부터는|처럼은|보고|이라서|이라는)'
 _FAMILY = r'[ \t]?(?:어머니|어머님|아버지|아버님|엄마|아빠|부모님|할머니|할아버지|보호자)' + _PARTICLE
 # 서연아, 서연이는: only after a final consonant. 하나야: only after a vowel. A bare 서연이 is also how
 # any noun takes 이 (수정이 필요하다), so it is the weaker v_given.
 _CALL_CLOSED = re.compile(r'(?:아|이(?:가|는|를|도|와|랑|의|만|네|야|에게|한테))' + _END + '|' + _FAMILY)
 _CALL_OPEN = re.compile('야' + _END + '|' + _FAMILY)
 _ALONE = re.compile('(?:님|씨|군|양)?' + _PARTICLE)
+# After a full name written with blanks: 김 가상선생님께서는, 김 가상에게까지.
+_FULL = re.compile(_TITLE + '(?:' + _MORE + _END + '|' + _PARTICLE + ')')
 _BLANKS = re.compile(r'[ \t]{1,2}')
+_STEP = re.compile('[ \t]{0,3}([가-힣])')
 _RUN = re.compile('[가-힣]+')
 _HANGUL = re.compile('[가-힣]{2,5}')
 _BEFORE = re.compile('[A-Za-z0-9]')
@@ -76,11 +82,12 @@ def _closed(word): return (ord(word[-1]) - 0xAC00) % 28 != 0
 
 @lru_cache(maxsize=8)
 def _tables(names):
-    """(given names, their lengths longest first, {surname: its given names longest first}) of a list."""
-    givens = frozenset(given_names(names)); spaced = {}
+    """(given names, their lengths longest first, {surname: its given names longest first},
+    names of three or more syllables, looked for with blanks between any of them) of a list."""
+    givens = frozenset(given_names(names)); spaced = {}; apart = frozenset(n for n in names if len(n) > 2 and split(n))
     for parts in filter(None, map(split, names)): spaced.setdefault(parts[0], set()).add(parts[1])
     return (givens, sorted({len(g) for g in givens}, reverse=True),
-            {surname: sorted(found, key=len, reverse=True) for surname, found in spaced.items()})
+            {surname: sorted(found, key=len, reverse=True) for surname, found in spaced.items()}, apart, frozenset(n[0] for n in apart))
 
 
 def _tail(text, given, end):
@@ -96,19 +103,24 @@ def occurrences(text, names, allow=None):
     choices made in the body). Every run of Hangul is looked up once, so a list of ten thousand names costs
     about what a short one does.
     """
-    givens, lengths, spaced = _tables(tuple(dict.fromkeys(names)))
+    givens, lengths, spaced, apart, firsts = _tables(tuple(dict.fromkeys(names)))
     if not spaced: return
     taken = 0
     for run in _RUN.finditer(text):
         a = run.start(); word = run.group()
         if a < taken or a and _BEFORE.match(text[a - 1]): continue
         found = None
-        if word in spaced:
+        if len(word) < 5 and word[0] in firsts:
+            name, end, gaps = word, run.end(), 0
+            while len(name) < 5 and (step := _STEP.match(text, end)):  # 김 하 나, 남궁 민 수; the longest listed name wins
+                gap = step.end() - 1 > end; gaps += gap; name += step[1]; end = step.end()
+                if gaps and name in apart and tuple(text[a:end].split()) != split(name) and (_tail(text, split(name)[1], end) or _FULL.match(text, end)): found = (a, end, 'v_spaced')
+        if found is None and word in spaced:
             blanks = _BLANKS.match(text, run.end())
             if blanks:
                 for given in spaced[word]:
                     end = blanks.end() + len(given)
-                    if text.startswith(given, blanks.end()) and _tail(text, given, end): found = (a, end, 'v_spaced'); break
+                    if text.startswith(given, blanks.end()) and (_tail(text, given, end) or _FULL.match(text, end)): found = (a, end, 'v_spaced'); break
         if found is None:
             for length in lengths:
                 reason = _tail(text, word[:length], a + length) if word[:length] in givens else None
@@ -130,15 +142,27 @@ def given_of(reason, text):
     return parts[1] if parts else text
 
 
+_COUNTED = frozenset('한두세네')
+
+
+def _all_apart(reason, text):
+    """Every syllable apart, as no sentence is. But 이 한 주는 and 이 두 리에서 are: a word surname, then a number."""
+    parts = text.split()
+    if reason != 'v_spaced' or len(parts) < 3 or any(len(part) > 1 for part in parts[1:]): return False
+    return not (parts[0] in _WORD_SURNAMES and parts[1] in _COUNTED)
+
+
 def doubt(reason, text):
     """Why a variant starts unticked wherever it is found: 'common', 'word' or '' (see also beside()).
 
     An everyday word alone is doubted (하나의 방법, 수정이 필요하다); so is a name spaced after a surname that
-    is itself a word (이 나은 방법, 한 지원 서류).
+    is itself a word (이 나은 방법, 한 지원 서류). With every syllable apart (이 나 은) it is no sentence, only a name.
     """
+    if _all_apart(reason, text): return ''
     if reason == 'v_given': return 'common' if text in GIVEN_COMMON else ''
     if reason == 'v_spaced':
         parts = split(re.sub(r'[ \t]', '', text))
+        if parts and text.split()[0] != parts[0]: return 'word'  # 이수 정도 is not 이수정 + 도
         return 'word' if parts and parts[0] in _WORD_SURNAMES else ''
     return ''
 
@@ -149,6 +173,7 @@ def beside(reason, text):
     A given name alone always (서연은, 칠판을 지우는); an everyday word also where it looks called or spaced
     (문제는 하나야, 수정 보호자 확인란, 문 하나를 열었다).
     """
+    if _all_apart(reason, text): return False
     return reason == 'v_given' or given_of(reason, text) in GIVEN_COMMON
 
 

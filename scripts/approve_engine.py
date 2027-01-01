@@ -23,7 +23,7 @@ import sys
 
 PRODUCT = Path(__file__).resolve().parents[1]
 SOURCE = PRODUCT / 'src'
-RESOURCES = PRODUCT / 'build-inputs/macos-arm64-v1/Contents/Resources'
+RESOURCES = PRODUCT / 'build-inputs/macos-arm64-v2/Contents/Resources'
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(SOURCE))
 from omniforge import engine_approvals as approvals, engine_updates as updates, tools  # noqa: E402

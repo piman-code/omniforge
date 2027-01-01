@@ -17,7 +17,7 @@ import zipfile
 from omniforge import engine_approvals as approvals, engine_updates as updates, portable, tools
 
 ROOT = Path(__file__).resolve().parents[1]
-NODE = ROOT / 'build-inputs/macos-arm64-v1/Contents/Resources/runtime/node/bin/node'
+NODE = ROOT / 'build-inputs/macos-arm64-v2/Contents/Resources/runtime/node/bin/node'
 ANYDOC, KORDOC = '99.0.3', '99.0.1'
 
 

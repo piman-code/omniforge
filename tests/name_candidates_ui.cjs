@@ -46,6 +46,16 @@ const checks=[];const ok=async(name,fn)=>{await fn();checks.push(name);};
   assert.equal(p.get('of-name-pick-use').textContent,'고른 이름 2명으로 미리보기');
   p.render();p.render();assert.equal(p.calls.length,1,'drawn again without asking again');
  });
+ await ok('a name only the model found is unticked and says so; notes the model did not read are named',async()=>{
+  const rows=[group('김가상','sure'),group('박서연','check',{reasons:{model:4}}),group('서연','check',{reasons:{model:1},part_of:['박서연']})];
+  const used=page(rows);used.b.job.name_detection={model:{read:3,rules_only:0,reasons:{}}};used.render();await tick();
+  assert.deepEqual(used.rows().map(r=>r.check.checked),[true,false,false]);assert.match(used.rows()[1].text,/근거: 모델이 찾음/);assert.match(used.rows()[2].text,/두 글자라 고르면/);assert.doesNotMatch(used.rows()[1].text,/두 글자라/);assert.match(used.rows()[2].text,/‘박서연’에서 성을 뺀 이름일 수 있어요/);
+  assert.match(used.results.textContent,/체크를 꺼 둡니다/);assert.equal(used.get('of-name-model-notice'),null);
+  const none=page(rows);none.b.job.name_detection={model:{read:0,rules_only:3,reasons:{NOT_INSTALLED:3}}};none.render();await tick();
+  assert.match(none.get('of-name-model-notice').textContent,/^이번에는 이름 찾기 모델을 쓰지 못해 규칙으로만 찾았어요\. 단서가 없는/);assert.doesNotMatch(none.results.textContent,/체크를 꺼 둡니다/);
+  const some=page(rows);some.b.job.name_detection={model:{read:2,rules_only:1,reasons:{NOTE_TOO_LARGE:1}}};some.render();await tick();
+  assert.match(some.get('of-name-model-notice').textContent,/^노트 1개는 모델이 읽지 못해 규칙으로만 찾았어요\. 글이 너무 긴 노트입니다\./);
+ });
  await ok('ticks, the two shortcuts and the count on the button follow each other',async()=>{
   const p=page([group('김가상','sure'),group('박서연','check')]);p.render();await tick();
   const use=p.get('of-name-pick-use'),first=p.rows();let row=first[1];row.check.checked=true;row.check.onchange();assert.equal(use.textContent,'고른 이름 2명으로 미리보기');
